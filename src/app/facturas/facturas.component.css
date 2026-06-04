@@ -1,0 +1,241 @@
+.contenedor1{
+    display: flex;
+    flex-direction: row;
+    width: 70vw;
+    height: 10vh;
+}
+.dropdown-container {
+    display: flex;
+  margin: 1vw 1vh;
+  position: relative;
+  width: 8vw; 
+  font-size: 1vw;
+}
+
+/* Estilo del select (menú desplegable) */
+.dropdown {
+    margin-left: 1vw;
+  align-self: start;
+  display: flex;
+  flex-direction: row;
+  justify-self: start !important;
+  width: 8vw;
+  padding: 8px 10px;
+  font-size: 1vw*1vh;
+  color: #333;
+  background-color: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  appearance: none; /* Elimina el estilo por defecto del navegador */
+  outline: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Efecto hover y focus */
+.dropdown:hover {
+  border-color: #00D084;
+  box-shadow: 0 2px 12px rgba(0, 167, 81, 0.2);
+}
+
+.dropdown:focus {
+  border-color: #00D084;
+  box-shadow: 0 0 0 2px rgba(0, 167, 81, 0.2);
+}
+
+/* Flecha personalizada (opcional) */
+.dropdown-container::after {
+  content: "▼";
+  font-size: 12px;
+  color: #666;
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* Estilo de las opciones */
+.dropdown option {
+  padding: 10px;
+  background: white;
+  color: #474747;
+}
+
+/* Estilo cuando el dropdown está abierto (en algunos navegadores) */
+.dropdown:active, .dropdown:focus {
+  background-color: #f9f9f9;
+}
+
+.divTabla{
+    display: flex;
+    width: auto;
+    height: auto;
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    align-items: start;
+    justify-content: center;
+    border-radius: clamp(10px, 20px,20px);
+    border-radius: 15px;
+}
+
+.tabla tr{
+    height: 1vh;
+}
+.tabla th,
+.tabla td {
+    padding: 6px 4px 5px 3px;
+    border: 1px solid #ccc;
+    text-align: left;
+    overflow: hidden;     /* oculta contenido que se desborda */
+    text-overflow: ellipsis; /* muestra ... si el texto es muy largo */
+    white-space: nowrap;  /* evita que el texto se divida en varias líneas */
+    font-size: 13px
+}
+
+.tabla th{
+    position: sticky;
+}
+
+.tabla tr:nth-child(even) {
+    background-color:  #c5ff59;
+}
+
+.tabla tr:nth-child(odd) {
+    background-color: #00D084;
+    color: white;
+}
+
+.tabla tr:hover {
+    background-color: #a1a1a1;
+    color: white;
+}
+
+.tabla th {
+    background-color: #00a751;
+    color: #484848;
+    background-color: white;
+}
+
+#tablaEncargos th:nth-child(1),
+#tablaEncargos td:nth-child(1) {
+  width: 3vw; /* id */
+}
+
+#tablaEncargos th:nth-child(2),
+#tablaEncargos td:nth-child(2) {
+  width: 10vw /* cantidad */
+}
+
+#tablaEncargos th:nth-child(3),
+#tablaEncargos td:nth-child(3) {
+  width: 15vw; /* Precio factura */
+}
+
+#tablaEncargos th:nth-child(4),
+#tablaEncargos td:nth-child(4) {
+  width: 15vw; /* precio venta */
+}
+
+#tablaEncargos th:nth-child(5),
+#tablaEncargos td:nth-child(5) {
+  max-width: 10vw; /* codigo */
+}
+
+#tablaEncargos th:nth-child(6),
+#tablaEncargos td:nth-child(6) {
+  width: 10vw; /* stock min */
+}
+
+.tabla{
+    border-collapse: collapse;
+    overflow: hidden;
+    table-layout: fixed;
+    border: none;
+}
+
+#tablaProductosEncargos th:nth-child(1),
+#tablaProductosEncargos td:nth-child(1) {
+  width: 3vw; /* id */
+}
+
+#tablaProductosEncargos th:nth-child(2),
+#tablaProductosEncargos td:nth-child(2) {
+  width: 10vw /* cantidad */
+}
+
+#tablaProductosEncargos th:nth-child(3),
+#tablaEncargos td:nth-child(3) {
+  width: 15vw; /* Precio factura */
+}
+
+#tablaProductosEncargos th:nth-child(4),
+#tablaProductosEncargos td:nth-child(4) {
+  width: 15vw; /* precio venta */
+}
+
+#tablaProductosEncargos th:nth-child(5),
+#tablaProductosEncargos td:nth-child(5) {
+  max-width: 10vw; /* codigo */
+}
+
+.modal-content {
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, white 0%, white 70%, #e3e3e3 100%);
+  padding: 30px;
+  border-radius: 8px;
+  min-width: 20vw;
+  max-width: 60vw;
+  box-shadow: 0 0 10px rgba(0,0,0,0.4);
+  text-align: center;
+  gap: 5px;
+  z-index: 999;
+  transition: 0.3 all ease-in;
+  justify-content: center;
+}
+
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5); /* fondo semitransparente */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 700;
+}
+
+#tablaVentas th:nth-child(1),
+#tablaVentas td:nth-child(1) {
+  width: 3vw; /* id */
+}
+
+#tablaVentas th:nth-child(2),
+#tablaVentas td:nth-child(2) {
+  width: 5vw /* cantidad de productos*/
+}
+
+#tablaVentas th:nth-child(3),
+#tablaVentas td:nth-child(3) {
+  width: 10vw; /* Precio factura */
+}
+
+#tablaVentas th:nth-child(4),
+#tablaVentas td:nth-child(4) {
+  width: 15vw; /* precio venta */
+}
+
+#tablaVentas th:nth-child(5),
+#tablaVentas td:nth-child(5) {
+  max-width: 15vw; /* codigo */
+}
+
+#tablaVentas th:nth-child(6),
+#tablaVentas td:nth-child(6) {
+  width: 10vw; /* stock min */
+}

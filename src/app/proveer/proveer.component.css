@@ -1,0 +1,374 @@
+
+.pantalla{
+    width: 100%;
+    height: 80vh;
+    background-color: none;
+    display: flex;
+    flex-direction: column;
+
+}
+
+#divFormulario{
+    width: 100%;
+    height: 35vh;
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    justify-content: start;
+    margin-top: 2%;
+}
+
+#inputNombreProducto{
+    flex: 1; /* Ocupa el espacio restante */
+    box-sizing: border-box;
+    margin-top: 3%;
+}
+
+#inputCantidad{
+    width: 10%;
+    margin-top: 3%;
+}
+
+#inputProveedor{
+    flex: 1; /* Ocupa el espacio restante */
+    box-sizing: border-box;
+    margin-top: 3%;
+}
+
+#inputProveedor:blur {
+    color: #313030;
+    background-color: #9b9b9b;
+}
+
+.input-a-row {
+    display: flex;
+    gap: 3%; /* Espacio entre los inputs */
+    width: 50vw;
+}
+#divInputsSuperio{
+    width: 50vw;
+    display: flex;
+    justify-content: center;
+    margin-top: 3%;
+}
+
+#inputPrecioProducto{
+    width: 16%;
+    box-sizing: border-box;
+    margin-top: 3%;
+}
+
+.divTabla{
+    display: flex;
+    width: 100%;
+    height: 10vh;
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    align-items: start;
+    justify-content: center;
+    border-radius: clamp(10px, 20px,20px);
+}
+
+#botonProveedores{
+    width: 8vw;
+    height: 6vh;
+    border-radius: clamp(6px, 10px, 10px);
+    font-weight: bold;
+    font-size: clamp(5px,13px,13px);
+    background: linear-gradient(180deg, white 0%, white 70%, #e3e3e3 100%);
+}   
+    
+
+#botonera{
+    width: 100%;
+    height: 10%;
+    display: flex;
+    justify-content: start;
+    margin-top: 3%;
+ 
+}
+
+
+#divBotoneraFinalizar{
+    width: 50vw;
+    display: flex;
+    justify-content: space-between;
+    margin-top: 2%;
+    margin-bottom: 4%;
+}
+
+#divIzquierdoFinalizar{
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    width: 25vw;
+}
+
+#divFinalizar{
+    display: flex;
+    justify-content: end; 
+    align-items: center;
+    width: 25vw;
+}
+
+#botonFinalizar{
+    width: 8vw;
+    height: 6vh;
+    margin-top: 3%;
+    margin-bottom: 2%;
+    align-self: center;
+    background-color: #c5ff59;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: clamp(5px,13px,13px);
+}
+
+.botonesDeBotonera{
+    height: clamp(5vh, 8vh, 8vh);
+    width: clamp(5vw, 9vw, 9vw);
+    background: linear-gradient(180deg, white 0%, white 70%, #e3e3e3 100%);
+    border: #484848 1px solid;
+    border-radius: 15px;
+    transition: all 0.2s ease;
+    height: 30px;
+    font-size: clamp(8px,15px,18px)
+}
+
+.botonesDeBotonera:focus {
+    color: white;
+    animation: lavaLamp 2s infinite cubic-bezier(0.4, 0, 0.2, 1) !important;
+    background-size: 300% 100%;
+    outline: none;
+}
+
+.botonesDeBotonera:hover {
+    transform: scale(1.05);
+    outline: #00a751;
+    
+}
+
+#divCentradorBotonAgregar{
+    display: flex;
+    flex: 1;
+    justify-content: center;
+}
+
+#botonAgregar{
+    width: 10vw;
+    height: 4vh;
+    font-size: clamp(4px,14px,14px);
+}
+
+
+.modalProveedores{
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, white 0%, white 70%, #e3e3e3 100%);
+    width: 60%;
+    height: 70%;
+    padding: 40px;
+    border-radius: 15px;
+    z-index: 701;
+    gap: 10px;
+}
+
+.modal-content {
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, white 0%, white 70%, #e3e3e3 100%);
+  padding: 30px;
+  border-radius: 8px;
+  min-width: 20vw;
+  max-width: 60vw;
+  box-shadow: 0 0 10px rgba(0,0,0,0.4);
+  text-align: center;
+  gap: 5px;
+  z-index: 999;
+  transition: 0.3 all ease-in;
+}
+
+#botonCrearProveedor{
+    height: 5vh;
+    border-radius: 15px;
+    margin-right: 10px;
+    font-size: clamp(8px, 13px, 13px);
+}
+
+#botonModEliminarProvedor{
+    height: 5vh;
+    border-radius: 15px;
+    font-size: clamp(6px, 13px, 13px);
+}
+
+#btnEliminarProveedor{
+    height: 40px;
+    width: 40%;
+    align-self: center;
+    border-radius: 15px;
+ }
+
+#modalParaEliminarProv{
+    gap: 60px;
+}
+
+#btnAgregar{
+    width: 30%;
+    height: 20px;
+    margin-top: 20px;
+    align-self: center;
+}
+
+.labels{
+    margin-top: 10px;
+}
+
+#listaSugerenciasProveedor{
+    transform: translateX(20%);
+}
+
+.lista-sugerencias {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: white;
+  border: 1px solid #ccc;
+  max-height: 25vh;
+  overflow-y: auto;
+  position: absolute;
+  width: 40%;
+  z-index: 10;
+  border-radius: clamp(5px, 10px,10px);
+}
+
+.lista-sugerencias li {
+  padding: 7px;
+  cursor: pointer;
+  font-size: clamp(5px,12px,12px);
+}
+
+.lista-sugerencias li:hover {
+  background-color: #f0f0f0;
+}
+
+.nueva-opcion {
+  font-weight: bold;
+  color: green;
+}
+
+.focused {
+  background-color: #ddd;
+  outline: 2px solid #555;
+}
+
+
+.tabla{
+    border-collapse: collapse;
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    table-layout: fixed;
+    border: none;
+}
+
+.tabla-container {
+    display: flex;
+    align-self: center;
+    overflow-y: auto;
+    max-height: 60vh;
+    border-radius: 8px;
+}
+
+
+.tabla tr{
+    height: 1vh;
+}
+.tabla th,
+.tabla td {
+    padding: 6px 4px 5px 3px;
+    border-top: 1px solid #ccc;
+    border-bottom: 1px solid #ccc;
+    text-align: left;
+    overflow: hidden;     /* oculta contenido que se desborda */
+    text-overflow: ellipsis; /* muestra ... si el texto es muy largo */
+    white-space: nowrap;  /* evita que el texto se divida en varias líneas */
+    font-size: clamp(5px, 12px, 12px);
+}
+
+.tabla th{
+    position: sticky;
+}
+
+.tabla tr:nth-child(even) {
+    background-color:  #c5ff59;
+}
+
+.tabla tr:nth-child(odd) {
+    background-color: #00D084;
+    color: white;
+}
+
+.tabla tr:hover {
+    background-color: #a1a1a1;
+    color: white;
+}
+
+.tabla th {
+    background-color: #00a751;
+    color: #484848;
+    background-color: white;
+}
+
+
+#tablaP th:nth-child(1),
+#tablaP td:nth-child(1) {
+  width: 3vw; /* Cantidad */
+}
+
+#tablaP th:nth-child(2),
+#tablaP td:nth-child(2) {
+  width: 20vw /* Nombre */
+}
+
+#tablaP th:nth-child(3),
+#tablaP td:nth-child(3) {
+  width: 10vw; /* Precio total */
+}
+
+#tablaP th:nth-child(4),
+#tablaP td:nth-child(4) {
+  width: 10vw; /* Proveedor */
+}
+
+#tablaP th:nth-child(5),
+#tablaP td:nth-child(5) {
+  max-width: 15vw; /* Proveedor */
+}
+
+#tablaProd{
+    width: 50vw;
+}
+
+#tablaProd th:nth-child(1),
+#tablaProd td:nth-child(1) {
+  width: 7vh; /* Cantidad */
+}
+
+#tablaProd th:nth-child(2),
+#tablaProd td:nth-child(2) {
+  width: 23vh; /* nombre */
+}
+
+#tablaProd th:nth-child(3),
+#tablaProd td:nth-child(3) {
+  width: 12vh; /* total */
+}
+
+#tablaProd th:nth-child(4),
+#tablaProd td:nth-child(4) {
+  width: 8vh; /* umit */
+}
+
+#tablaProd th:nth-child(4){
+    border-top-right-radius: 50%;
+    border: #ccc 1px solid;
+}

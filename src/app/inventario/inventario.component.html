@@ -1,0 +1,78 @@
+<button class="botones btn" (click)="abrirModalEliminar()" id="btnEliminar">Eliminar</button>
+<button class="botones btn" (click)="abrirModalModificarB()">Modificar</button>
+<div class="divTabla">
+    <table class="tabla" id="tablaP">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Cant.</th>
+                <th>Prec. de fact</th>
+                <th>Prec. venta</th>
+                <th>Codigo</th>
+                <th>Stock min.</th>
+                <th>Proveedor</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let producto of productos; let i = index" (dblclick)="abrirModalModificar(i)" (click)="seleccionarFila(i)" [class.seleccionada]="filaSeleccionada === i">
+                <td>{{ producto.nombre.toLocaleString() }}</td>
+                <td>{{  calcularTotalEncargo(producto.cantidadEncargo) | number  }}</td>
+                <td>{{ producto.precioEncargo[0].toLocaleString('en-US',{
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2}) }}
+                </td>
+                <td>{{ producto.precioAlPublico.toLocaleString() }}</td>
+                <td>{{ producto.codigo }}</td>
+                <td>{{ producto.stockMin }}</td>
+                <td>{{ producto.proveedor }}</td>
+            </tr>
+        </tbody>
+    </table>
+    <div *ngIf="mostrarModalModificarProducto" class="modal-backdrop">
+        <div class="modal-content">
+            <div class="divSalir" (click)="cerrarModalModificar()">X</div>
+            <div class="input-a-row">
+                <div class="pack-a">
+                    <label class="labels" for="">Nombre</label>
+                    <input type="text" class="inputs inpA" [(ngModel)]="inpNombre">
+                </div>
+                <div class="pack-b">
+                    <label class="labels" for="">Prec. venta</label>
+                    <input type="text" class="inputs inpB" [(ngModel)]="inpPrecioVenta">
+                </div>
+                <div class="pack-c">
+                    <label class="labels" for="">Stock</label>
+                    <input type="text" class="inputs inpC" [(ngModel)]="inpStock" disabled>
+                </div>
+            </div>
+            
+            <div class="input-a-row">
+                <div class="pack-a">
+                    <label class="labels" for="">Proveedor</label>
+                    <input type="text" class="inputs inpA inputLupa" [(ngModel)]="inpProveedor" (click)="focoEnProveedores=true;" (input)='buscarSugerencias()'>
+                    <ul *ngIf="focoEnProveedores" class="lista-sugerencias">
+            <li *ngFor="let sugerencia of sugerencias; let i = index" #sugerenciaItem [attr.tabindex]="0" [class.focused]="i === indiceActivo" (click)="seleccionarProveedor(sugerencia)">
+                {{ sugerencia.nombre }}
+            </li>
+        </ul>
+                </div>
+                <div class="pack-b">
+                    <label class="labels" for="">Prec. factura</label>
+                    <input type="text" class="inputs inpB" disabled [(ngModel)]="inpPrecioFactura">
+                </div>
+                <div class="pack-c">
+                    <label class="labels" for="">Stock min.</label>
+                    <input type="text" class="inputs inpC" [(ngModel)]="inpStockMinimo">
+                </div>
+            </div>
+
+            <div class="input-a-row">
+                <div class="pack-a">
+                    <label class="labels" for="">Codigo</label>
+                    <input type="text" class="inputs inpA" [(ngModel)]="inpCodigo">
+                </div>
+            </div>
+            <button class="botones boton" (click)="modificarProducto()">Modificar</button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,78 @@
+<div id="appScreen">
+  <div class="modal-backdrop modal-backdropLocal" *ngIf="inicioSesion">
+    <h1>Cetereon</h1>
+    <div class="modal-backdrop" *ngIf="digitarNombreTienda">
+      <div class="modal-content-sesion" id="divNombre">
+        <label for="nombre">Digita el nombre de tu negocio</label>
+        <input type="text" class="inputs" [(ngModel)]="inpNombre">
+        <button class="botones btnGuardar" (click)="guardarNombre()">Guardar</button>
+      </div>
+    </div>
+
+    <div id="contenedor">
+      <input type="text" class="inputs inp" name="usuario" [(ngModel)]="inpUsuario" required placeholder="Usuario"
+        autocomplete="off" #inputUsuario (focus)="falsificarFocus(); focusInpUsuario=true" autofocus>
+      <input type="password" class="inputs inp" name="clave" [(ngModel)]="inpClave" required placeholder="Clave"
+        autocomplete="off" #inputClave (focus)=" falsificarFocus(); focusInpClave = true">
+      <button type="submit" class="btn" min="0" (click)="iniciarSesion()">Entrar</button>
+    </div>
+  </div>
+  <div class="divTopBar">
+    <div class="divUser">
+      <button class="botones btnUser" (click)="abrirModalUsuarioActivo()"><img src="user-solid-full.svg" alt="Usuario"
+          class="icono">{{usuarioEnUso.nombre}}</button>
+    </div>
+    <div name="divAjustador" style="width: 5vw;"></div>
+    <div class="divNombreTienda"> <img src="bag-shopping-solid-full.svg" alt="Usuario" class="icono"
+        id="iconoPrincipal">{{nombreTienda}}</div>
+    <div class="divHerramientas">
+      <button class="botones btnHelp"><img src="cash-register-solid-full.svg" alt="Caja"
+          class="herramientaIconos"></button>
+      <button class="botones btnCaja"><img src="question-solid-full.svg" alt="Caja" class="herramientaIconos"></button>
+    </div>
+  </div>
+
+  <div class="divContenedor">
+    <div class="divLeftBar">
+      <button (click)="navegarAPagina('vender')" class="botones botonesComponentes">
+        <img src="basket-shopping-solid-full.svg" alt="Usuario" class="icono">Vender
+      </button>
+      <button (click)="navegarAPagina('clientes')" class="botones botonesComponentes">
+        <img src="person-solid-full.svg" alt="cliente" class="icono">Clientes
+      </button>
+      <button (click)="navegarAPagina('proveer')" class="botones botonesComponentes">
+        <img src="truck-solid-full.svg" alt="camion" class="icono">Proveer
+      </button>
+      <button (click)="navegarAPagina('inventario')" class="botones botonesComponentes">
+        <img src="boxes-stacked-solid-full.svg" alt="cajas" class="icono">Inventario
+      </button>
+      <button (click)="navegarAPagina('facturas')" class="botones botonesComponentes">
+        <img src="receipt-solid-full.svg" alt="factura" class="icono">Facturas
+      </button>
+    </div>
+    <div class="divParaEmbeberComponentes">
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+
+  <!-- modales -->
+  <div class="modal-backdrop" *ngIf="verModalUsuarioActivo">
+    <div class="modal-content modalUsuario">
+      <div class="topContainer">
+        <div class="divSalir" (click)="verModalUsuarioActivo=false">X</div>
+        <img src="user-plus-solid-full.svg" alt="Usuario" class="icono" id="usuarioPlus">
+      </div>
+
+      <div class="divPresentacion">
+        <img src="user-solid-full.svg" alt="Usuario" class="icono" id="iconoUsuario">
+        <div class="divInfoUsuario">
+          <div class="divNombreUsuario">{{usuarioEnUso.nombre}}</div>
+          <div class="divRol">{{usuarioEnUso.rol}}</div>
+        </div>
+      </div>
+      <button (click)="verVentas()" class="botones botonVerVentas">Ver tus ventas</button>
+      <button (click)="editarInformacionUsuario()" class="botones botonEditarInformacion">Editar tu informacion</button>
+      <button (click)="cerrarSesion()" class="botones botonCerrarSesion">Cerrar sesion</button>
+    </div>
+  </div>
+</div>

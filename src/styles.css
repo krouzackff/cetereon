@@ -1,0 +1,118 @@
+/* You can add global styles to this file, and also import other style files */
+body {
+    width: 100vw;
+    height: 100vh;
+    margin: 0;
+    padding: 0;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+    background: linear-gradient(135deg, #dcdcdc 5%, #eaeaea 50%, #f4f4f4 75%, #ffffff 100%);
+    overflow-x: hidden;
+    overflow-y: hidden;
+}
+
+:root {
+    --color-principal: #00D084;
+    --color-principal-difuminado: #00d084b2;
+    --color-secundario: #222d34;
+}
+
+.inputLupa {
+    background: url('/magnifying-glass-solid-full.svg') no-repeat 10px center;
+    background-size: 16px 16px;
+    padding-left: 30px !important;
+}
+
+.button {
+    border: silver 1px solid;
+    transition: all 0.2s ease-in-out;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    color: #484848;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.button:hover {
+    transform: scale(1.05);
+}
+
+
+
+.inputs {
+    border: 1px solid rgb(57, 57, 57);
+    padding: 5px;
+    border: silver 1px solid;
+    border-radius: 10px;
+    outline: none;
+    transition: all 0.2s ease;
+    padding-left: 10px;
+    overflow-x: hidden;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    color: #484848;
+}
+
+.inputs:hover {
+    outline: 2px solid var(--color-principal);
+}
+
+input:focus {
+    outline: 2px solid var(--color-principal);
+    transform: scale(1.05);
+}
+
+.modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    /* fondo semitransparente */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 700;
+}
+
+.divSalir {
+    align-self: start;
+    color: white;
+    background-color: red;
+    border: #484848 1px solid;
+    padding: 5px;
+    padding-left: 10px;
+    padding-right: 10px;
+    border-radius: 50%;
+    cursor: pointer;
+    justify-content: center;
+    align-items: center;
+
+}
+
+.divSalir:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+h1,
+h2,
+h3,
+h4 {
+    font-family: 'Nunito', sans-serif;
+}
+
+.icono:hover {
+    transform: translateY(-5px);
+    animation: 1s ease-in all;
+}
+
+.componente{
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--color-secundario);
+}
+
+.descripcion{
+    font-size: 10px;
+    font-weight: 300;
+    color: #d1d1d1;
+}

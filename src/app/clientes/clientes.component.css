@@ -1,0 +1,208 @@
+.metricas-container{
+    display: flex;
+    gap: 20px;
+    flex-direction: row;
+    align-self: center;
+    justify-self: center;
+    margin: 20px 0;
+}
+
+.metrica{
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    border-radius: 10px;
+    height: 70px;
+    width: 180px;
+    gap: 10px;
+    padding: 0 15px;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+    border: 1px solid rgba(0,0,0,0.05);
+}
+
+
+.top-radius{
+    border-top-left-radius: 15px;
+    border-top-right-radius: 15px;
+    overflow: hidden;
+    border: 1px solid rgba(0,0,0,0.05);
+
+}
+
+.titulo-metrica{
+    font-size: 10px;
+    color: #64748b;
+    font-weight: 300;
+}
+
+.valor-metrica{
+    font-size: 18px;
+    font-weight: 700;
+    color: #11181c;
+}
+
+.contenido-metrica{
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.icono-metrica{
+    width: 30px;
+}
+
+.icono-container{
+    display: flex;
+    height: 40px;
+    width: 40px;
+    border-radius: 50%;
+    align-items: center;
+    justify-content: center;
+}
+
+.verde{
+    background-color: #c9fae3;
+}
+
+.azul{
+    background-color: #e2eefe;
+}
+
+.rojo{
+    background-color: #fee2e2;
+}
+
+.naranja{
+    background-color: #fee5c7;
+}
+
+.table-container{
+    background:#fff;
+    border-bottom-left-radius:15px;
+    border-bottom-right-radius:15px;
+    overflow:auto;
+    box-shadow:0 10px 30px rgba(0,0,0,.08);
+    height:50vh;
+    border: 1px solid rgba(0,0,0,0.05);
+
+}
+
+.clientes-table{
+    width:100%;
+    border-collapse:collapse;
+    font-family:'Segoe UI',sans-serif;
+}
+
+.clientes-table thead{
+    background:#f8fafc;
+}
+
+.clientes-table th{
+    text-align:left;
+    padding:18px 20px;
+    color:#64748b;
+    font-size:14px;
+    font-weight:600;
+}
+
+.clientes-table td{
+    padding:13px 20px;
+    border-top:1px solid #edf2f7;
+}
+
+.clientes-table tbody tr{
+    transition:.2s;
+}
+
+.clientes-table tbody tr:hover{
+    background:#f8fafc;
+}
+
+.clientes-table tbody tr:nth-child(even){
+    background:#f8fafc;
+}
+
+.cliente-info{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    font-weight:600;
+}
+
+.avatar{
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    background:#dcfce7;
+    color:#16a34a;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:13px;
+    font-weight:700;
+}
+
+.badge{
+    padding:6px 14px;
+    border-radius:999px;
+    font-size:13px;
+    font-weight:600;
+}
+
+.badge-green{
+    background:#dcfce7;
+    color:#16a34a;
+}
+
+.badge-orange{
+    background:#fef3c7;
+    color:#d97706;
+}
+
+.badge-red{
+    background:#fee2e2;
+    color:#dc2626;
+}
+
+.deuda-ok{
+    color:#16a34a;
+    font-weight:700;
+}
+
+.deuda-warning{
+    color:#d97706;
+    font-weight:700;
+}
+
+.deuda-danger{
+    color:#dc2626;
+    font-weight:700;
+}
+
+.btn{
+    border:none;
+    border-radius:10px;
+    padding:10px 16px;
+    cursor:pointer;
+    font-weight:600;
+    margin-right:8px;
+    transition:.2s;
+}
+
+.btn-outline{
+    background:#ecfdf5;
+    color:#10b943;
+}
+
+.btn-outline:hover{
+    background:#d1fae5;
+}
+
+.btn-warning{
+    background:#eff6ff;
+    color:#2563eb;
+}
+
+.btn-warning:hover{
+    background:#dbeafe;
+}

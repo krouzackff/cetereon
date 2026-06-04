@@ -1,0 +1,72 @@
+<div class="pantalla">
+    <div id="divFormulario">
+        <form action="">
+            <div>
+                <div class="input-a-row">
+                    <input type="text" name="nombreProducto"  class="inputs inputLupa" id="inputNombreProducto" placeholder="Nombre del producto*" [(ngModel)]="nombreProducto" (input)="buscarSugerencias()" (focus)="focoEnProductos = true; focoEnCliente = false;" autocomplete="off">
+                    <input type="text" name="precUnit" placeholder="prec. unit" id="inputPrecioUnit" [(ngModel)]="inpPrecioPub" disabled>
+                </div>
+                <ul *ngIf="focoEnProductos" class="lista-sugerencias">
+                    <li *ngFor="let sugerencia of sugerencias; let i = index" #sugerenciaItem [attr.tabindex]="0" [class.focused]="i === indiceActivo" (click)="seleccionarProducto(sugerencia)">
+                            {{ sugerencia.nombre }}
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="input-a-row">
+                <input type="text" name="cantidadProducto" class="inputs" id="inputCantidad" placeholder="Cantidad*" [(ngModel)]="cantidadProductoV" autocomplete="off" (keydown.enter) = "agregarProducto()">
+                <input type="text" name="cliente" class="inputs inputLupa" id="inputCliente" placeholder="Cliente (opcional)" [(ngModel)]="cliente" autocomplete="off" (input)="buscarSugerenciasCliente()" (focus)="focoEnProductos = false; focoEnCliente = true;">
+            </div>
+            <ul *ngIf="focoEnCliente" class="lista-sugerencias listaCliente">
+                <li *ngFor="let sugerencia of sugerenciasCliente; let i = index" #sugerenciaItem [attr.tabindex]="0" [class.focused]="i === indiceActivo" (click)="seleccionarCliente(sugerencia)">
+                        {{ sugerencia.nombre }}
+                </li>
+                <li class="nueva-opcion" (click)="abrirModal()">+ Crear nuevo cliente</li>
+            </ul>
+        </form>
+        <div *ngIf="mostrarModal" class="modal-backdrop">
+            <div class="modal-content">
+                <div class="divSalir" (click)="cerrarModal()">X</div>
+                <label class="labels" for="">Digita el nombre</label>
+                <input type="text" class="inputs" placeholder="Nombre del cliente" [(ngModel)]="inpNombreClienteNuevo">
+                <label class="labels" for="">Digita el codigo</label>
+                <input type="text" class="inputs" placeholder="Cedula o nit del cliente" [(ngModel)]="inpIdeClienteNuevo">
+                <button class="botones" id="btnAgregar" (click)="guardarClienteDesdeModal()">Agregar</button>
+            </div>
+        </div>
+        
+    </div>
+    <button class="botones" id="btnAgregar" (click)="agregarProducto()">Agregar</button>
+    <input type="text" id="inpValFac" placeholder="Total" [(ngModel)]="inpValorFactura" [value] = "inpValorFactura.toLocaleString('es-CO')" disabled>
+    <button (click)="modalMetodoPago = true">Finalizar</button>
+    <div class="modal-backdrop" *ngIf="modalMetodoPago">
+        <div class="modal-content">
+            <div class="divSalir" (click)="modalMetodoPago = false">X</div>
+            <h3>Selecciona el método de pago</h3>
+            <button class="efectivo" (click)="finalizarVenta('EFECTIVO')">Efectivo</button>
+            <button class="tarjeta" (click)="finalizarVenta('TARJETA')">Tarjeta</button>
+            <button class="saldo" (click)="finalizarVenta('SALDO')">Saldo</button>
+        </div>
+    </div>
+
+    <div class="divTabla">
+        <table class="tabla">
+            <thead>
+                <tr>
+                    <th>Cantidad</th>
+                    <th>Nombre del producto</th>
+                    <th>Codigo</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let producto of productosFacturaCliente">
+                    <td>{{ producto.cantidad }}</td>
+                    <td>{{ producto.nombre }}</td>
+                    <td>{{ producto.codigo }}</td>
+                    <td>{{ (producto.precioVenta * producto.cantidad).toLocaleString('es-CO') }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div> 

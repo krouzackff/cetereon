@@ -1,0 +1,72 @@
+<div class="componente">Cliente</div>
+<div class="descripcion">Gestiona y consulta la informacion de tus clientes y sus deudas.</div>
+
+<div class="metricas-container">
+    <div class="metrica">
+        <div class="icono-container verde"><img src="users-solid-full.svg" alt="Usuario" class="icono-metrica"id="iconoPrincipal"></div>
+        <div class="contenido-metrica">
+            <div class="titulo-metrica">Clientes totales</div>
+            <div class="valor-metrica" style="color: #00D084;">{{ clientes.length }}</div>
+        </div>
+    </div>
+    <div class="metrica">
+        <div class="icono-container naranja"><img src="user-solid-full-y.svg" alt="Usuario" class="icono-metrica"id="iconoPrincipal"></div>
+        <div class="contenido-metrica">
+            <div class="titulo-metrica">Clientes deudores</div>
+            <div class="valor-metrica" style="color: rgba(255, 184, 59, 1.00);">{{ clientesDeudores }}</div>
+        </div>
+    </div>
+    <div class="metrica">
+        <div class="icono-container rojo"><img src="dollar-symbol-svgrepo-com.svg" alt="Usuario" class="icono-metrica"id="iconoPrincipal"></div>
+        <div class="contenido-metrica">
+            <div class="titulo-metrica">Total por cobrar</div>
+            <div class="valor-metrica" style="color: red;">{{ valorDeuda }}</div>
+        </div>
+    </div>
+    <div class="metrica"><div class="icono-container azul"><img src="file-invoice-solid-full.svg" alt="Usuario" class="icono-metrica"id="iconoPrincipal"></div>
+        <div class="contenido-metrica">
+            <div class="titulo-metrica">Facturas pendientes</div>
+            <div class="valor-metrica" style="color: blue;">{{ clientes.length }}</div>
+        </div>
+    </div>
+</div>
+<div class="top-radius">
+    <table class="clientes-table ">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Identificación</th>
+                <th>Facturas</th>
+                <th>Deuda</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+    </table>
+</div>
+
+<div class="table-container">
+    <table class="clientes-table">
+        <tbody>
+            <tr *ngFor="let cliente of clientes; let i = index" >
+                <td>{{ cliente.id }}</td>
+                <td>
+                    <div class="cliente-info">
+                        <div class="avatar">JP</div>
+                        {{ cliente.nombre}}
+                    </div>
+                </td>
+                <td>{{ cliente.identificacion }}</td>
+                <td>
+                    <span class="badge badge-green">0</span>
+                </td>
+                <td class="deuda-ok">{{ cliente.valorDeuda | currency:'USD':'symbol' }}</td>
+                <td>
+                    <button class="btn btn-outline" (click)="verFacturas(cliente)">
+                        Ver facturas
+                    </button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>

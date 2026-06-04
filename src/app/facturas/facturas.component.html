@@ -1,0 +1,93 @@
+<div class="componente">Facturas</div>
+<div class="descripcion">Gestiona y consulta la informacion de tus facturas.</div>
+<div class="contenedor1">
+    <div class="dropdown-container">
+  <select 
+    id="menu-opciones" [(ngModel)]="opcionSeleccionada" (change)="cambiarOpcion()" class="dropdown">
+    <option *ngFor="let opcion of opcionesMenu; let i = index" [value]="opcion">
+      {{ opcion }}
+    </option>
+  </select>
+</div>
+</div>
+<!-- tabla de la factura de los clientes -->
+<div class="divTabla">
+    <table class="tabla" id="tablaVentas" *ngIf="mostrarFacturasVentas">
+        <thead>
+            <tr>
+                <th>id</th>
+                <th>productos</th>
+                <th>fecha</th>
+                <th>Nombre Clien.</th>
+                <th>id cliente</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let factura of facturasCliente; let i = index" (dblclick)="abrirModalVerFactura(i)">
+                <td>{{ factura.id }}</td>
+                <td>{{ factura.cantidadTotal }}</td>
+                <td>{{ factura.fecha }}</td>
+                <td>{{ factura.nombreCliente }}</td>
+                <td>{{ factura.cedula }}</td>
+                <td>{{ factura.total }}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- tabla de la factura de los proveedores -->
+<div class="divTabla">
+    <table class="tabla" id="tablaEncargos" *ngIf="mostrarFacturasProveedor">
+        <thead>
+            <tr>
+                <th>id</th>
+                <th>productos</th>
+                <th>fecha</th>
+                <th>Nombre Proveedor</th>
+                <th>Nit</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let factura of facturasProveedor; let i = index" (dblclick)="abrirModalVerProductosEncargo(i)">
+                <td>{{ factura.id }}</td>
+                <td>{{ factura.cantidadTotal }}</td>
+                <td>{{ factura.fecha | date:'dd/MM/yyyy HH:mm' }}</td>
+                <td>{{ factura.nombreProveedor }}</td>
+                <td>{{ factura.proveedorNit }}</td>
+                <td>{{ factura.total }}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<div *ngIf="mostrarModalVerProductosEncargo" class="modal-backdrop">
+    <div class="modal-content">
+        <div class="divSalir" (click)="cerrarModalVerProductosEncargo()">X</div>
+        <div class="divTabla">
+                <table class="tabla" id="tablaProductosEncargo">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Codigo</th>
+                            <th>Cantidad</th>
+                            <th>Precio total</th>
+                            <th>Precio Unitario</th>
+                        </tr>
+                    </thead>
+                <tbody>
+                    <tr *ngFor="let producto of prodFacturasPro">
+                        <td>{{ producto.nombre }}</td>
+                        <td>{{ producto.codigo }}</td>
+                        <td>{{ producto.cantidad }}</td>
+                        <td>{{ producto.precioTotal.toLocaleString() }}</td>
+                        <td>{{ producto.precioUnitario.toLocaleString('en-US',{
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2}) }}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

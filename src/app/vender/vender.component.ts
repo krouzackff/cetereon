@@ -1,0 +1,350 @@
+import {
+  Component,
+  ViewChildren,
+  QueryList,
+  ElementRef,
+  HostListener,
+  AfterViewChecked,
+  input
+} from '@angular/core';
+import { FormsModule } from '@angular/forms';  // Importa FormsModule
+import { CommonModule } from '@angular/common';
+import { Producto } from '../models/producto';
+import { DatosService } from '../servicios/datos.service';
+import { Cliente } from '../models/cliente';
+import { Prodfacturaproveedor } from '../models/prodfacturaproveedor';
+import { Prodfacturacliente } from '../models/prodfacturacliente';
+import { FacturaCliente } from '../models/factura-cliente';
+import { waitForAsync } from '@angular/core/testing';
+
+@Component({
+  selector: 'app-vender',
+  standalone: true,
+  imports: [FormsModule, CommonModule], 
+  templateUrl: './vender.component.html',
+  styleUrls: ['./vender.component.css']
+})
+export class VenderComponent {
+ 
+  nombreProducto: string = '';
+  cantidadProductoV: string = '';
+  cliente: string = ''; // o number si es numérico
+  inpPrecioPub: string = '';
+
+  sugerencias: Producto[] = [];
+  indiceActivo: number = 0;
+  hacerScroll = false;
+  sugerenciasCliente: Cliente[] = [];
+
+  //manejadores de siguentes inputs, experiencia de usuario
+  focoEnProductos: boolean = false;
+  focoEnCantidadProducto: boolean = false;
+  focoEnCliente: boolean = false;
+
+  // Modal
+  inpNombreClienteNuevo: string = '';
+  inpIdeClienteNuevo: string = '';
+
+  mostrarModal: boolean = false;
+  modalMetodoPago: boolean = false;
+
+  productosFacturaCliente: Prodfacturacliente[] = [];
+  inpValorFactura: number = 0;
+
+
+  @ViewChildren('sugerenciaItem') elementosSugerencia!: QueryList<ElementRef>;
+
+  constructor(private datosService: DatosService) {
+  }
+
+   buscarSugerencias() {
+    const texto = this.nombreProducto.toLowerCase().trim();
+
+    if (texto.length === 0) {
+      this.sugerencias = [];
+      return;
+    }
+
+    const productos = this.datosService.getArray('productos');
+    this.sugerencias = productos.filter(p =>
+      p.nombre.toLowerCase().includes(texto)
+    );
+
+    this.indiceActivo = 0;
+    this.hacerScroll = true;
+  }
+
+  buscarSugerenciasCliente() {
+    const texto = this.cliente.toLowerCase().trim();
+
+    if (texto.length === 0) {
+      this.sugerenciasCliente = [];
+      return;
+    }
+
+    const clientes = this.datosService.getArray('clientes');
+    this.sugerenciasCliente = clientes.filter(p =>
+      p.nombre.toLowerCase().includes(texto)
+    );
+
+    this.indiceActivo = 0;
+    this.hacerScroll = true;
+  }
+
+  ngAfterViewChecked(): void {
+    if (this.hacerScroll && this.elementosSugerencia.length > 0) {
+      const elemento = this.elementosSugerencia.get(this.indiceActivo);
+      if (elemento) {
+        elemento.nativeElement.scrollIntoView({ block: 'nearest' });
+      }
+      this.hacerScroll = false;
+    }
+  }
+
+    //este bloque nos sirve unicamente para rellenar los datos cuando el usuario selecciona el producto
+  seleccionarProducto(producto: Producto) {
+    this.nombreProducto = producto.nombre;
+    this.sugerencias = [];
+    this.indiceActivo = 0;
+    this.inpPrecioPub = String(producto.precioAlPublico);
+  }
+
+  seleccionarCliente(client: Cliente) {
+    this.cliente = client.nombre;
+    this.sugerencias = [];
+    this.indiceActivo = 0;
+    this.focoEnCliente = false;
+  }
+  @HostListener('document:keydown', ['$event'])
+  manejarTeclas(event: KeyboardEvent) {
+    // Manejar teclas para productos (solo si el foco está en productos)
+    if (this.focoEnProductos && this.sugerencias.length >= 0) {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        this.indiceActivo = (this.indiceActivo + 1) % this.sugerencias.length;
+        this.hacerScroll = true;
+      }
+
+      if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        this.indiceActivo = (this.indiceActivo - 1 + this.sugerencias.length) % this.sugerencias.length;
+        this.hacerScroll = true;
+      }
+
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        const sugerenciaSeleccionada = this.sugerencias[this.indiceActivo];
+        if (sugerenciaSeleccionada) {
+          this.seleccionarProducto(sugerenciaSeleccionada);
+          //ahora haremos focus en inputCantidad
+          const inputCantidad = document.getElementById('inputCantidad') as HTMLInputElement;
+          inputCantidad.focus();
+          this.focoEnProductos = false;
+        }
+      }
+    }
+  }
+
+  siguienteInput() {
+    if (this.focoEnCantidadProducto) {
+      const inputCantidad = document.getElementById('inputCantidad') as HTMLInputElement;
+      inputCantidad.focus();
+    }
+
+    if (this.focoEnProductos) {
+      const inputPrecio = document.getElementById('inputPrecioProducto') as HTMLInputElement;
+      inputPrecio.focus();
+    }
+  }
+
+  abrirModal() {
+    this.mostrarModal = true;
+  }
+
+  cerrarModal() {
+    this.mostrarModal = false;
+  }
+
+  guardarClienteDesdeModal() {
+    if (!this.inpNombreClienteNuevo || !this.inpIdeClienteNuevo) {
+      alert('Por favor, completa todos los campos del cliente.');
+      return;
+    }
+    try {
+      if (isNaN(Number(this.inpIdeClienteNuevo))) {
+      alert('La identificacion deben ser números válidos.');
+      return;
+    }
+    } catch (error) {
+      alert('Error al procesar los datos del cliente. Asegúrate de que la identificacion es valida.');
+      return;
+    }
+    
+    const clientes = this.datosService.getArray('clientes') || [];
+    let asignadorId = 1;
+    if(clientes.length > 1){
+      let ultimoClien = clientes[clientes.length-1];
+      asignadorId = ultimoClien.id + 1;
+    }
+
+    const nuevoCliente: Cliente = {
+      id: asignadorId,
+      nombre: this.inpNombreClienteNuevo,
+      identificacion: Number(this.inpIdeClienteNuevo),
+      valorDeuda: 0,
+      facturasPendientes: 0
+    };
+
+    clientes.push(nuevoCliente);
+    this.datosService.setArray('clientes', clientes);
+
+    this.inpNombreClienteNuevo = '';
+    this.inpIdeClienteNuevo = '';
+  }
+
+  @HostListener('document:click', ['$event'])onDocumentClick(event: MouseEvent) {
+    const target = event.target as HTMLElement;
+    
+    // Si el click NO fue en un input ni en la lista de sugerencias
+    if (!target.closest('.inputs') && !target.closest('.lista-sugerencias')) {
+        this.focoEnProductos = false;
+        this.focoEnCliente = false;
+    }
+  }
+
+  agregarProducto(){
+    if (!this.nombreProducto || !this.cantidadProductoV) {
+      alert('Por favor, completa todos los campos antes de agregar el producto.');
+      return;
+    }
+
+    const productos: Producto[] = this.datosService.getArray('productos');
+    const productoEncontrado: Producto | undefined = productos.find(p => p.nombre === this.nombreProducto);
+
+    if(!productoEncontrado){
+      alert('Este producto no esta registrado en el sistema, verifica su nombre o codigo')
+      return;
+    }
+    const existencia = this.existenciaProducto(productoEncontrado)
+    if(existencia < Number(this.cantidadProductoV)){
+      alert(`La cantidad que solicita el cliente no se tiene en existencia solo hay ${existencia} en existencia.` );
+      return
+    }
+
+    const nuevoProducto: Prodfacturacliente = {
+      nombre: this.nombreProducto,
+      codigo: productoEncontrado.codigo,
+      cantidad: Number(this.cantidadProductoV),
+      precioEncargo: 0,
+      precioVenta: Number(this.inpPrecioPub)
+    };
+
+    this.inpValorFactura += (nuevoProducto.precioVenta * nuevoProducto.cantidad);
+    this.inpValorFactura.toLocaleString('es-CO');
+    this.productosFacturaCliente.push(nuevoProducto);
+    this.nombreProducto = '';
+    this.cantidadProductoV = '';
+    this.inpPrecioPub = '';
+    const inputProducto = document.getElementById('inputNombreProducto') as HTMLInputElement;
+    this.focoEnProductos = true;
+    inputProducto.focus();
+    return;
+    
+  }
+
+  finalizarVenta(metodoPago: string){
+    if(this.productosFacturaCliente.length === 0){
+      alert('No hay productos en la venta');
+      return;
+    }
+
+    const clientes = this.datosService.getArray('clientes') || [];
+    let indiceCliente: number = -1;
+    
+    if(this.cliente.length > 0){
+      indiceCliente = clientes.findIndex(c => c.nombre === this.cliente);
+      if(indiceCliente === -1){
+        let clienteHTML = document.querySelector('#inputCliente') as HTMLInputElement;
+        this.cliente = '';
+        clienteHTML.focus();
+        alert('No se encontro el cliente')
+        this.cliente = '';
+        return;
+      }
+    }
+
+    const facturasC = this.datosService.getArray('facturasC');
+
+    
+    const nuevaFacturaCliente: FacturaCliente = {
+      id : facturasC.length >  0 ? Number(this.datosService.getItem('idFacturaC')) : 1,
+      cedula : indiceCliente === -1 ? 0 : clientes[indiceCliente].cedula,
+      nombreCliente : indiceCliente !== -1 ? clientes[indiceCliente].nombre : 'NN',
+      fecha : new Date(),
+      cantidadTotal : this.productosFacturaCliente.length,
+      total : this.inpValorFactura,
+      productos : this.productosFacturaCliente,
+      vendedor: this.datosService.getItemTemp('usuarioActual').nombre,
+      pagada: metodoPago === 'SALDO' ? false : true
+    }
+
+    this.imprimirFactura(nuevaFacturaCliente);
+
+    const nuevaFacturaClienteFormalizada: FacturaCliente = this.formalizarFactura(nuevaFacturaCliente)
+
+    facturasC.push(nuevaFacturaClienteFormalizada);
+    this.datosService.setArray('facturasC', facturasC);
+    this.limpiarFormularioPrincipal();
+    return;
+  }
+
+  limpiarFormularioPrincipal(){
+    this.productosFacturaCliente = [];
+    this.cliente = ''
+    this.nombreProducto = '';
+    this.inpPrecioPub = '';
+    this.cantidadProductoV = '';
+  }
+
+  existenciaProducto(producto: Producto): number{
+    let existencia: number = 0;
+    producto.cantidadEncargo.forEach(element => {
+      existencia += element;
+    });
+    return existencia;
+  }
+
+  imprimirFactura(factura: FacturaCliente): void{}
+
+  formalizarFactura(factura: FacturaCliente): FacturaCliente{
+    let productos: Producto[] = this.datosService.getArray('productos');
+    let productosFactura: Prodfacturacliente[] = factura.productos;
+    productosFactura.forEach(pf => {
+      let indProducto: number = productos.findIndex((prod: Producto) => prod.codigo === pf.codigo);
+      if(indProducto){
+        if(productos[indProducto].cantidadEncargo[0] >= pf.cantidad){
+          productos[indProducto].cantidadEncargo[0] -= pf.cantidad;
+          this.datosService.setArray('productos', productos);
+          if(productos[indProducto].cantidadEncargo[0] === 0){
+            productos[indProducto].cantidadEncargo.shift();
+            this.datosService.setArray('productos', productos);
+          }
+        }else if(productos[indProducto].cantidadEncargo[0] < pf.cantidad){
+          let nuevoPF: Prodfacturacliente = pf;
+          let diferencia = pf.cantidad - productos[indProducto].cantidadEncargo[0];
+          nuevoPF.cantidad = diferencia;
+          pf.cantidad = productos[indProducto].cantidadEncargo[0];
+          pf.precioEncargo = Number(productos[indProducto].precioEncargo[0]);
+          productos[indProducto].cantidadEncargo.shift();
+          productos[indProducto].precioEncargo.shift();
+          this.productosFacturaCliente.push(nuevoPF);
+          this.datosService.setArray('productos', productos);
+        }
+      }
+    });
+
+    return factura;
+  }
+
+  
+}
