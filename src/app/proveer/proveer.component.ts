@@ -397,20 +397,18 @@ export class ProveerComponent implements AfterViewChecked {
 
       facturasP.push(nuevaFactura);
       this.datosService.setArray('facturasP', facturasP);
-      const productos = this.datosService.getArray('productos');
+      let productos = this.datosService.getArray('productos');
       this.productosFacturaProveedor.forEach((p) =>{
         productos.forEach((producto) => {
           if(p.nombre === producto.nombre){
             producto.proveedor = this.inputProveedor;
             producto.cantidad += Number(p.cantidad);
-            producto.precioUnitaEncargo.push(p.precioUnitario);
+            producto.precioEncargo.push(p.precioUnitario);
             producto.cantidadEncargo.push(p.cantidad);
-            if( producto.precioUnitario = 0){
-              producto.precioUnitario = p.precioUnitario;
-            }
           }
         });
       });
+
       this.datosService.setArray('productos', productos);
 
       // Limpiar los campos después de guardar

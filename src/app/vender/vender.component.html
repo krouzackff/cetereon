@@ -37,15 +37,18 @@
         
     </div>
     <button class="botones" id="btnAgregar" (click)="agregarProducto()">Agregar</button>
-    <input type="text" id="inpValFac" placeholder="Total" [(ngModel)]="inpValorFactura" [value] = "inpValorFactura.toLocaleString('es-CO')" disabled>
-    <button (click)="modalMetodoPago = true">Finalizar</button>
+    <div class="last-container">
+        <input type="text" id="inpValFac" placeholder="Total" [(ngModel)]="inpValorFactura" [value] = "inpValorFactura.toLocaleString('es-CO')" disabled>
+    <button class="botones finalizar" (click)="modalMetodoPago = true">Finalizar</button>
+    </div>
+    
     <div class="modal-backdrop" *ngIf="modalMetodoPago">
         <div class="modal-content">
             <div class="divSalir" (click)="modalMetodoPago = false">X</div>
             <h3>Selecciona el método de pago</h3>
-            <button class="efectivo" (click)="finalizarVenta('EFECTIVO')">Efectivo</button>
-            <button class="tarjeta" (click)="finalizarVenta('TARJETA')">Tarjeta</button>
-            <button class="saldo" (click)="finalizarVenta('SALDO')">Saldo</button>
+            <button class="botones efectivo" (click)="finalizarVenta('EFECTIVO')">Efectivo</button>
+            <button class="botones tarjeta" (click)="finalizarVenta('TARJETA')">Tarjeta</button>
+            <button class="botones saldo" (click)="finalizarVenta('SALDO')">Saldo</button>
         </div>
     </div>
 

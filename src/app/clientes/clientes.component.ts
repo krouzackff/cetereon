@@ -18,11 +18,14 @@ export class ClientesComponent {
 
   constructor(private datosService: DatosService) {
     this.clientes = this.datosService.getArray('clientes') || [];
+    this.contarFacturasPendientes();
+    this.contarDeuda();
+    this.contarDeudores();
   }
 
-  clientesDeudores: number = this.contarDeudores();
-  valorDeuda: number = this.contarDeuda();
-  facturasPendientes: number = this.contarFacturasPendientes();
+  clientesDeudores: number = 0;
+  valorDeuda: number = 0;
+  facturasPendientes: number = 0;
 
 // Variable para la fila seleccionada
     filaSeleccionada: number | null = null;
@@ -46,16 +49,16 @@ export class ClientesComponent {
     console.log('Deudas:', cliente);
   }
 
-  contarDeudores(): number {
-    return this.clientes.filter(cliente => cliente.valorDeuda > 0).length;
+  contarDeudores(): void {
+    this.clientesDeudores = this.clientes.filter(cliente => cliente.valorDeuda > 0).length;
   }
 
-  contarDeuda(): number{
-    return this.clientes.reduce((total, cliente) => total + cliente.valorDeuda, 0);
+  contarDeuda(): void{
+    this.valorDeuda = this.clientes.reduce((total, cliente) => total + cliente.valorDeuda, 0);
   }
 
-  contarFacturasPendientes(): number{
+  contarFacturasPendientes(): void{
     const facturas: FacturaCliente[] = this.datosService.getArray('facturasC') || [];
-    return facturas.filter(factura => !factura.pagada).length;
+    this.facturasPendientes = facturas.filter(factura => !factura.pagada).length;
   }
 }

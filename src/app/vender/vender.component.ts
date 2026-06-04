@@ -231,6 +231,12 @@ export class VenderComponent {
       return
     }
 
+    if(this.productoEnFactura()){
+      this.inpValorFactura += (Number(this.inpPrecioPub) * Number(this.cantidadProductoV));
+      this.limpiezaAlAgregar();
+      return;
+    }
+
     const nuevoProducto: Prodfacturacliente = {
       nombre: this.nombreProducto,
       codigo: productoEncontrado.codigo,
@@ -239,15 +245,11 @@ export class VenderComponent {
       precioVenta: Number(this.inpPrecioPub)
     };
 
+    this.limpiezaAlAgregar();
+
     this.inpValorFactura += (nuevoProducto.precioVenta * nuevoProducto.cantidad);
     this.inpValorFactura.toLocaleString('es-CO');
     this.productosFacturaCliente.push(nuevoProducto);
-    this.nombreProducto = '';
-    this.cantidadProductoV = '';
-    this.inpPrecioPub = '';
-    const inputProducto = document.getElementById('inputNombreProducto') as HTMLInputElement;
-    this.focoEnProductos = true;
-    inputProducto.focus();
     return;
     
   }
@@ -346,5 +348,24 @@ export class VenderComponent {
     return factura;
   }
 
+  productoEnFactura(): boolean {
+    const index = this.productosFacturaCliente.findIndex(pf => pf.nombre === this.nombreProducto);
+    
+    if (index !== -1) {
+      this.productosFacturaCliente[index].cantidad += Number(this.cantidadProductoV);
+      return true;
+    }
+    
+    return false;
+  }
+
+  limpiezaAlAgregar(): void{
+    this.nombreProducto = '';
+    this.cantidadProductoV = '';
+    this.inpPrecioPub = '';
+    const inputProducto = document.getElementById('inputNombreProducto') as HTMLInputElement;
+    this.focoEnProductos = true;
+    inputProducto.focus();
+  }
   
 }

@@ -22,7 +22,7 @@ body {
     padding-left: 30px !important;
 }
 
-.button {
+.botones {
     border: silver 1px solid;
     transition: all 0.2s ease-in-out;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
@@ -31,7 +31,7 @@ body {
     cursor: pointer;
 }
 
-.button:hover {
+.botones:hover {
     transform: scale(1.05);
 }
 
