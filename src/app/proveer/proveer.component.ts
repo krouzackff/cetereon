@@ -105,6 +105,7 @@ export class ProveerComponent implements AfterViewChecked {
       alert('El Nombre o el nit del producto nuevo ya se encuentra registrado en el sistema');
     }
     const nuevoProducto: Producto = {
+      id: (productos.length === 0)? (Number(this.datosService.getItem('contadorProductos'))) + 1 : 1,
       nombre: this.nombreProductoNuevo,
       codigo: Number(this.codigoProductoNuevo),
       precioAlPublico: Number(this.precioAlPublicoProductoNuevo),
@@ -113,7 +114,8 @@ export class ProveerComponent implements AfterViewChecked {
       precioEncargo: [],
       cantidadEncargo: []
     }; 
-
+    let contadorProductos: number= nuevoProducto.id;
+    this.datosService.setItem('contadorProductos', contadorProductos);
     
     productos.push(nuevoProducto);
     this.datosService.setArray('productos', productos);

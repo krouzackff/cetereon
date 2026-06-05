@@ -36,7 +36,7 @@
         </div>
         
     </div>
-    <button class="botones" id="btnAgregar" (click)="agregarProducto()">Agregar</button>
+    <button class="botones btnAgregar" (click)="agregarProducto()">Agregar</button>
     <div class="last-container">
         <input type="text" id="inpValFac" placeholder="Total" [(ngModel)]="inpValorFactura" [value] = "inpValorFactura.toLocaleString('es-CO')" disabled>
     <button class="botones finalizar" (click)="modalMetodoPago = true">Finalizar</button>

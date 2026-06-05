@@ -1,9 +1,41 @@
-<button class="botones btn" (click)="abrirModalEliminar()" id="btnEliminar">Eliminar</button>
-<button class="botones btn" (click)="abrirModalModificarB()">Modificar</button>
-<div class="divTabla">
-    <table class="tabla" id="tablaP">
+<div class="metricas-container">
+    <div class="metrica">
+        <div class="icono-container verde"><img src="soda-svgrepo-com-green.svg" alt="Usuario" class="icono-metrica"id="iconoPrincipal"></div>
+        <div class="contenido-metrica">
+            <div class="titulo-metrica">Productos totales</div>
+            <div class="valor-metrica" style="color: #00D084;">{{productos.length}}</div>
+        </div>
+    </div>
+    <div class="metrica">
+        <div class="icono-container naranja"><img src="soda-svgrepo-com-orange.svg" alt="Usuario" class="icono-metrica"id="iconoPrincipal"></div>
+        <div class="contenido-metrica">
+            <div class="titulo-metrica">Productos agotandose</div>
+            <div class="valor-metrica" style="color: rgba(255, 184, 59, 1.00);">{{ productosAgotandose}}</div>
+        </div>
+    </div>
+    <div class="metrica">
+        <div class="icono-container rojo"><img src="soda-svgrepo-com-red.svg" alt="Usuario" class="icono-metrica"id="iconoPrincipal"></div>
+        <div class="contenido-metrica">
+            <div class="titulo-metrica">Productos agotados</div>
+            <div class="valor-metrica" style="color: red;">{{ productosAgotados }}</div>
+        </div>
+    </div>
+    <div class="metrica"><div class="icono-container azul"><img src="soda-svgrepo-com-blue.svg" alt="Usuario" class="icono-metrica"id="iconoPrincipal"></div>
+        <div class="contenido-metrica">
+            <div class="titulo-metrica">Productos cerca de min.</div>
+            <div class="valor-metrica" style="color: blue;">{{ productosCercaMin }}</div>
+        </div>
+    </div>
+</div>
+<div class="option-table-container">
+    <img src="plus-solid-full.svg" alt="Usuario" class="icono-metrica"id="iconoPrincipal">
+    <img src="trash-solid-full.svg" (click)="abrirModalEliminar()" alt="Usuario" class="icono-metrica"id="iconoPrincipal">
+</div>
+<div class="table-container">
+    <table id="tablaP">
         <thead>
             <tr>
+                <th>ID</th>
                 <th>Nombre</th>
                 <th>Cant.</th>
                 <th>Prec. de fact</th>
@@ -15,13 +47,12 @@
         </thead>
         <tbody>
             <tr *ngFor="let producto of productos; let i = index" (dblclick)="abrirModalModificar(i)" (click)="seleccionarFila(i)" [class.seleccionada]="filaSeleccionada === i">
+                <td>{{ producto.id }}</td>
                 <td>{{ producto.nombre.toLocaleString() }}</td>
                 <td>{{  calcularTotalEncargo(producto.cantidadEncargo) | number  }}</td>
-                <td>{{ producto.precioEncargo[0].toLocaleString('en-US',{
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2}) }}
+                <td>{{ producto.precioEncargo[0] | currency: 'USD': 'symbol'}}
                 </td>
-                <td>{{ producto.precioAlPublico.toLocaleString() }}</td>
+                <td>{{ producto.precioAlPublico | currency: 'USD' : 'symbol'}}</td>
                 <td>{{ producto.codigo }}</td>
                 <td>{{ producto.stockMin }}</td>
                 <td>{{ producto.proveedor }}</td>

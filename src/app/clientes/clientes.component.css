@@ -85,43 +85,11 @@
     box-shadow:0 10px 30px rgba(0,0,0,.08);
     height:50vh;
     border: 1px solid rgba(0,0,0,0.05);
+    width: 100%;
 
 }
 
-.clientes-table{
-    width:100%;
-    border-collapse:collapse;
-    font-family:'Segoe UI',sans-serif;
-}
 
-.clientes-table thead{
-    background:#f8fafc;
-}
-
-.clientes-table th{
-    text-align:left;
-    padding:18px 20px;
-    color:#64748b;
-    font-size:14px;
-    font-weight:600;
-}
-
-.clientes-table td{
-    padding:13px 20px;
-    border-top:1px solid #edf2f7;
-}
-
-.clientes-table tbody tr{
-    transition:.2s;
-}
-
-.clientes-table tbody tr:hover{
-    background:#f8fafc;
-}
-
-.clientes-table tbody tr:nth-child(even){
-    background:#f8fafc;
-}
 
 .cliente-info{
     display:flex;
@@ -208,27 +176,27 @@
     background:#dbeafe;
 }
 
-.clientes-table th:nth-child(1),
-.clientes-table td:nth-child(1){
+table th:nth-child(1),
+table td:nth-child(1){
   width: 5%;
 }
 
-.clientes-table th:nth-child(2),
-.clientes-table td:nth-child(2){
+table th:nth-child(2),
+table td:nth-child(2){
   width: 25%;
 }
 
-.clientes-table th:nth-child(3),
-.clientes-table td:nth-child(3){
+table th:nth-child(3),
+table td:nth-child(3){
   width: 20%;
 }
 
-.clientes-table th:nth-child(4),
-.clientes-table td:nth-child(4){
+table th:nth-child(4),
+table td:nth-child(4){
   width: 5%;
 }
 
-.clientes-table th:nth-child(5),
-.clientes-table td:nth-child(5){
+table th:nth-child(5),
+table td:nth-child(5){
   width: 15%;
 }

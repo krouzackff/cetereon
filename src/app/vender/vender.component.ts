@@ -279,7 +279,7 @@ export class VenderComponent {
 
 
     const nuevaFacturaCliente: FacturaCliente = {
-      id: facturasC.length > 0 ? Number(this.datosService.getItem('idFacturaC')) : 1,
+      id: facturasC.length > 0 ? (Number(this.datosService.getItem('contadorFacturaC'))) + 1 : 1,
       cedula: indiceCliente === -1 ? 0 : clientes[indiceCliente].identificacion,
       nombreCliente: indiceCliente !== -1 ? clientes[indiceCliente].nombre : 'NN',
       fecha: new Date(),
@@ -289,6 +289,9 @@ export class VenderComponent {
       vendedor: this.datosService.getItemTemp('usuarioActual').nombre,
       pagada: metodoPago === 'SALDO' ? false : true
     }
+    let contadorFacturaC: number = nuevaFacturaCliente.id;
+    this.datosService.setItem('contadorFacturaC', contadorFacturaC);
+
 
     if (metodoPago === 'SALDO') {
       clientes[indiceCliente].valorDeuda += nuevaFacturaCliente.total;
@@ -302,6 +305,7 @@ export class VenderComponent {
     facturasC.push(nuevaFacturaClienteFormalizada);
     this.datosService.setArray('facturasC', facturasC);
     this.limpiarFormularioPrincipal();
+    this.modalMetodoPago = false;
     return;
   }
 
@@ -311,6 +315,7 @@ export class VenderComponent {
     this.nombreProducto = '';
     this.inpPrecioPub = '';
     this.cantidadProductoV = '';
+    this.inpValorFactura = 0;
   }
 
   existenciaProducto(producto: Producto): number {

@@ -8,105 +8,117 @@
     margin-bottom: 1vh;
 }
 
-.tabla{
-    border-collapse: collapse;
-    color: rgb(221, 221, 221);
-    table-layout: fixed;
-    border: none;
-    font-size: bold;
+
+.metricas-container{
+    display: flex;
+    gap: 20px;
+    flex-direction: row;
+    align-self: center;
+    justify-self: center;
+    margin: 20px 0;
 }
 
-.divTabla{
+.metrica{
     display: flex;
-    width: auto;
-    height: auto;
-    flex: 1;
-    overflow-y: auto;
+    align-items: center;
+    justify-content: start;
+    border-radius: 10px;
+    height: 70px;
+    width: 180px;
+    gap: 10px;
+    padding: 0 15px;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+    border: 1px solid rgba(0,0,0,0.05);
+}
+
+.titulo-metrica{
+    font-size: 10px;
+    color: #64748b;
+    font-weight: 300;
+}
+
+.valor-metrica{
+    font-size: 16px;
+    font-weight: 700;
+    color: #11181c;
+}
+
+
+.contenido-metrica{
     display: flex;
-    align-items: start;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.icono-metrica{
+    width: 30px;
+}
+
+.icono-container{
+    display: flex;
+    height: 40px;
+    width: 40px;
+    border-radius: 50%;
+    align-items: center;
     justify-content: center;
-    border-radius: clamp(10px, 20px,20px);
-    border-radius: 15px;
 }
 
-.tabla tr{
-    height: 1vh;
-}
-.tabla th,
-.tabla td {
-    padding: 6px 4px 5px 3px;
-
-    text-align: left;
-    overflow: hidden;     /* oculta contenido que se desborda */
-    text-overflow: ellipsis; /* muestra ... si el texto es muy largo */
-    white-space: nowrap;  /* evita que el texto se divida en varias líneas */
-    font-size: clamp(1px, 12px, 12px);
-    border-left: solid 1px #ccc;
-    border-right: solid 1px #0ea57c;
+.verde{
+    background-color: #c9fae3;
 }
 
-.tabla th{
-    position: sticky;
-    border: solid 1px #ccc;
+.azul{
+    background-color: #e2eefe;
 }
 
-.tabla tr:nth-child(even) {
-    background-color:  #265041;
+.rojo{
+    background-color: #fee2e2;
 }
 
-.tabla tr:nth-child(odd) {
-  background-color: #00D084;
-  color: #2e2e2e;
-}
-
-.tabla tr:hover {
-  color: #474747;
-  background-color:rgb(221, 221, 221);
-}
-
-.tabla th {
-    background-color: #00a751;
-    color: #484848;
-    background-color: white;
+.naranja{
+    background-color: #fee5c7;
 }
 
 #tablaP th:nth-child(1),
 #tablaP td:nth-child(1) {
-  width: 15vw; /* Nombre */
+  width: 3%; 
 }
 
 #tablaP th:nth-child(2),
 #tablaP td:nth-child(2) {
-  width: 5vw /* cantidad */
+  width: 20%
 }
 
 #tablaP th:nth-child(3),
 #tablaP td:nth-child(3) {
-  width: 10vw; /* Precio factura */
+  width: 5%; 
 }
 
 #tablaP th:nth-child(4),
 #tablaP td:nth-child(4) {
-  width: 8vw; /* precio venta */
+  width: 15%; 
 }
 
 #tablaP th:nth-child(5),
 #tablaP td:nth-child(5) {
-  max-width: 8vw; /* codigo */
+  width: 10%; 
 }
 
 #tablaP th:nth-child(6),
 #tablaP td:nth-child(6) {
-  text-align: center;
-  width: 7vw; /* stock min */
+  width: 10%; 
 }
 
 #tablaP th:nth-child(7),
 #tablaP td:nth-child(7) {
-  width: 12vw; /* Proveedor */
+  width: 5%; 
 }
 
-.tabla tr.seleccionada {
+#tablaP tr{
+  height: 30px !important;
+}
+
+table tr.seleccionada {
   background-color: #be3636 !important; /* Color cuando está seleccionado */
   color: white !important;
 }
@@ -235,4 +247,11 @@ label{
 #btnEliminar{
   background-color: red;
   color: white;
+}
+
+.table-container{
+  border: 1px solid rgba(0,0,0,0.05);
+  overflow:auto;
+  box-shadow:0 10px 30px rgba(0,0,0,.08);
+  width: 100%;
 }

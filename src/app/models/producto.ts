@@ -1,4 +1,5 @@
 export interface Producto {
+  id:number;
   nombre: string;
   proveedor: string;
   precioAlPublico: number;

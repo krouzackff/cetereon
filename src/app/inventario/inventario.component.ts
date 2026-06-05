@@ -19,6 +19,9 @@ export class InventarioComponent {
   constructor(private datosService: DatosService){
     this.productos = this.datosService.getArray('productos');
     this.proveedores = this.datosService.getArray('proveedores');
+    this.contarProductosAgotados();
+    this.contarProductosAgotandose();
+    this.contarProductosCercaMin();
   }
 
   inpNombre: string='';
@@ -37,6 +40,10 @@ export class InventarioComponent {
   hacerScroll: boolean = false;
 
   sugerencias: Proveedor[] = [];
+
+  productosAgotandose: number = 0;
+  productosAgotados: number = 0;
+  productosCercaMin: number = 0;
 
   @ViewChildren('sugerenciaItem') elementosSugerencia!: QueryList<ElementRef>;
 
@@ -146,7 +153,19 @@ export class InventarioComponent {
     this.abrirModalModificar(this.filaSeleccionada);
   }
 
-calcularTotalEncargo(cantidadEncargo: number[]): number {
-    return cantidadEncargo.reduce((sum, element) => sum + element, 0);
-}
+  calcularTotalEncargo(cantidadEncargo: number[]): number {
+      return cantidadEncargo.reduce((sum, element) => sum + element, 0);
+  }
+
+  contarProductosAgotandose(): void{
+    this.productosAgotandose = this.productos.filter(p => (p.cantidadEncargo.reduce((total, productos) => productos + total, 0)) < p.stockMin).length;
+  }
+
+  contarProductosCercaMin(): void{
+    this.productosCercaMin = this.productos.filter(p => (p.cantidadEncargo.reduce((total, productos) => productos + total, 0)) < (p.stockMin + 5)).length
+  }
+
+  contarProductosAgotados(): void{
+    this.productosAgotados = this.productos.filter(p => (p.cantidadEncargo.reduce((total, productos) => productos + total, 0)) === 0).length
+  }
 }
