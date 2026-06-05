@@ -20,12 +20,12 @@ import { waitForAsync } from '@angular/core/testing';
 @Component({
   selector: 'app-vender',
   standalone: true,
-  imports: [FormsModule, CommonModule], 
+  imports: [FormsModule, CommonModule],
   templateUrl: './vender.component.html',
   styleUrls: ['./vender.component.css']
 })
 export class VenderComponent {
- 
+
   nombreProducto: string = '';
   cantidadProductoV: string = '';
   cliente: string = ''; // o number si es numérico
@@ -57,7 +57,7 @@ export class VenderComponent {
   constructor(private datosService: DatosService) {
   }
 
-   buscarSugerencias() {
+  buscarSugerencias() {
     const texto = this.nombreProducto.toLowerCase().trim();
 
     if (texto.length === 0) {
@@ -101,7 +101,7 @@ export class VenderComponent {
     }
   }
 
-    //este bloque nos sirve unicamente para rellenar los datos cuando el usuario selecciona el producto
+  //este bloque nos sirve unicamente para rellenar los datos cuando el usuario selecciona el producto
   seleccionarProducto(producto: Producto) {
     this.nombreProducto = producto.nombre;
     this.sugerencias = [];
@@ -172,18 +172,18 @@ export class VenderComponent {
     }
     try {
       if (isNaN(Number(this.inpIdeClienteNuevo))) {
-      alert('La identificacion deben ser números válidos.');
-      return;
-    }
+        alert('La identificacion deben ser números válidos.');
+        return;
+      }
     } catch (error) {
       alert('Error al procesar los datos del cliente. Asegúrate de que la identificacion es valida.');
       return;
     }
-    
+
     const clientes = this.datosService.getArray('clientes') || [];
     let asignadorId = 1;
-    if(clientes.length > 1){
-      let ultimoClien = clientes[clientes.length-1];
+    if (clientes.length > 1) {
+      let ultimoClien = clientes[clientes.length - 1];
       asignadorId = ultimoClien.id + 1;
     }
 
@@ -202,17 +202,17 @@ export class VenderComponent {
     this.inpIdeClienteNuevo = '';
   }
 
-  @HostListener('document:click', ['$event'])onDocumentClick(event: MouseEvent) {
+  @HostListener('document:click', ['$event']) onDocumentClick(event: MouseEvent) {
     const target = event.target as HTMLElement;
-    
+
     // Si el click NO fue en un input ni en la lista de sugerencias
     if (!target.closest('.inputs') && !target.closest('.lista-sugerencias')) {
-        this.focoEnProductos = false;
-        this.focoEnCliente = false;
+      this.focoEnProductos = false;
+      this.focoEnCliente = false;
     }
   }
 
-  agregarProducto(){
+  agregarProducto() {
     if (!this.nombreProducto || !this.cantidadProductoV) {
       alert('Por favor, completa todos los campos antes de agregar el producto.');
       return;
@@ -221,17 +221,17 @@ export class VenderComponent {
     const productos: Producto[] = this.datosService.getArray('productos');
     const productoEncontrado: Producto | undefined = productos.find(p => p.nombre === this.nombreProducto);
 
-    if(!productoEncontrado){
+    if (!productoEncontrado) {
       alert('Este producto no esta registrado en el sistema, verifica su nombre o codigo')
       return;
     }
     const existencia = this.existenciaProducto(productoEncontrado)
-    if(existencia < Number(this.cantidadProductoV)){
-      alert(`La cantidad que solicita el cliente no se tiene en existencia solo hay ${existencia} en existencia.` );
+    if (existencia < Number(this.cantidadProductoV)) {
+      alert(`La cantidad que solicita el cliente no se tiene en existencia solo hay ${existencia} en existencia.`);
       return
     }
 
-    if(this.productoEnFactura()){
+    if (this.productoEnFactura()) {
       this.inpValorFactura += (Number(this.inpPrecioPub) * Number(this.cantidadProductoV));
       this.limpiezaAlAgregar();
       return;
@@ -251,21 +251,21 @@ export class VenderComponent {
     this.inpValorFactura.toLocaleString('es-CO');
     this.productosFacturaCliente.push(nuevoProducto);
     return;
-    
+
   }
 
-  finalizarVenta(metodoPago: string){
-    if(this.productosFacturaCliente.length === 0){
+  finalizarVenta(metodoPago: string) {
+    if (this.productosFacturaCliente.length === 0) {
       alert('No hay productos en la venta');
       return;
     }
 
-    const clientes = this.datosService.getArray('clientes') || [];
+    const clientes: Cliente[] = this.datosService.getArray('clientes') || [];
     let indiceCliente: number = -1;
-    
-    if(this.cliente.length > 0){
+
+    if (this.cliente.length > 0) {
       indiceCliente = clientes.findIndex(c => c.nombre === this.cliente);
-      if(indiceCliente === -1){
+      if (indiceCliente === -1) {
         let clienteHTML = document.querySelector('#inputCliente') as HTMLInputElement;
         this.cliente = '';
         clienteHTML.focus();
@@ -277,18 +277,23 @@ export class VenderComponent {
 
     const facturasC = this.datosService.getArray('facturasC');
 
-    
+
     const nuevaFacturaCliente: FacturaCliente = {
-      id : facturasC.length >  0 ? Number(this.datosService.getItem('idFacturaC')) : 1,
-      cedula : indiceCliente === -1 ? 0 : clientes[indiceCliente].cedula,
-      nombreCliente : indiceCliente !== -1 ? clientes[indiceCliente].nombre : 'NN',
-      fecha : new Date(),
-      cantidadTotal : this.productosFacturaCliente.length,
-      total : this.inpValorFactura,
-      productos : this.productosFacturaCliente,
+      id: facturasC.length > 0 ? Number(this.datosService.getItem('idFacturaC')) : 1,
+      cedula: indiceCliente === -1 ? 0 : clientes[indiceCliente].identificacion,
+      nombreCliente: indiceCliente !== -1 ? clientes[indiceCliente].nombre : 'NN',
+      fecha: new Date(),
+      cantidadTotal: this.productosFacturaCliente.length,
+      total: this.inpValorFactura,
+      productos: this.productosFacturaCliente,
       vendedor: this.datosService.getItemTemp('usuarioActual').nombre,
       pagada: metodoPago === 'SALDO' ? false : true
     }
+
+    if (metodoPago === 'SALDO') {
+      clientes[indiceCliente].valorDeuda += nuevaFacturaCliente.total;
+    }
+
 
     this.imprimirFactura(nuevaFacturaCliente);
 
@@ -300,7 +305,7 @@ export class VenderComponent {
     return;
   }
 
-  limpiarFormularioPrincipal(){
+  limpiarFormularioPrincipal() {
     this.productosFacturaCliente = [];
     this.cliente = ''
     this.nombreProducto = '';
@@ -308,7 +313,7 @@ export class VenderComponent {
     this.cantidadProductoV = '';
   }
 
-  existenciaProducto(producto: Producto): number{
+  existenciaProducto(producto: Producto): number {
     let existencia: number = 0;
     producto.cantidadEncargo.forEach(element => {
       existencia += element;
@@ -316,22 +321,22 @@ export class VenderComponent {
     return existencia;
   }
 
-  imprimirFactura(factura: FacturaCliente): void{}
+  imprimirFactura(factura: FacturaCliente): void { }
 
-  formalizarFactura(factura: FacturaCliente): FacturaCliente{
+  formalizarFactura(factura: FacturaCliente): FacturaCliente {
     let productos: Producto[] = this.datosService.getArray('productos');
     let productosFactura: Prodfacturacliente[] = factura.productos;
     productosFactura.forEach(pf => {
       let indProducto: number = productos.findIndex((prod: Producto) => prod.codigo === pf.codigo);
-      if(indProducto){
-        if(productos[indProducto].cantidadEncargo[0] >= pf.cantidad){
+      if (indProducto) {
+        if (productos[indProducto].cantidadEncargo[0] >= pf.cantidad) {
           productos[indProducto].cantidadEncargo[0] -= pf.cantidad;
           this.datosService.setArray('productos', productos);
-          if(productos[indProducto].cantidadEncargo[0] === 0){
+          if (productos[indProducto].cantidadEncargo[0] === 0) {
             productos[indProducto].cantidadEncargo.shift();
             this.datosService.setArray('productos', productos);
           }
-        }else if(productos[indProducto].cantidadEncargo[0] < pf.cantidad){
+        } else if (productos[indProducto].cantidadEncargo[0] < pf.cantidad) {
           let nuevoPF: Prodfacturacliente = pf;
           let diferencia = pf.cantidad - productos[indProducto].cantidadEncargo[0];
           nuevoPF.cantidad = diferencia;
@@ -350,16 +355,16 @@ export class VenderComponent {
 
   productoEnFactura(): boolean {
     const index = this.productosFacturaCliente.findIndex(pf => pf.nombre === this.nombreProducto);
-    
+
     if (index !== -1) {
       this.productosFacturaCliente[index].cantidad += Number(this.cantidadProductoV);
       return true;
     }
-    
+
     return false;
   }
 
-  limpiezaAlAgregar(): void{
+  limpiezaAlAgregar(): void {
     this.nombreProducto = '';
     this.cantidadProductoV = '';
     this.inpPrecioPub = '';
@@ -367,5 +372,5 @@ export class VenderComponent {
     this.focoEnProductos = true;
     inputProducto.focus();
   }
-  
+
 }

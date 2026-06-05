@@ -207,3 +207,28 @@
 .btn-warning:hover{
     background:#dbeafe;
 }
+
+.clientes-table th:nth-child(1),
+.clientes-table td:nth-child(1){
+  width: 5%;
+}
+
+.clientes-table th:nth-child(2),
+.clientes-table td:nth-child(2){
+  width: 25%;
+}
+
+.clientes-table th:nth-child(3),
+.clientes-table td:nth-child(3){
+  width: 20%;
+}
+
+.clientes-table th:nth-child(4),
+.clientes-table td:nth-child(4){
+  width: 5%;
+}
+
+.clientes-table th:nth-child(5),
+.clientes-table td:nth-child(5){
+  width: 15%;
+}
