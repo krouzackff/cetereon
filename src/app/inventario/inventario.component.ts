@@ -162,7 +162,11 @@ export class InventarioComponent {
   }
 
   contarProductosCercaMin(): void{
-    this.productosCercaMin = this.productos.filter(p => (p.cantidadEncargo.reduce((total, productos) => productos + total, 0)) < (p.stockMin + 5)).length
+    this.productosCercaMin = this.productos.filter(p => {
+      const existenciaTotal = p.cantidadEncargo.reduce((total, prod) => prod + total, 0);
+      const limiteCercano = p.stockMin + 5;
+      return existenciaTotal <= limiteCercano && existenciaTotal >= p.stockMin;
+    }).length;
   }
 
   contarProductosAgotados(): void{

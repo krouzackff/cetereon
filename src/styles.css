@@ -132,6 +132,9 @@ table{
     width:100%;
     border-collapse:collapse;
     font-family:'Segoe UI',sans-serif;
+}
+
+table tbody tr{
     cursor: pointer;
 }
 
@@ -141,10 +144,14 @@ table thead{
 
 table th{
     text-align:left;
-    padding:18px 20px;
+    padding: 14px 15px;
     color:#64748b;
-    font-size:14px;
+    font-size: 1vw;
     font-weight:600;
+}
+
+table td{
+    font-size: 1vw;
 }
 
 table td{
@@ -169,4 +176,74 @@ table tbody tr:nth-child(even){
     flex-direction: row;
     gap: 15px;
     margin-bottom: 5px;
+}
+
+.metricas-container{
+    display: flex;
+    gap: 20px;
+    flex-direction: row;
+    align-self: center;
+    justify-self: center;
+    margin: 20px 0;
+}
+
+.metrica{
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    border-radius: 10px;
+    height: 5vw;
+    width: 12vw;
+    gap: 10px;
+    padding: 0 15px;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+    border: 1px solid rgba(0,0,0,0.05);
+}
+
+.titulo-metrica{
+    font-size: 0.8vw;
+    color: #64748b;
+    font-weight: 300;
+}
+
+.valor-metrica{
+    font-size: 1vw;
+    font-weight: 700;
+    color: #11181c;
+}
+
+
+.contenido-metrica{
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.icono-metrica{
+    width: 2vw;
+}
+
+.icono-container{
+    display: flex;
+    height: 3vw;
+    width: 3vw;
+    border-radius: 50%;
+    align-items: center;
+    justify-content: center;
+}
+
+.verde{
+    background-color: #c9fae3;
+}
+
+.azul{
+    background-color: #e2eefe;
+}
+
+.rojo{
+    background-color: #fee2e2;
+}
+
+.naranja{
+    background-color: #fee5c7;
 }

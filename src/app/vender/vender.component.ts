@@ -333,10 +333,11 @@ export class VenderComponent {
     let productosFactura: Prodfacturacliente[] = factura.productos;
     productosFactura.forEach(pf => {
       let indProducto: number = productos.findIndex((prod: Producto) => prod.codigo === pf.codigo);
-      if (indProducto) {
+      if (indProducto !== -1) {
         if (productos[indProducto].cantidadEncargo[0] >= pf.cantidad) {
           productos[indProducto].cantidadEncargo[0] -= pf.cantidad;
           this.datosService.setArray('productos', productos);
+          alert('pase por aca ${pf.cantidad}')
           if (productos[indProducto].cantidadEncargo[0] === 0) {
             productos[indProducto].cantidadEncargo.shift();
             this.datosService.setArray('productos', productos);
@@ -352,7 +353,7 @@ export class VenderComponent {
           this.productosFacturaCliente.push(nuevoPF);
           this.datosService.setArray('productos', productos);
         }
-      }
+      }else alert('no encontre na')
     });
 
     return factura;

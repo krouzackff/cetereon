@@ -1,5 +1,5 @@
-<div class="componente">Proveer</div>
-<div class="descripcion">Ingresa productos al stock de tu tienda.</div>
+<!-- <div class="componente">Proveer</div>
+<div class="descripcion">Ingresa productos al stock de tu tienda.</div> -->
 <div class="pantalla">
     <div id="divFormulario">
         <form action="" id="formProveer">
@@ -82,25 +82,25 @@
                 </div>
                 <div class="tabla-container">
                     <table class="tabla" id="tablaP">
-                    <thead>
-                        <tr>
-                            <th>Id</th>
-                            <th>Nombre</th>
-                            <th>Num. Nit</th>
-                            <th>Telefono</th>
-                            <th>Correo</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tbodytransform">
-                        <tr *ngFor="let proveedor of proveedores">
-                            <td>{{ proveedor.id}}</td>
-                            <td>{{ proveedor.nombre }}</td>
-                            <td>{{ proveedor.nit }}</td>
-                            <td>{{ proveedor.telefono }}</td>
-                            <td>{{ proveedor.correo}}</td>
-                        </tr>
-                    </tbody>
-                </table>
+                        <thead>
+                            <tr>
+                                <th>Id</th>
+                                <th>Nombre</th>
+                                <th>Num. Nit</th>
+                                <th>Telefono</th>
+                                <th>Correo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodytransform">
+                            <tr *ngFor="let proveedor of proveedores">
+                                <td>{{ proveedor.id}}</td>
+                                <td>{{ proveedor.nombre }}</td>
+                                <td>{{ proveedor.nit }}</td>
+                                <td>{{ proveedor.telefono }}</td>
+                                <td>{{ proveedor.correo}}</td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>

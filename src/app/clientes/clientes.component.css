@@ -1,26 +1,3 @@
-.metricas-container{
-    display: flex;
-    gap: 20px;
-    flex-direction: row;
-    align-self: center;
-    justify-self: center;
-    margin: 20px 0;
-}
-
-.metrica{
-    display: flex;
-    align-items: center;
-    justify-content: start;
-    border-radius: 10px;
-    height: 70px;
-    width: 180px;
-    gap: 10px;
-    padding: 0 15px;
-    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
-    border: 1px solid rgba(0,0,0,0.05);
-}
-
-
 .top-radius{
     border-top-left-radius: 15px;
     border-top-right-radius: 15px;
@@ -29,53 +6,7 @@
 
 }
 
-.titulo-metrica{
-    font-size: 10px;
-    color: #64748b;
-    font-weight: 300;
-}
 
-.valor-metrica{
-    font-size: 16px;
-    font-weight: 700;
-    color: #11181c;
-}
-
-
-.contenido-metrica{
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.icono-metrica{
-    width: 30px;
-}
-
-.icono-container{
-    display: flex;
-    height: 40px;
-    width: 40px;
-    border-radius: 50%;
-    align-items: center;
-    justify-content: center;
-}
-
-.verde{
-    background-color: #c9fae3;
-}
-
-.azul{
-    background-color: #e2eefe;
-}
-
-.rojo{
-    background-color: #fee2e2;
-}
-
-.naranja{
-    background-color: #fee5c7;
-}
 
 .table-container{
     background:#fff;
@@ -156,6 +87,7 @@
     font-weight:600;
     margin-right:8px;
     transition:.2s;
+    font-size: 1vw;
 }
 
 .btn-outline{
