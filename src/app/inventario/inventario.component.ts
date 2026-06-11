@@ -14,6 +14,9 @@ import { Proveedor } from '../models/proveedor';
 })
 export class InventarioComponent {
   mostrarModalModificarProducto: boolean = false;
+  modalEliminar: boolean = false;
+  modalCrear: boolean = false;
+
   proveedores: Proveedor[] = []; 
   productos: Producto[] = [];
   constructor(private datosService: DatosService){
@@ -31,6 +34,11 @@ export class InventarioComponent {
   inpPrecioFactura: string = '';
   inpStockMinimo: string = '';
   inpCodigo: string = '';
+
+  nombreProductoNuevo: string = '';
+  codigoProductoNuevo: string = '';
+  precioAlPublicoProductoNuevo: string = '';
+  inputStockMin: string ='';
 
   ultimoIndice:number = 0;
   filaSeleccionada: number = -1;
@@ -68,8 +76,11 @@ export class InventarioComponent {
   }
   
 
-  abrirModalEliminar(){
-    
+  eliminar(){
+    this.productos.splice(this.filaSeleccionada);
+    this.datosService.setArray('productos', this.productos)
+    this.modalEliminar = false;
+    return;
   }
 
   modificarProducto(){
@@ -171,5 +182,47 @@ export class InventarioComponent {
 
   contarProductosAgotados(): void{
     this.productosAgotados = this.productos.filter(p => (p.cantidadEncargo.reduce((total, productos) => productos + total, 0)) === 0).length
+  }
+
+  guardarProductoDesdeModal() {
+    if (!this.nombreProductoNuevo || !this.codigoProductoNuevo) {
+      alert('Por favor, completa todos los campos del producto.');
+      return;
+    }
+    try {
+      if (isNaN(Number(this.codigoProductoNuevo)) || isNaN(Number(this.precioAlPublicoProductoNuevo))) {
+      alert('El código y el precio deben ser números válidos.');
+      return;
+    }
+    } catch (error) {
+      alert('Error al procesar los datos del producto. Asegúrate de que el código y el precio sean números válidos.');
+      return;
+    }
+    const productos = this.datosService.getArray('productos');
+    const yaExisteProd = productos.some(p =>  p.nombre === this.nombreProductoNuevo || p.codigo === this.codigoProductoNuevo);
+    if(yaExisteProd){
+      alert('El Nombre o el nit del producto nuevo ya se encuentra registrado en el sistema');
+    }
+    const nuevoProducto: Producto = {
+      id: (productos.length === 0)? (Number(this.datosService.getItem('contadorProductos'))) + 1 : 1,
+      nombre: this.nombreProductoNuevo,
+      codigo: Number(this.codigoProductoNuevo),
+      precioAlPublico: Number(this.precioAlPublicoProductoNuevo),
+      proveedor: '',
+      stockMin: Number(this.inputStockMin) || 0,
+      precioEncargo: [],
+      cantidadEncargo: []
+    }; 
+    let contadorProductos: number= nuevoProducto.id;
+    this.datosService.setItem('contadorProductos', contadorProductos);
+    
+    productos.push(nuevoProducto);
+    this.datosService.setArray('productos', productos);
+
+    this.nombreProductoNuevo = '';
+    this.codigoProductoNuevo = '';
+    this.precioAlPublicoProductoNuevo = '';
+    this.inputStockMin = '';
+    this.modalCrear = false;
   }
 }

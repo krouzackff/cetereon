@@ -68,56 +68,18 @@
   background-color: #f9f9f9;
 }
 
-.divTabla{
-    display: flex;
-    width: auto;
-    height: auto;
-    flex: 1;
-    overflow-y: auto;
-    display: flex;
-    align-items: start;
-    justify-content: center;
-    border-radius: clamp(10px, 20px,20px);
-    border-radius: 15px;
+.table-container{
+  width: fit-content;
+  max-height: 60vh;
+  justify-self: center;
+  flex: 1;
+  overflow-y: auto;
+  box-shadow:0 10px 30px rgba(0,0,0,.08);
+  border-radius: 10px;
+  border: 1px solid rgba(0,0,0,0.05);
+    
 }
 
-.tabla tr{
-    height: 1vh;
-}
-.tabla th,
-.tabla td {
-    padding: 6px 4px 5px 3px;
-    border: 1px solid #ccc;
-    text-align: left;
-    overflow: hidden;     /* oculta contenido que se desborda */
-    text-overflow: ellipsis; /* muestra ... si el texto es muy largo */
-    white-space: nowrap;  /* evita que el texto se divida en varias líneas */
-    font-size: 13px
-}
-
-.tabla th{
-    position: sticky;
-}
-
-.tabla tr:nth-child(even) {
-    background-color:  #c5ff59;
-}
-
-.tabla tr:nth-child(odd) {
-    background-color: #00D084;
-    color: white;
-}
-
-.tabla tr:hover {
-    background-color: #a1a1a1;
-    color: white;
-}
-
-.tabla th {
-    background-color: #00a751;
-    color: #484848;
-    background-color: white;
-}
 
 #tablaEncargos th:nth-child(1),
 #tablaEncargos td:nth-child(1) {
@@ -126,12 +88,12 @@
 
 #tablaEncargos th:nth-child(2),
 #tablaEncargos td:nth-child(2) {
-  width: 10vw /* cantidad */
+  width: 5vw /* cantidad */
 }
 
 #tablaEncargos th:nth-child(3),
 #tablaEncargos td:nth-child(3) {
-  width: 15vw; /* Precio factura */
+  width: 10vw; /* Precio factura */
 }
 
 #tablaEncargos th:nth-child(4),
@@ -146,7 +108,7 @@
 
 #tablaEncargos th:nth-child(6),
 #tablaEncargos td:nth-child(6) {
-  width: 10vw; /* stock min */
+  width: 7vw; /* stock min */
 }
 
 .tabla{
@@ -238,4 +200,13 @@
 #tablaVentas th:nth-child(6),
 #tablaVentas td:nth-child(6) {
   width: 10vw; /* stock min */
+}
+
+.table-container-p{
+  max-height: 500px;
+  overflow-y: auto;
+  width: fit-content;
+  box-shadow:0 10px 30px rgba(0,0,0,.08);
+  border-radius: 10px;
+  border: 1px solid rgba(0,0,0,0.05);
 }

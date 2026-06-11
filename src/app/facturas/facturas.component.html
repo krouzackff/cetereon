@@ -1,5 +1,4 @@
-<div class="componente">Facturas</div>
-<div class="descripcion">Gestiona y consulta la informacion de tus facturas.</div>
+
 <div class="contenedor1">
     <div class="dropdown-container">
   <select 
@@ -11,8 +10,8 @@
 </div>
 </div>
 <!-- tabla de la factura de los clientes -->
-<div class="divTabla">
-    <table class="tabla" id="tablaVentas" *ngIf="mostrarFacturasVentas">
+<div class="table-container">
+    <table id="tablaVentas" *ngIf="mostrarFacturasVentas">
         <thead>
             <tr>
                 <th>id</th>
@@ -24,10 +23,10 @@
             </tr>
         </thead>
         <tbody>
-            <tr *ngFor="let factura of facturasCliente; let i = index" (dblclick)="abrirModalVerFactura(i)">
+            <tr *ngFor="let factura of facturasCliente; let i = index" (dblclick)="abrirModalProductosVentas(i)">
                 <td>{{ factura.id }}</td>
                 <td>{{ factura.cantidadTotal }}</td>
-                <td>{{ factura.fecha }}</td>
+                <td>{{ factura.fecha | date:'dd/MM/yyyy HH:mm' }}</td>
                 <td>{{ factura.nombreCliente }}</td>
                 <td>{{ factura.cedula }}</td>
                 <td>{{ factura.total }}</td>
@@ -37,8 +36,8 @@
 </div>
 
 <!-- tabla de la factura de los proveedores -->
-<div class="divTabla">
-    <table class="tabla" id="tablaEncargos" *ngIf="mostrarFacturasProveedor">
+<div class="table-container">
+    <table  id="tablaEncargos" *ngIf="mostrarFacturasProveedor">
         <thead>
             <tr>
                 <th>id</th>
@@ -50,7 +49,7 @@
             </tr>
         </thead>
         <tbody>
-            <tr *ngFor="let factura of facturasProveedor; let i = index" (dblclick)="abrirModalVerProductosEncargo(i)">
+            <tr *ngFor="let factura of facturasProveedor; let i = index" (dblclick)="abrirModalProductosEncargo(i)">
                 <td>{{ factura.id }}</td>
                 <td>{{ factura.cantidadTotal }}</td>
                 <td>{{ factura.fecha | date:'dd/MM/yyyy HH:mm' }}</td>
@@ -61,11 +60,11 @@
         </tbody>
     </table>
 </div>
-<div *ngIf="mostrarModalVerProductosEncargo" class="modal-backdrop">
+<div *ngIf="modalProductosEncargo" class="modal-backdrop">
     <div class="modal-content">
-        <div class="divSalir" (click)="cerrarModalVerProductosEncargo()">X</div>
-        <div class="divTabla">
-                <table class="tabla" id="tablaProductosEncargo">
+        <div class="divSalir" (click)="cerrarModalProductosEncargo()">X</div>
+        <div class="table-container-p">
+                <table id="tablaProductosEncargo">
                     <thead>
                         <tr>
                             <th>Producto</th>
@@ -84,6 +83,36 @@
                         <td>{{ producto.precioUnitario.toLocaleString('en-US',{
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2}) }}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<div *ngIf="modalProductosVentas" class="modal-backdrop">
+    <div class="modal-content">
+        <div class="divSalir" (click)="cerrarModalProductosVentas()">X</div>
+        <div class="table-container-p">
+                <table id="tablaProductosEncargo">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Codigo</th>
+                            <th>Cantidad</th>
+                            <th>Precio c/u</th>
+                            <th>Prec. total</th>
+                            <th>Prec. encargo</th>
+                        </tr>
+                    </thead>
+                <tbody>
+                    <tr *ngFor="let producto of prodFacturasVentas">
+                        <td>{{ producto.nombre }}</td>
+                        <td>{{ producto.codigo }}</td>
+                        <td>{{ producto.cantidad }}</td>
+                        <td>{{ producto.precioVenta | currency: 'USD': 'symbol'}}</td>
+                        <td>{{ (producto.precioVenta * producto.cantidad) | currency: 'USD': 'symbol'}}</td>
+                        <td>{{ producto.precioEncargo |currency: 'USD': 'symbol'}}
                         </td>
                     </tr>
                 </tbody>

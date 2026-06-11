@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FacturaCliente } from '../models/factura-cliente';
 import { CommonModule } from '@angular/common';
 import { DatosService } from '../servicios/datos.service';
 import { FacturaProveedor } from '../models/factura-proveedor';
 import { Prodfacturaproveedor } from '../models/prodfacturaproveedor';
+import { Prodfacturacliente } from '../models/prodfacturacliente';
 
 @Component({
   selector: 'app-facturas',
@@ -13,45 +14,67 @@ import { Prodfacturaproveedor } from '../models/prodfacturaproveedor';
   templateUrl: './facturas.component.html',
   styleUrls: ['./facturas.component.css']
 })
-export class FacturasComponent {
+export class FacturasComponent implements OnInit{
   
 
-  
+  ngOnInit(){
+    this.facturasCliente = this.datosService.getArray('facturasC') || [];
+  }
   opcionesMenu: string[] = ['Ventas', 'Encargos'];
-  opcionSeleccionada: string = this.opcionesMenu[1]; 
+  opcionSeleccionada: string = this.opcionesMenu[0]; 
 
   mostrarFacturasProveedor: boolean = false;
   mostrarFacturasVentas: boolean = true;
+  modalProductosVentas: boolean = false;
+
   facturasCliente: FacturaCliente[] = [];
   facturasProveedor: FacturaProveedor[] = [];
-  prodFacturasPro: Prodfacturaproveedor[] = [];
 
-  mostrarModalVerProductosEncargo: boolean = false;
+  prodFacturasPro: Prodfacturaproveedor[] = [];
+  prodFacturasVentas: Prodfacturacliente[] = [];
+
+  modalProductosEncargo: boolean = false;
 
   constructor(private datosService: DatosService){
-    this.facturasProveedor = this.datosService.getArray('facturasP') || [];
   }
 
   cambiarOpcion(){
     if(this.opcionSeleccionada === this.opcionesMenu[0]){
       this.mostrarFacturasVentas = true;
+      this.facturasCliente = this.datosService.getArray('facturasC') || [];
       this.mostrarFacturasProveedor = false;
+      return;
     }
     else {
       this.mostrarFacturasVentas = false;
-      this.mostrarFacturasProveedor = true
+      this.facturasProveedor = this.datosService.getArray('facturasP') || [];
+      this.mostrarFacturasProveedor = true;
+      return;
     }
   }
 
-  abrirModalVerFactura(indice: number){}
 
-  abrirModalVerProductosEncargo(indice: number){
-    this.mostrarModalVerProductosEncargo = true;
+  abrirModalProductosEncargo(indice: number){
+    this.modalProductosEncargo = true;
     this.prodFacturasPro = this.facturasProveedor[indice].productos;
     return
   }
 
-  cerrarModalVerProductosEncargo(){
-    this.mostrarModalVerProductosEncargo = false;
+  cerrarModalProductosEncargo(){
+    this.modalProductosEncargo = false;
+    this.prodFacturasPro = [];
+    return
+  }
+
+  abrirModalProductosVentas(indice: number){
+    this.modalProductosVentas = true;
+    this.prodFacturasVentas = this.facturasCliente[indice].productos;
+    return
+  }
+
+  cerrarModalProductosVentas(){
+    this.modalProductosVentas = false;
+    this.prodFacturasPro = [];
+    return
   }
 }

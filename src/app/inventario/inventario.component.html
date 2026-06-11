@@ -28,8 +28,8 @@
     </div>
 </div>
 <div class="option-table-container">
-    <img src="plus-solid-full.svg" alt="Usuario" class="icono-metrica"id="iconoPrincipal">
-    <img src="trash-solid-full.svg" (click)="abrirModalEliminar()" alt="Usuario" class="icono-metrica"id="iconoPrincipal">
+    <img src="plus-solid-full.svg" (click)="modalCrear = true" alt="Usuario" class="icono-metrica"id="iconoPrincipal">
+    <img src="trash-solid-full.svg" (click)="modalEliminar = true" alt="Usuario" class="icono-metrica"id="iconoPrincipal">
 </div>
 <div class="table-container">
     <table id="tablaP">
@@ -82,10 +82,10 @@
                     <label class="labels" for="">Proveedor</label>
                     <input type="text" class="inputs inpA inputLupa" [(ngModel)]="inpProveedor" (click)="focoEnProveedores=true;" (input)='buscarSugerencias()'>
                     <ul *ngIf="focoEnProveedores" class="lista-sugerencias">
-            <li *ngFor="let sugerencia of sugerencias; let i = index" #sugerenciaItem [attr.tabindex]="0" [class.focused]="i === indiceActivo" (click)="seleccionarProveedor(sugerencia)">
-                {{ sugerencia.nombre }}
-            </li>
-        </ul>
+                <li *ngFor="let sugerencia of sugerencias; let i = index" #sugerenciaItem [attr.tabindex]="0" [class.focused]="i === indiceActivo" (click)="seleccionarProveedor(sugerencia)">
+                            {{ sugerencia.nombre }}
+                        </li>
+                    </ul>
                 </div>
                 <div class="pack-b">
                     <label class="labels" for="">Prec. factura</label>
@@ -105,5 +105,29 @@
             </div>
             <button class="botones boton" (click)="modificarProducto()">Modificar</button>
         </div>
+    </div>
+</div>
+
+<div class="modal-backdrop" *ngIf="modalEliminar">
+    <div class="modal-content">
+        <h3>Eliminar {{ productos[filaSeleccionada].nombre }}</h3>
+        <button class="botones confirmar" (click)="eliminar()">Confirmar</button>
+        <button class="botones cancelar" (click)="modalEliminar = false">Cancelar</button>
+    </div>
+</div>
+
+<div *ngIf="modalCrear" class="modal-backdrop">
+    <div class="modal-content">
+        <div class="divSalir" (click)="modalCrear = false">X</div>
+        <label class="labels" for="">Digita el nombre*</label>
+        <input type="text" class="inputs" placeholder="Nombre del producto" [(ngModel)]="nombreProductoNuevo">
+        <label class="labels" for="">Digita el codigo*</label>
+        <input type="text" class="inputs" placeholder="Codigo del producto" [(ngModel)]="codigoProductoNuevo">
+        <label class="labels" for="">Precio al publico</label>
+        <input type="text" class="inputs" placeholder="Precio al publico (opcional)" [(ngModel)]="precioAlPublicoProductoNuevo">
+        <label class="labels" for="">Stock minimo</label>
+        <input type="text" class="inputs" placeholder="Stock minimo (opcional)" [(ngModel)]="inputStockMin">
+        
+        <button class="botones btnAgregar" (click)="guardarProductoDesdeModal()">Agregar</button>
     </div>
 </div>

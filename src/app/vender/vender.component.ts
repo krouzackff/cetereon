@@ -281,7 +281,7 @@ export class VenderComponent {
     const nuevaFacturaCliente: FacturaCliente = {
       id: facturasC.length > 0 ? (Number(this.datosService.getItem('contadorFacturaC'))) + 1 : 1,
       cedula: indiceCliente === -1 ? 0 : clientes[indiceCliente].identificacion,
-      nombreCliente: indiceCliente !== -1 ? clientes[indiceCliente].nombre : 'NN',
+      nombreCliente: indiceCliente !== -1 ? clientes[indiceCliente].nombre : 'Desconocido',
       fecha: new Date(),
       cantidadTotal: this.productosFacturaCliente.length,
       total: this.inpValorFactura,
