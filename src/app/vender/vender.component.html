@@ -26,12 +26,12 @@
         </form>
         <div *ngIf="mostrarModal" class="modal-backdrop">
             <div class="modal-content">
-                <div class="divSalir" (click)="cerrarModal()">X</div>
+                <img src="x-solid-full.svg" class="icono-metrica" (click)="cerrarModal()" alt="">
                 <label class="labels" for="">Digita el nombre</label>
                 <input type="text" class="inputs" placeholder="Nombre del cliente" [(ngModel)]="inpNombreClienteNuevo">
                 <label class="labels" for="">Digita el codigo</label>
                 <input type="text" class="inputs" placeholder="Cedula o nit del cliente" [(ngModel)]="inpIdeClienteNuevo">
-                <button class="botones" id="btnAgregar" (click)="guardarClienteDesdeModal()">Agregar</button>
+                <button class="botones btnAgregar" (click)="guardarClienteDesdeModal()">Agregar</button>
             </div>
         </div>
         
@@ -44,7 +44,7 @@
     
     <div class="modal-backdrop" *ngIf="modalMetodoPago">
         <div class="modal-content">
-            <div class="divSalir" (click)="modalMetodoPago = false">X</div>
+            <img src="x-solid-full.svg" class="icono-metrica" (click)="modalMetodoPago = false" alt="">
             <h3>Selecciona el método de pago</h3>
             <button class="botones efectivo" (click)="finalizarVenta('EFECTIVO')">Efectivo</button>
             <button class="botones tarjeta" (click)="finalizarVenta('TARJETA')">Tarjeta</button>

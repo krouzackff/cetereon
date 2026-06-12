@@ -54,27 +54,35 @@ export class ProveerComponent implements AfterViewChecked {
   inputProveedor: string = '';
   precioProducto: string = '';
 
-  // Modal
   nombreProductoNuevo: string = '';
   codigoProductoNuevo: string = '';
   precioAlPublicoProductoNuevo: string = '';
   inputStockMin: string ='';
-  mostrarModal: boolean = false;
+  
 
   //modalProveedor
   nombreProveedorNuevo: string = '';
   nitProveedorNuevo: string = '';
   telefonoProveedorNuevo: string = '';
   correoProveedorNuevo: string = '';
-  inputProveedorAEliminar: string ='';
+
+  nombreProveedorEditable: string = '';
+  nitProveedorEditable: string = '';
+  telefonoProveedorEditable: string = '';
+  correoProveedorEditable: string = '';
 
   //proveedor
   sugerenciasProveedores: Proveedor[] = [];
   indiceActivoProveedor: number = 0;
-  mostrarModalProveedor:boolean = false;
-  mostrarModalCrearProveedor:boolean = false;
+
+  mostrarModal: boolean = false;
+  modalProveedor:boolean = false;
+  modalCrearProveedor:boolean = false;
   hacerScrollProveedor = false;
-  mostrarModalEliminarProveedor: boolean = false;
+  modalEliminarProveedor: boolean = false;
+  modalEditarProveedor: boolean = false;
+
+  filaSeleccionada: number = -1;
   
   abrirModal() {
     this.mostrarModal = true;
@@ -257,7 +265,7 @@ export class ProveerComponent implements AfterViewChecked {
           nombre: this.nombreProducto,
           precioTotal: Number(this.precioProducto),
           cantidad: Number(this.cantidadProducto),
-          precioUnitario: Number(this.precioProducto) / Number(this.cantidadProducto),
+          precioUnitario: Number((Number(this.precioProducto) / Number(this.cantidadProducto)).toFixed(3)),
           codigo: 0
         };
 
@@ -273,17 +281,17 @@ export class ProveerComponent implements AfterViewChecked {
     } else {
         if (confirm('El producto no existe o no se digito la referencia correcta. ¿Desea crearlo?')) {
           this.abrirModal();
-          this.nombreProductoNuevo = this.nombreProducto; // Autorellena el nombre en el modal
+          this.nombreProductoNuevo = this.nombreProducto;
           return;
         }
     }
   }
 
   abrirModalCrearProveedor() {
-    this.mostrarModalCrearProveedor = true;
+    this.modalCrearProveedor = true;
   }
   cerrarModalCrearProveedor() {
-    this.mostrarModalCrearProveedor = false;
+    this.modalCrearProveedor = false;
     //var inputProveedor = document.getElementById('inputProveedor') as HTMLInputElement;
     this.focoEnProveedores = true;
     return;
@@ -292,11 +300,11 @@ export class ProveerComponent implements AfterViewChecked {
 
   abrirModalProveedor(){
     this.cargarProveedores();
-    this.mostrarModalProveedor = true;
+    this.modalProveedor = true;
     return;
   }
   cerrarModalProveedor(){
-    this.mostrarModalProveedor = false;
+    this.modalProveedor = false;
     this.guardarProveedores();
     return;
   }
@@ -437,39 +445,48 @@ export class ProveerComponent implements AfterViewChecked {
     }
   }
 
-  abrirModalEliminarProveedor(){
-    this.mostrarModalEliminarProveedor = true;
-  }
 
-  cerrarModalEliminarProveedor(){
-    this.mostrarModalEliminarProveedor = false;
-  }
 
   eliminarProveedor(){
-    const proveedorIndex = this.proveedores.findIndex(p => p.nit === Number(this.inputProveedorAEliminar));
-    if(confirm('Si borras el proveedor' + this.proveedores[proveedorIndex].nombre +' , perderas futuras referencias de este, pero las facturas adjudicadas al mismo no se borraran')){
-      for(let i = proveedorIndex; i < this.proveedores.length; i++){
-        this.proveedores[i] = this.proveedores[i+1];
-      }
-      this.proveedores.pop();
-      this.guardarProveedores();
-      this.inputProveedorAEliminar = '';
-    }
-    this.datosService.setArray('proveedores', this.proveedores);
-    this.cerrarModalEliminarProveedor();
+    this.proveedores.splice(this.filaSeleccionada, 1);
+    this.guardarProveedores();
     return;
   }
 
   esteProveedorYaExiste(proveedorABuscar: Proveedor): boolean {
-  const existe = this.proveedores.some(p => 
-    p.nombre === proveedorABuscar.nombre || p.nit === proveedorABuscar.nit
-  );
+    const existe = this.proveedores.some(p => 
+      p.nombre === proveedorABuscar.nombre || p.nit === proveedorABuscar.nit
+    );
 
-  if (existe) {
-    alert('El proveedor que estás tratando de ingresar usa datos (nombre o NIT) de un proveedor ya existente');
+    if (existe) {
+      alert('El proveedor que estás tratando de ingresar usa datos (nombre o NIT) de un proveedor ya existente');
+    }
+
+    return existe;
   }
 
-  return existe;
-}
+  seleccionarProvAEliminar(i: number):void{
+    this.filaSeleccionada =  i;
+    return;
+  }
+
+  edicionProveedor(i: number): void{
+    this.modalEditarProveedor = true;
+    this.nombreProveedorEditable = this.proveedores[i].nombre;
+    this.nitProveedorEditable = String(this.proveedores[i].nit);
+    this.telefonoProveedorEditable = String(this.proveedores[i].telefono);
+    this.correoProveedorEditable = this.proveedores[i].correo;
+    return;
+  }
+
+  editarProveedorDesdeModal():void {
+    this.proveedores[this.filaSeleccionada].correo = this.correoProveedorEditable;
+    this.proveedores[this.filaSeleccionada].nombre = this.nombreProveedorEditable;
+    this.proveedores[this.filaSeleccionada].nit = Number(this.nitProveedorEditable);
+    this.proveedores[this.filaSeleccionada].telefono = Number(this.telefonoProveedorEditable);
+    this.modalEditarProveedor = false;
+    this.datosService.setArray('proveedores', this.proveedores)
+    return;
+  }
 }
 

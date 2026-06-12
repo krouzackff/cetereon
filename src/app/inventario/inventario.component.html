@@ -61,7 +61,7 @@
     </table>
     <div *ngIf="mostrarModalModificarProducto" class="modal-backdrop">
         <div class="modal-content">
-            <div class="divSalir" (click)="cerrarModalModificar()">X</div>
+            <img src="x-solid-full.svg" class="icono-metrica" (click)="cerrarModalModificar()" alt="">
             <div class="input-a-row">
                 <div class="pack-a">
                     <label class="labels" for="">Nombre</label>
@@ -118,7 +118,7 @@
 
 <div *ngIf="modalCrear" class="modal-backdrop">
     <div class="modal-content">
-        <div class="divSalir" (click)="modalCrear = false">X</div>
+        <img src="x-solid-full.svg" class="icono-metrica" (click)="modalCrear = false" alt="">
         <label class="labels" for="">Digita el nombre*</label>
         <input type="text" class="inputs" placeholder="Nombre del producto" [(ngModel)]="nombreProductoNuevo">
         <label class="labels" for="">Digita el codigo*</label>

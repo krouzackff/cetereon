@@ -269,7 +269,7 @@
     display: flex;
     align-self: center;
     overflow-y: auto;
-    max-height: 60vh;
+    max-height: 45vh;
     border-radius: 8px;
     box-shadow:0 10px 30px rgba(0,0,0,.08);
     border: 1px solid rgba(0,0,0,0.05);

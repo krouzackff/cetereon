@@ -62,7 +62,7 @@
 </div>
 <div *ngIf="modalProductosEncargo" class="modal-backdrop">
     <div class="modal-content">
-        <div class="divSalir" (click)="cerrarModalProductosEncargo()">X</div>
+        <img src="x-solid-full.svg" class="icono-metrica" (click)="cerrarModalProductosEncargo()" alt="">
         <div class="table-container-p">
                 <table id="tablaProductosEncargo">
                     <thead>
@@ -79,10 +79,8 @@
                         <td>{{ producto.nombre }}</td>
                         <td>{{ producto.codigo }}</td>
                         <td>{{ producto.cantidad }}</td>
-                        <td>{{ producto.precioTotal.toLocaleString() }}</td>
-                        <td>{{ producto.precioUnitario.toLocaleString('en-US',{
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2}) }}
+                        <td>{{ producto.precioTotal | currency: 'USD' : 'symbol'}}</td>
+                        <td>{{ producto.precioUnitario | currency: 'USD': 'symbol'}}
                         </td>
                     </tr>
                 </tbody>
@@ -92,7 +90,7 @@
 </div>
 <div *ngIf="modalProductosVentas" class="modal-backdrop">
     <div class="modal-content">
-        <div class="divSalir" (click)="cerrarModalProductosVentas()">X</div>
+        <img src="x-solid-full.svg" class="icono-metrica" (click)="cerrarModalProductosVentas()" alt="">
         <div class="table-container-p">
                 <table id="tablaProductosEncargo">
                     <thead>

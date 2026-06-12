@@ -198,9 +198,11 @@ export class VenderComponent {
     clientes.push(nuevoCliente);
     this.datosService.setArray('clientes', clientes);
 
+    this.cerrarModal()
     this.inpNombreClienteNuevo = '';
     this.inpIdeClienteNuevo = '';
-  }
+    return;
+  }  
 
   @HostListener('document:click', ['$event']) onDocumentClick(event: MouseEvent) {
     const target = event.target as HTMLElement;
@@ -331,30 +333,38 @@ export class VenderComponent {
   formalizarFactura(factura: FacturaCliente): FacturaCliente {
     let productos: Producto[] = this.datosService.getArray('productos');
     let productosFactura: Prodfacturacliente[] = factura.productos;
-    productosFactura.forEach(pf => {
-      let indProducto: number = productos.findIndex((prod: Producto) => prod.codigo === pf.codigo);
+    let i = 0;
+    while(i < productosFactura.length){
+      let indProducto: number = productos.findIndex((prod: Producto) => prod.codigo === productosFactura[i].codigo);
       if (indProducto !== -1) {
-        if (productos[indProducto].cantidadEncargo[0] >= pf.cantidad) {
-          productos[indProducto].cantidadEncargo[0] -= pf.cantidad;
+        if (productos[indProducto].cantidadEncargo[0] >= productosFactura[i].cantidad) {
+          productos[indProducto].cantidadEncargo[0] -= productosFactura[i].cantidad;
+          productosFactura[i].precioEncargo = productos[indProducto].precioEncargo[0];
           this.datosService.setArray('productos', productos);
-          alert('pase por aca ${pf.cantidad}')
+          i++;
           if (productos[indProducto].cantidadEncargo[0] === 0) {
             productos[indProducto].cantidadEncargo.shift();
             this.datosService.setArray('productos', productos);
           }
-        } else if (productos[indProducto].cantidadEncargo[0] < pf.cantidad) {
-          let nuevoPF: Prodfacturacliente = pf;
-          let diferencia = pf.cantidad - productos[indProducto].cantidadEncargo[0];
-          nuevoPF.cantidad = diferencia;
-          pf.cantidad = productos[indProducto].cantidadEncargo[0];
-          pf.precioEncargo = Number(productos[indProducto].precioEncargo[0]);
+        } else if (productos[indProducto].cantidadEncargo[0] < productosFactura[i].cantidad) {
+          let nuevoPF: Prodfacturacliente = {
+            codigo: productosFactura[i].codigo,
+            nombre: productosFactura[i].nombre,
+            precioVenta: productosFactura[i].precioVenta,
+            precioEncargo: productosFactura[i].precioEncargo,
+            cantidad: productosFactura[i].cantidad - productos[indProducto].cantidadEncargo[0]
+          }
+          
+          productosFactura[i].cantidad = productos[indProducto].cantidadEncargo[0];
+          productosFactura[i].precioEncargo = Number(productos[indProducto].precioEncargo[0]);
           productos[indProducto].cantidadEncargo.shift();
           productos[indProducto].precioEncargo.shift();
-          this.productosFacturaCliente.push(nuevoPF);
+          factura.productos.push(nuevoPF);
           this.datosService.setArray('productos', productos);
-        }
-      }else alert('no encontre na')
-    });
+          i++;
+        }else alert('error')
+      }
+    }
 
     return factura;
   }

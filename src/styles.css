@@ -89,9 +89,7 @@ input:focus {
     color: white;
     background-color: red;
     border: #484848 1px solid;
-    padding: 5px;
-    padding-left: 10px;
-    padding-right: 10px;
+    padding: 10px 5px;
     border-radius: 50%;
     cursor: pointer;
     justify-content: center;
@@ -246,4 +244,13 @@ table tbody tr:nth-child(even){
 
 .naranja{
     background-color: #fee5c7;
+}
+
+.x{
+    padding-bottom: 10px;
+}
+
+table tr.seleccionada {
+  background-color: #be3636 !important; /* Color cuando está seleccionado */
+  color: white !important;
 }

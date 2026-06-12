@@ -40,7 +40,7 @@
             </div>
             <div *ngIf="mostrarModal" class="modal-backdrop">
                 <div class="modal-content">
-                    <div class="divSalir" (click)="cerrarModal()">X</div>
+                    <img src="x-solid-full.svg" class="icono-metrica" (click)="cerrarModal()" alt="">
                     <label class="labels" for="">Digita el nombre*</label>
                     <input type="text" class="inputs" placeholder="Nombre del producto" [(ngModel)]="nombreProductoNuevo">
                     <label class="labels" for="">Digita el codigo*</label>
@@ -63,25 +63,16 @@
             </div>
         </div>
 
-        <div *ngIf="mostrarModalProveedor" class="modal-backdrop">
-            <div *ngIf="mostrarModalProveedor" class="modalProveedores" id="indiceSuperposicionProv">
-                <div class="divSalir" (click)="cerrarModalProveedor()">X</div>
-                <div style="width: 100vh; align-self: center;">
-                    <button class="botones" (click)="abrirModalCrearProveedor()" id="botonCrearProveedor">Crear Proveedor.</button>
-                    <button class="botones" (click)="abrirModalEliminarProveedor()" id="botonModEliminarProvedor">Elimin. Proveedor</button>
+        <div *ngIf="modalProveedor" class="modal-backdrop">
+            <div *ngIf="modalProveedor" class="modal-content" id="indiceSuperposicionProv">
+                <img src="x-solid-full.svg" class="icono-metrica x" alt="" (click)="modalProveedor = false ">
+                <div class="menu-proveedores" style="align-self: self-start;">
+                    <img src="plus-solid-full.svg" (click)="abrirModalCrearProveedor()" alt="Usuario" class="icono-metrica">
+                    <img src="trash-solid-full.svg" (click)="modalEliminarProveedor = true" alt="Usuario" class="icono-metrica">
                 </div>
-                <div *ngIf="mostrarModalEliminarProveedor" class="modal-backdrop">
-                    <div *ngIf="mostrarModalEliminarProveedor" class="modal-content"  id="modalParaEliminarProv">
-                        <div class="divSalir" (click)="cerrarModalEliminarProveedor()">X</div>
-                        <div style="display: flex; flex-direction: column; gap: 10px;">
-                            <label for="inputModProvElim" class="labels" style="align-self: start;">Nit del proveedor</label>
-                            <input type="text" name="inputModProvElim" class="inputs" [(ngModel)]="inputProveedorAEliminar" placeholder="Por seguridad digite o copie el Nit del proveedor">
-                        </div>
-                        <button class="botones" (click)="eliminarProveedor()" id="btnEliminarProveedor">Eliminar</button>
-                    </div>
-                </div>
+
                 <div class="tabla-container">
-                    <table class="tabla" id="tablaP">
+                    <table id="tablaP">
                         <thead>
                             <tr>
                                 <th>Id</th>
@@ -92,7 +83,7 @@
                             </tr>
                         </thead>
                         <tbody id="tbodytransform">
-                            <tr *ngFor="let proveedor of proveedores">
+                            <tr *ngFor="let proveedor of proveedores; let i = index;" [class.seleccionada]="filaSeleccionada === i" (click)="seleccionarProvAEliminar(i)" (dblclick)="edicionProveedor(i)">
                                 <td>{{ proveedor.id}}</td>
                                 <td>{{ proveedor.nombre }}</td>
                                 <td>{{ proveedor.nit }}</td>
@@ -104,22 +95,32 @@
                 </div>
             </div>
         </div>
-        <div *ngIf="mostrarModalCrearProveedor" class="modal-backdrop">
-                    <div class="modal-content">
-                        <div class="divSalir" (click)="cerrarModalCrearProveedor()">X</div>
-                        <label class="labels" for="">Digita el nombre</label>
-                        <input type="text" class="inputs" placeholder="Nombre del proveedor" [(ngModel)]="nombreProveedorNuevo">
-                        <label class="labels" for="">Digita el nit</label>
-                        <input type="text" class="inputs" placeholder="Nit del proveedor" [(ngModel)]="nitProveedorNuevo">
-                        <label class="labels" for="">Digita el telefono</label>
-                        <input type="text" class="inputs" placeholder="Telefono del proveedor" [(ngModel)]="telefonoProveedorNuevo">
-                        <label class="labels" for="">Digite correo del proveedor</label>
-                        <input type="text" class="inputs" placeholder="Correo del proveedor (opcional)" [(ngModel)]="correoProveedorNuevo">
-                        <button class="botonesDeBotonera" id="btnAgregar" (click)="guardarProveedorDesdeModal()">Agregar</button>
-                    </div>
-                </div>
 
+        <div *ngIf="modalCrearProveedor" class="modal-backdrop">
+            <div class="modal-content">
+                <img src="x-solid-full.svg" alt="" (click)="modalCrearProveedor = false" class="icono-metrica">
+                <label class="labels" for="">Digita el nombre</label>
+                <input type="text" class="inputs" placeholder="Nombre del proveedor" [(ngModel)]="nombreProveedorNuevo">
+                <label class="labels" for="">Digita el nit</label>
+                <input type="text" class="inputs" placeholder="Nit del proveedor" [(ngModel)]="nitProveedorNuevo">
+                <label class="labels" for="">Digita el telefono</label>
+                <input type="text" class="inputs" placeholder="Telefono del proveedor" [(ngModel)]="telefonoProveedorNuevo">
+                <label class="labels" for="">Digite correo del proveedor</label>
+                <input type="text" class="inputs" placeholder="Correo del proveedor (opcional)" [(ngModel)]="correoProveedorNuevo">
+                <button class="botones" id="btnEliminarProveedor" (click)="guardarProveedorDesdeModal()">Agregar</button>
+            </div>
+        </div>
+
+        
+        <div *ngIf="modalEliminarProveedor" class="modal-backdrop">
+            <div class="modal-content"  id="modalParaEliminarProv">
+                <img src="x-solid-full.svg" alt="" (click)="modalEliminarProveedor = false" class="icono-metrica">
+                <div>¿Estas seguro de eliminar a {{proveedores[filaSeleccionada].nombre}}?</div>
+                <button class="botones" (click)="eliminarProveedor()" id="btnEliminarProveedor">Eliminar</button>
+            </div>
+        </div>
     </div>
+    
     <div class="divTabla">
         <table class="tabla" id="tablaProd">
             <thead>
@@ -132,15 +133,27 @@
             </thead>
             <tbody>
                 <tr *ngFor="let producto of productosFacturaProveedor">
-                    <td>{{ producto.cantidad.toLocaleString() }}</td>
-                    <td>{{ producto.nombre.toLocaleString() }}</td>
-                    <td>{{ producto.precioTotal.toLocaleString() }}</td>
-                    <td>{{ producto.precioUnitario.toLocaleString('en-US',{
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2}) }}
+                    <td>{{ producto.cantidad }}</td>
+                    <td>{{ producto.nombre }}</td>
+                    <td>{{ producto.precioTotal | currency: 'USD' : 'symbol'}}</td>
+                    <td>{{ producto.precioUnitario | currency: 'USD' : 'symbol'}}
                     </td>
                 </tr>
             </tbody>
         </table>
     </div>
+    <div *ngIf="modalEditarProveedor" class="modal-backdrop">
+            <div class="modal-content">
+                <img src="x-solid-full.svg" alt="" (click)="modalEditarProveedor = false" class="icono-metrica">
+                <label class="labels" for="">Digita el nombre</label>
+                <input type="text" class="inputs" placeholder="Nombre del proveedor" [(ngModel)]="nombreProveedorEditable">
+                <label class="labels" for="">Digita el nit</label>
+                <input type="text" class="inputs" placeholder="Nit del proveedor" [(ngModel)]="nitProveedorEditable">
+                <label class="labels" for="">Digita el telefono</label>
+                <input type="text" class="inputs" placeholder="Telefono del proveedor" [(ngModel)]="telefonoProveedorEditable">
+                <label class="labels" for="">Digite correo del proveedor</label>
+                <input type="text" class="inputs" placeholder="Correo del proveedor (opcional)" [(ngModel)]="correoProveedorEditable">
+                <button (click)="editarProveedorDesdeModal()" class="botones" id="btnEliminarProveedor">Agregar</button>
+            </div>
+        </div>
 </div>

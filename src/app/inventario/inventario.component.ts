@@ -64,7 +64,7 @@ export class InventarioComponent {
     this.inpStock = String(this.calcularTotalEncargo(this.productos[indice].cantidadEncargo));
 
     this.inpProveedor = this.productos[indice].proveedor;
-    this.inpPrecioFactura = String(this.productos[indice].precioEncargo[0]);
+    this.inpPrecioFactura = String(this.productos[indice].precioEncargo[0].toFixed(2));
     this.inpStockMinimo = String(this.productos[indice].stockMin);
 
     this.inpCodigo = String(this.productos[indice].codigo);
@@ -77,7 +77,7 @@ export class InventarioComponent {
   
 
   eliminar(){
-    this.productos.splice(this.filaSeleccionada);
+    this.productos.splice(this.filaSeleccionada, 1);
     this.datosService.setArray('productos', this.productos)
     this.modalEliminar = false;
     return;
