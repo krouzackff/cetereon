@@ -71,6 +71,7 @@ export class ProveerComponent implements AfterViewChecked {
   telefonoProveedorEditable: string = '';
   correoProveedorEditable: string = '';
 
+    
   //proveedor
   sugerenciasProveedores: Proveedor[] = [];
   indiceActivoProveedor: number = 0;
@@ -94,6 +95,10 @@ export class ProveerComponent implements AfterViewChecked {
 
   //esto funcion para guardar un producto nuevo desde el modal
   guardarProductoDesdeModal() {
+    if(this.nombreProductoNuevo.length > 20){
+      alert('El nombre del producto debe ser menor de 21 caracteres')
+    }
+
     if (!this.nombreProductoNuevo || !this.codigoProductoNuevo) {
       alert('Por favor, completa todos los campos del producto.');
       return;

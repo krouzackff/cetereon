@@ -1,21 +1,17 @@
+import { CommonModule } from '@angular/common';
 import {
   Component,
-  ViewChildren,
-  QueryList,
   ElementRef,
   HostListener,
-  AfterViewChecked,
-  input
+  QueryList,
+  ViewChildren
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';  // Importa FormsModule
-import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms'; // Importa FormsModule
+import { Cliente } from '../models/cliente';
+import { FacturaCliente } from '../models/factura-cliente';
+import { Prodfacturacliente } from '../models/prodfacturacliente';
 import { Producto } from '../models/producto';
 import { DatosService } from '../servicios/datos.service';
-import { Cliente } from '../models/cliente';
-import { Prodfacturaproveedor } from '../models/prodfacturaproveedor';
-import { Prodfacturacliente } from '../models/prodfacturacliente';
-import { FacturaCliente } from '../models/factura-cliente';
-import { waitForAsync } from '@angular/core/testing';
 
 @Component({
   selector: 'app-vender',
@@ -191,8 +187,7 @@ export class VenderComponent {
       id: asignadorId,
       nombre: this.inpNombreClienteNuevo,
       identificacion: Number(this.inpIdeClienteNuevo),
-      valorDeuda: 0,
-      facturasPendientes: 0
+      valorDeuda: 0
     };
 
     clientes.push(nuevoCliente);
@@ -202,7 +197,7 @@ export class VenderComponent {
     this.inpNombreClienteNuevo = '';
     this.inpIdeClienteNuevo = '';
     return;
-  }  
+  }
 
   @HostListener('document:click', ['$event']) onDocumentClick(event: MouseEvent) {
     const target = event.target as HTMLElement;
@@ -265,6 +260,8 @@ export class VenderComponent {
     const clientes: Cliente[] = this.datosService.getArray('clientes') || [];
     let indiceCliente: number = -1;
 
+    
+
     if (this.cliente.length > 0) {
       indiceCliente = clientes.findIndex(c => c.nombre === this.cliente);
       if (indiceCliente === -1) {
@@ -275,6 +272,12 @@ export class VenderComponent {
         this.cliente = '';
         return;
       }
+    }
+
+    if(metodoPago === 'SALDO' && indiceCliente === -1){
+      alert('Elige un cliente para anexarle la factura');
+      this.modalMetodoPago = false;
+      return;
     }
 
     const facturasC = this.datosService.getArray('facturasC');
@@ -289,6 +292,7 @@ export class VenderComponent {
       total: this.inpValorFactura,
       productos: this.productosFacturaCliente,
       vendedor: this.datosService.getItemTemp('usuarioActual').nombre,
+      metodoPago: metodoPago,
       pagada: metodoPago === 'SALDO' ? false : true
     }
     let contadorFacturaC: number = nuevaFacturaCliente.id;
@@ -297,6 +301,7 @@ export class VenderComponent {
 
     if (metodoPago === 'SALDO') {
       clientes[indiceCliente].valorDeuda += nuevaFacturaCliente.total;
+      this.datosService.setArray('clientes', clientes);
     }
 
 
@@ -334,7 +339,7 @@ export class VenderComponent {
     let productos: Producto[] = this.datosService.getArray('productos');
     let productosFactura: Prodfacturacliente[] = factura.productos;
     let i = 0;
-    while(i < productosFactura.length){
+    while (i < productosFactura.length) {
       let indProducto: number = productos.findIndex((prod: Producto) => prod.codigo === productosFactura[i].codigo);
       if (indProducto !== -1) {
         if (productos[indProducto].cantidadEncargo[0] >= productosFactura[i].cantidad) {
@@ -354,7 +359,7 @@ export class VenderComponent {
             precioEncargo: productosFactura[i].precioEncargo,
             cantidad: productosFactura[i].cantidad - productos[indProducto].cantidadEncargo[0]
           }
-          
+
           productosFactura[i].cantidad = productos[indProducto].cantidadEncargo[0];
           productosFactura[i].precioEncargo = Number(productos[indProducto].precioEncargo[0]);
           productos[indProducto].cantidadEncargo.shift();
@@ -362,7 +367,7 @@ export class VenderComponent {
           factura.productos.push(nuevoPF);
           this.datosService.setArray('productos', productos);
           i++;
-        }else alert('error')
+        } else alert('error')
       }
     }
 

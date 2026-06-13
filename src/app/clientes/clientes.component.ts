@@ -4,6 +4,7 @@ import { DatosService } from '../servicios/datos.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { FacturaCliente } from '../models/factura-cliente';
+import { Prodfacturacliente } from '../models/prodfacturacliente';
 
 @Component({
   selector: 'app-clientes',
@@ -15,6 +16,9 @@ import { FacturaCliente } from '../models/factura-cliente';
 export class ClientesComponent {
 
   clientes: Cliente[] = [];
+  productos: Prodfacturacliente[] = [];
+  facturasCliente: FacturaCliente[] = [];
+  facturas: FacturaCliente[] = [];
 
   constructor(private datosService: DatosService) {
     this.clientes = this.datosService.getArray('clientes') || [];
@@ -26,6 +30,10 @@ export class ClientesComponent {
   clientesDeudores: number = 0;
   valorDeuda: number = 0;
   facturasPendientes: number = 0;
+
+  modalVerFacturas: boolean = false;
+
+  valorAPagar: number = 0;
 
 // Variable para la fila seleccionada
     filaSeleccionada: number | null = null;
@@ -43,6 +51,11 @@ export class ClientesComponent {
 
   verFacturas(cliente: Cliente) {
     console.log('Facturas:', cliente);
+    this.modalVerFacturas = true;
+    this.datosService.getArray('')
+    this.facturas = this.datosService.getArray('facturasC');
+    this.facturasCliente = this.facturas.filter(f => f.cedula === cliente.identificacion);
+    return;
   }
 
   verDeudas(cliente: Cliente):void {
@@ -60,5 +73,23 @@ export class ClientesComponent {
   contarFacturasPendientes(): void{
     const facturas: FacturaCliente[] = this.datosService.getArray('facturasC') || [];
     this.facturasPendientes = facturas.filter(factura => !factura.pagada).length;
+  }
+
+  contarFacturasCliente(i: number): number{
+    const facturas: FacturaCliente[] = this.datosService.getArray('facturasC') || [];
+    const facturasCliente: FacturaCliente[] = facturas.filter(f => f.cedula === this.clientes[i].identificacion);
+    return facturasCliente.filter(f => f.pagada === false).length;
+  }
+
+  cerrarFactura(): void{
+    this.facturasCliente = [];
+    this.productos = [];
+    this.modalVerFacturas = false;
+    return;
+  }
+
+  verProductos(factura: FacturaCliente):void{
+    this.productos = factura.productos;
+    return;
   }
 }

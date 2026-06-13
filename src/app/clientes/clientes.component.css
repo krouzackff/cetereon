@@ -14,7 +14,7 @@
     border-bottom-right-radius:15px;
     overflow:auto;
     box-shadow:0 10px 30px rgba(0,0,0,.08);
-    height:50vh;
+    max-height:50vh;
     border: 1px solid rgba(0,0,0,0.05);
     width: 100%;
 
@@ -132,3 +132,74 @@ table th:nth-child(5),
 table td:nth-child(5){
   width: 15%;
 }
+
+.modal-content {
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, white 0%, white 70%, #e3e3e3 100%);
+  padding: 30px;
+  border-radius: 8px;
+  min-width: 20vw;
+  max-width: 60vw;
+  box-shadow: 0 0 10px rgba(0,0,0,0.4);
+  text-align: center;
+  gap: 5px;
+  z-index: 999;
+  transition: 0.3 all ease-in;
+  justify-content: center;
+}
+
+.product-table-container td, th{
+    padding: 8px !important;
+}
+
+.product-table-container td, th{
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.product-table-container{
+    width: fit-content;
+    box-shadow:0 10px 30px rgba(0,0,0,.08);
+    max-height: 250px;
+    border: 1px solid rgba(0,0,0,0.05);
+    align-self: center;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+
+.board-container{
+    display: flex;
+    justify-content: start;
+    align-items: start;
+    flex-direction: row;
+    gap: 15px;
+}
+
+.invoice-table-container td, th{
+    font-size: 14px;
+}
+
+.invoice-table-container{
+    width: fit-content;
+    box-shadow:0 10px 30px rgba(0,0,0,.08);
+    max-height: 350px;
+    border: 1px solid rgba(0,0,0,0.05);
+    align-self: start;
+    border-radius: 15px;
+}
+
+.board-invoice{
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: 15px;
+    color: rgb(56, 56, 56)
+}
+
+.board-invoice ul li{
+    font-size: 14px;
+    cursor: pointer;
+}
+

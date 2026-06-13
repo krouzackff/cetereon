@@ -3,5 +3,4 @@ export interface Cliente {
     nombre: string;
     identificacion: number;
     valorDeuda: number;
-    facturasPendientes: number;
 }

@@ -54,7 +54,7 @@
 <div class="table-container">
     <table class="clientes-table">
         <tbody>
-            <tr *ngFor="let cliente of clientes; let i = index" >
+            <tr *ngFor="let cliente of clientes; let i = index" (click)="seleccionarFila(i)" [class.seleccionada]="filaSeleccionada === i">
                 <td>{{ cliente.id }}</td>
                 <td>
                     <div class="cliente-info">
@@ -64,7 +64,7 @@
                 </td>
                 <td>{{ cliente.identificacion }}</td>
                 <td>
-                    <span class="badge badge-green">0</span>
+                    <span class="badge badge-green">{{contarFacturasCliente(i)}}</span>
                 </td>
                 <td class="deuda-ok">{{ cliente.valorDeuda | currency:'USD':'symbol' }}</td>
                 <td>
@@ -75,4 +75,59 @@
             </tr>
         </tbody>
     </table>
+</div>
+<div class="modal-backdrop" *ngIf="modalVerFacturas">
+    <div class="modal-content">
+        <img src="x-solid-full.svg" alt="" class="icono-metrica" (click)="cerrarFactura()">
+        <div class="product-table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Cant.</th>
+                        <th>Precio</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let producto of productos; let i = index">
+                        <td>{{ producto.nombre }}</td>
+                        <td>{{ producto.cantidad }}</td>
+                        <td>{{ producto.precioVenta }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="board-container">
+            <div class="invoice-table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Fecha</th>
+                            <th>Met. pago</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let factura of facturas; let i = index;" (click)="verProductos(factura)">
+                            <td>{{ factura.id }}</td>
+                            <td>{{ factura.fecha | date:'dd/MM/yyyy HH:mm' }}</td>
+                            <td>{{ factura.metodoPago }}</td>
+                            <td>{{ factura.total }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="board-invoice">
+                <div>ABONAR:</div>
+                <input type="number" name="" id="" [(ngModel)]="valorAPagar">
+                <ul>
+                    <li>
+                        Abono total
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
 </div>

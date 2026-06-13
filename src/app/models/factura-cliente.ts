@@ -9,5 +9,6 @@ export interface FacturaCliente {
     total: number;
     productos: Prodfacturacliente[];
     vendedor: string;
+    metodoPago: string;
     pagada: boolean;
 }
