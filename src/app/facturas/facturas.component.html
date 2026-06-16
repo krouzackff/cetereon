@@ -15,21 +15,23 @@
         <thead>
             <tr>
                 <th>id</th>
-                <th>productos</th>
                 <th>fecha</th>
+                <th>productos</th>
                 <th>Nombre Clien.</th>
                 <th>id cliente</th>
                 <th>Total</th>
+                <th>Acciones</th>
             </tr>
         </thead>
         <tbody>
             <tr *ngFor="let factura of facturasCliente; let i = index" (dblclick)="abrirModalProductosVentas(i)">
                 <td>{{ factura.id }}</td>
-                <td>{{ factura.cantidadTotal }}</td>
                 <td>{{ factura.fecha | date:'dd/MM/yyyy HH:mm' }}</td>
+                <td>{{ factura.cantidadTotal }}</td>
                 <td>{{ factura.nombreCliente }}</td>
                 <td>{{ factura.cedula }}</td>
-                <td>{{ factura.total }}</td>
+                <td>{{ factura.total | currency: 'USD': 'symbol'}}</td>
+                <td><button class="botones devolucion" (click)="devolucion(i)">Devolucion</button></td>
             </tr>
         </tbody>
     </table>

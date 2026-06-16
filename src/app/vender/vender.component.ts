@@ -293,7 +293,8 @@ export class VenderComponent {
       productos: this.productosFacturaCliente,
       vendedor: this.datosService.getItemTemp('usuarioActual').nombre,
       metodoPago: metodoPago,
-      pagada: metodoPago === 'SALDO' ? false : true
+      estaDevuelta: false,
+      saldo:0
     }
     let contadorFacturaC: number = nuevaFacturaCliente.id;
     this.datosService.setItem('contadorFacturaC', contadorFacturaC);
@@ -302,6 +303,7 @@ export class VenderComponent {
     if (metodoPago === 'SALDO') {
       clientes[indiceCliente].valorDeuda += nuevaFacturaCliente.total;
       this.datosService.setArray('clientes', clientes);
+      nuevaFacturaCliente.saldo = this.inpValorFactura;
     }
 
 

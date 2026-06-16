@@ -10,5 +10,6 @@ export interface FacturaCliente {
     productos: Prodfacturacliente[];
     vendedor: string;
     metodoPago: string;
-    pagada: boolean;
+    saldo: number;
+    estaDevuelta: boolean;
 }

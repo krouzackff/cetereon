@@ -174,39 +174,57 @@
 
 #tablaVentas th:nth-child(1),
 #tablaVentas td:nth-child(1) {
-  width: 3vw; /* id */
+  width: 5%; /* id */
 }
 
 #tablaVentas th:nth-child(2),
 #tablaVentas td:nth-child(2) {
-  width: 5vw /* cantidad de productos*/
+  width: 15% /* cantidad de productos*/
 }
 
 #tablaVentas th:nth-child(3),
 #tablaVentas td:nth-child(3) {
-  width: 10vw; /* Precio factura */
+  width: 5%; /* Precio factura */
 }
 
 #tablaVentas th:nth-child(4),
 #tablaVentas td:nth-child(4) {
-  width: 15vw; /* precio venta */
+  width: 20%;
 }
 
 #tablaVentas th:nth-child(5),
 #tablaVentas td:nth-child(5) {
-  max-width: 15vw; /* codigo */
+  max-width: 15%; /* codigo */
 }
 
 #tablaVentas th:nth-child(6),
 #tablaVentas td:nth-child(6) {
-  width: 10vw; /* stock min */
+  width: 10%; /* stock min */
+}
+
+#tablaVentas th:nth-child(6),
+#tablaVentas td:nth-child(6) {
+  width: 10%; /* stock min */
+}
+
+#tablaVentas{
+  width: 60vw;
 }
 
 .table-container-p{
   max-height: 500px;
   overflow-y: auto;
-  width: fit-content;
+  width: 100%;
   box-shadow:0 10px 30px rgba(0,0,0,.08);
   border-radius: 10px;
   border: 1px solid rgba(0,0,0,0.05);
+}
+
+.devolucion{
+  background-color: #e85252;
+  width: 100px;
+  border-radius: 10px;
+  height: 40px;
+  color: #dedede;
+  font-weight: 600;
 }

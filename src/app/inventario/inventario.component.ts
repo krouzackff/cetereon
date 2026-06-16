@@ -198,13 +198,13 @@ export class InventarioComponent {
       alert('Error al procesar los datos del producto. Asegúrate de que el código y el precio sean números válidos.');
       return;
     }
-    const productos = this.datosService.getArray('productos');
-    const yaExisteProd = productos.some(p =>  p.nombre === this.nombreProductoNuevo || p.codigo === this.codigoProductoNuevo);
+
+    const yaExisteProd = this.productos.some(p =>  p.nombre === this.nombreProductoNuevo || String(p.codigo) === this.codigoProductoNuevo);
     if(yaExisteProd){
       alert('El Nombre o el nit del producto nuevo ya se encuentra registrado en el sistema');
     }
     const nuevoProducto: Producto = {
-      id: (productos.length === 0)? (Number(this.datosService.getItem('contadorProductos'))) + 1 : 1,
+      id: (this.productos.length === 0)? 1 : (Number(this.datosService.getItem('contadorProductos'))) + 1,
       nombre: this.nombreProductoNuevo,
       codigo: Number(this.codigoProductoNuevo),
       precioAlPublico: Number(this.precioAlPublicoProductoNuevo),
@@ -213,11 +213,12 @@ export class InventarioComponent {
       precioEncargo: [],
       cantidadEncargo: []
     }; 
-    let contadorProductos: number= nuevoProducto.id;
+    let contadorProductos: number = nuevoProducto.id;
     this.datosService.setItem('contadorProductos', contadorProductos);
     
-    productos.push(nuevoProducto);
-    this.datosService.setArray('productos', productos);
+    this.productos.push(nuevoProducto);
+    
+    this.datosService.setArray('productos', this.productos);
 
     this.nombreProductoNuevo = '';
     this.codigoProductoNuevo = '';

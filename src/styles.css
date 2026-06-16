@@ -19,7 +19,14 @@ body {
 .inputLupa {
     background: url('/magnifying-glass-solid-full.svg') no-repeat 10px center;
     background-size: 16px 16px;
-    padding-left: 30px !important;
+    padding-left: 30px;
+}
+
+.inputDollar {
+    background: url('/dollar-symbol-svgrepo-com.svg') no-repeat 18px center;
+    background-size: 16px 16px;
+    padding: 0 40px;
+    margin-right: 10px;
 }
 
 .botones {
@@ -61,13 +68,8 @@ input {
     color: #484848;
 }
 
-input:hover {
-    outline: 2px solid var(--color-principal);
-}
-
 input:focus {
-    outline: 2px solid var(--color-principal);
-    transform: scale(1.05);
+    outline: 1px solid var(--color-principal);
 }
 
 .modal-backdrop {
@@ -146,15 +148,14 @@ table th{
     color:#64748b;
     font-size: 1vw;
     font-weight:600;
+    text-align: start;
 }
 
 table td{
     font-size: 1vw;
-}
-
-table td{
     padding:13px 20px;
     border-top:1px solid #edf2f7;
+    text-align: start;
 }
 
 table tbody tr{

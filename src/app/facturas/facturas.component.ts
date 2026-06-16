@@ -6,6 +6,7 @@ import { DatosService } from '../servicios/datos.service';
 import { FacturaProveedor } from '../models/factura-proveedor';
 import { Prodfacturaproveedor } from '../models/prodfacturaproveedor';
 import { Prodfacturacliente } from '../models/prodfacturacliente';
+import { Producto } from '../models/producto';
 
 @Component({
   selector: 'app-facturas',
@@ -76,5 +77,25 @@ export class FacturasComponent implements OnInit{
     this.modalProductosVentas = false;
     this.prodFacturasPro = [];
     return
+  }
+
+  devolucion(i: number): void{
+    if(this.facturasCliente[i].estaDevuelta === true){
+      alert(`Esta factura ya se devolvio`);
+      return;
+    }
+    this.facturasCliente[i].estaDevuelta = true;
+    let productos: Producto[] = this.datosService.getArray('productos') || [];
+    this.facturasCliente[i].productos.forEach(pf => {
+      productos.forEach(p => {
+        if(pf.codigo === p.codigo){
+          p.cantidadEncargo.push(pf.cantidad);
+        }
+      });
+    });
+    this.datosService.setArray('productos', productos);
+    this.datosService.setArray('facturasC', this.facturasCliente);
+    return;
+
   }
 }
