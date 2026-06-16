@@ -39,7 +39,7 @@ export class MainComponent {
   nombreTienda: string = '';
   inpUsuario: string = '';
   inpClave: string = '';
-  inicioSesion: boolean = true;
+  inicioSesion: boolean = false;
   digitarNombreTienda: boolean = false;
   inpNombre: string = '';
 

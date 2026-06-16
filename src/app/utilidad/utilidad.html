@@ -1,0 +1,31 @@
+<div class="date-menu">
+    <input type="date" [(ngModel)]="desde">
+    <input type="date" [(ngModel)]="hasta">
+    <button class="botones generar" (click)="generar()">Generar</button>
+    <button class="botones descargar" *ngIf="utilidades.length > 0" (click)="descargarExcel()">Descargar .xlsx</button>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>prec. fabrica</th>
+                <th>prec. venta</th>
+                <th>Cant. vendida</th>
+                <th>Ganancia</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let utilidad of utilidades; let i = index">
+                <td>{{ i + 1 }}</td>
+                <td>{{ utilidad.nombre }}</td>
+                <td>{{ utilidad.precioEncargo }}</td>
+                <td>{{ utilidad.precioVenta }}</td>
+                <td>{{ utilidad.cantidad }}</td>
+                <td>{{ utilidad.cantidad * utilidad.precioVenta - utilidad.cantidad * utilidad.precioEncargo }}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
