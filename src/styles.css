@@ -38,6 +38,15 @@ body {
     cursor: pointer;
 }
 
+.modal-content{
+    animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
 .botones:hover {
     transform: scale(1.05);
 }
@@ -111,10 +120,10 @@ h4 {
     font-family: 'Nunito', sans-serif;
 }
 
-.icono:hover {
+/* .icono:hover {
     transform: translateY(-5px);
     animation: 1s ease-in all;
-}
+} */
 
 .componente{
     font-size: 24px;

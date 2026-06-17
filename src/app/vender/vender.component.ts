@@ -306,8 +306,23 @@ export class VenderComponent {
       nuevaFacturaCliente.saldo = this.inpValorFactura;
     }
 
+    if(metodoPago === 'EFECTIVO'){
+      let efectivo: number = this.datosService.getItemTemp('efectivoSesion') || 0;
+      efectivo += nuevaFacturaCliente.total;
+      this.datosService.setItemTemp('efectivoSesion', efectivo);
+    }
+
+    if(metodoPago === 'TRANSFERENCIA'){
+      let transferencia: number = this.datosService.getItemTemp('transferenciaSesion') || 0;
+      transferencia += nuevaFacturaCliente.total;
+      this.datosService.setItemTemp('transferenciaSesion', transferencia);
+    }
 
     this.imprimirFactura(nuevaFacturaCliente);
+    let ventasEnSesion: FacturaCliente[] = this.datosService.getArrayTemp('ventasEnSesion') || [];
+    ventasEnSesion.push(nuevaFacturaCliente);
+    console.log(ventasEnSesion)
+    this.datosService.setArrayTemp('ventasEnSesion', ventasEnSesion);
 
     const nuevaFacturaClienteFormalizada: FacturaCliente = this.formalizarFactura(nuevaFacturaCliente)
 

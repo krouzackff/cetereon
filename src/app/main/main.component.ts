@@ -4,6 +4,8 @@ import { RouterModule, Router } from '@angular/router';
 import { DatosService } from '../servicios/datos.service';
 import { Usuario } from '../models/usuario';
 import { FormsModule } from '@angular/forms';
+import { FacturaCliente } from '../models/factura-cliente';
+import { Prodfacturacliente } from '../models/prodfacturacliente';
 @Component({
   selector: 'app-main',
   standalone: true,
@@ -36,18 +38,38 @@ export class MainComponent {
     nombre: ''
   };
 
+  roles: string[] = ['ADMIN', 'VENDEDOR'];
+  rolSeleccionado: string ='';
   nombreTienda: string = '';
   inpUsuario: string = '';
   inpClave: string = '';
-  inicioSesion: boolean = false;
+  inicioSesion: boolean = true;
   digitarNombreTienda: boolean = false;
   inpNombre: string = '';
+  usuarioEditable: string ='';
+  nombreEditable: string = '';
+  claveEditable: string = '';
+  confirmarClaveEditable = '';
+
+  usuarioNuevo: string = '';
+  nombreNuevo: string = '';
+  contrasenaNuevo: string = '';
 
   // focos para hostListener
   focusInpUsuario: boolean = false;
   focusInpClave: boolean = false;
 
   verModalUsuarioActivo: boolean = false;
+  modalVentas = false;
+  modalProductosVenta: boolean = false;
+  modalEditarUsuarios: boolean = false;
+  modalCrearUsuario: boolean = false;
+
+  ventas: FacturaCliente[] = [];
+  productosVenta: Prodfacturacliente[] = [];
+
+  efectivoSesion: number = 0;
+  transferenciaSesion: number = 0;
 
   iniciarSesion(): void {
 
@@ -79,7 +101,10 @@ export class MainComponent {
       return
     }
     this.usuarioEnUso = usuarios[usuarioIndice];
+    console.log(this.usuarioEnUso);
     this.datosService.setItemTemp('usuarioActual', this.usuarioEnUso);
+    this.inpUsuario = '';
+    this.inpClave = '';
     this.inicioSesion = false;
     return;
   }
@@ -108,17 +133,36 @@ export class MainComponent {
     }
     return;
   }
+  
   abrirModalUsuarioActivo(): void {
     this.verModalUsuarioActivo = true;
-    this.usuarioEnUso = this.datosService.getItem('usuarioActual');
+    this.efectivoSesion = this.datosService.getItemTemp('efectivoSesion');
+    this.transferenciaSesion = this.datosService.getItemTemp('transferenciaSesion');
+    console.log(this.efectivoSesion);
+    return;
   }
 
   verVentas(): void {
-
+    this.modalVentas = true;
+    this.ventas = this.datosService.getArrayTemp('ventasEnSesion');
+    return;
   }
 
   cerrarSesion(): void {
+    this.usuarioEnUso.clave = '';
+    this.usuarioEnUso.nombre = '';
+    this.usuarioEnUso.usuario = '';
+    this.usuarioEnUso.rol = '';
+    this.inicioSesion = true;
+    this.datosService.setItemTemp('usuarioActual',this.usuarioEnUso );
+    this.verModalUsuarioActivo = false;
+    this.limpiarMetricasDeSesion();
+  }
 
+  limpiarMetricasDeSesion(): void{
+    this.ventas = [];
+    this.datosService.setArrayTemp('ventasEnSesion', this.ventas);
+    return;
   }
 
   @HostListener('document:keydown', ['$event'])
@@ -151,8 +195,39 @@ export class MainComponent {
     this.focusInpClave = false;
   }
 
-  editarInformacionUsuario(): void {
+  editarClaveUsuarioEnUso(): void {
+    this.claveEditable = '';
+    this.confirmarClaveEditable = ''
+    this.modalEditarUsuarios = true;
+    return;
 
+  }
+
+  guardarNuevaClaveUsuarioEnUso(): void{
+    
+    if(this.claveEditable.length === 0){
+      alert('Completa los campos!');
+      return;
+    }else if(this.claveEditable !== this.confirmarClaveEditable){
+      alert(`Las claves no coinciden`);
+      return;
+    }else if(this.confirmarClaveEditable.length < 4){
+      alert(`La clave debe ser de al menos 4 digitos`);
+      return;
+    }
+
+    let usuarios:Usuario[] = this.datosService.getArray('usuarios')
+    usuarios.forEach( u => {
+      if(u.usuario === this.usuarioEnUso.usuario){
+        u.clave = this.claveEditable
+      }
+    });
+    alert('Clave actualizada exitosamente');
+    this.datosService.setArray('usuarios', usuarios);
+    this.modalEditarUsuarios = false;
+    this.claveEditable = '';
+    this.confirmarClaveEditable = '';
+    return;
   }
 
   primerUsuario(): void{
@@ -166,5 +241,69 @@ export class MainComponent {
     usuarios.push(nuevoUsuario);
     this.datosService.setArray('usuarios', usuarios)
     return;
+  }
+
+  cerrarVentasSesion(): void{
+    this.modalVentas = false;
+    this.ventas = [];
+    return;
+  }
+  
+  verProductosVenta(i: number): void{
+    this.productosVenta = this.ventas[i].productos;
+    this.modalProductosVenta = true;
+    return;
+  }
+  
+  cerrarProductosVentaSesion(): void{
+    this.productosVenta = [];
+    this.modalProductosVenta = false;
+    return;
+  }
+
+  cerrarModalCrear():void{
+    this.modalCrearUsuario = false;
+    this.limpiarModalCrear();
+    return;
+  }
+
+  guardarUsuarioNuevo(): void{
+    if(this.usuarioNuevo.length === 0 || this.nombreNuevo .length === 0 || this.contrasenaNuevo.length === 0 || this.rolSeleccionado.length === 0){
+      alert('Complete todos los datos');
+      return;
+    }
+    
+    let usuarios: Usuario[] = this.datosService.getArray('usuarios');
+    let usuarioEncontrado: boolean = usuarios.some(u => u.usuario === this.usuarioNuevo || u.nombre === this.nombreNuevo);
+
+    if(usuarioEncontrado){
+      alert('El nombre o el usuario ya existe');
+      return;
+    }
+
+    if(this.contrasenaNuevo.length < 4){
+      alert('La clave debe ser de al menos 4 digitos');
+      return;
+    }
+
+    let usuarioCreando: Usuario = {
+      usuario: this.usuarioNuevo,
+      nombre: this.nombreNuevo,
+      clave: this.contrasenaNuevo,
+      rol: this.rolSeleccionado
+    }
+
+    usuarios.push(usuarioCreando);
+    this.datosService.setArray('usuarios', usuarios);
+    this.limpiarModalCrear();
+    return
+  }
+
+  limpiarModalCrear(): void{
+    this.usuarioNuevo = '';
+    this.nombreNuevo = '';
+    this.contrasenaNuevo = '';
+    this.rolSeleccionado = '';
+    return
   }
 }
