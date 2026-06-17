@@ -20,6 +20,7 @@ export class FacturasComponent implements OnInit{
 
   ngOnInit(){
     this.facturasCliente = this.datosService.getArray('facturasC') || [];
+    this.facturasCliente.reverse();
   }
   opcionesMenu: string[] = ['Ventas', 'Encargos'];
   opcionSeleccionada: string = this.opcionesMenu[0]; 
@@ -43,6 +44,7 @@ export class FacturasComponent implements OnInit{
     if(this.opcionSeleccionada === this.opcionesMenu[0]){
       this.mostrarFacturasVentas = true;
       this.facturasCliente = this.datosService.getArray('facturasC') || [];
+      this.facturasCliente.reverse();
       this.mostrarFacturasProveedor = false;
       return;
     }
@@ -50,6 +52,7 @@ export class FacturasComponent implements OnInit{
       this.mostrarFacturasVentas = false;
       this.facturasProveedor = this.datosService.getArray('facturasP') || [];
       this.mostrarFacturasProveedor = true;
+      this.facturasProveedor.reverse();
       return;
     }
   }

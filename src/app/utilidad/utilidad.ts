@@ -85,7 +85,7 @@ export class Utilidad {
             return;
         }
 
-        // 1. Preparar los datos para Excel (array de objetos planos)
+        
         const datosParaExcel = this.utilidades.map((item, index) => ({
             'ID': index + 1,
             'Producto': item.nombre,
@@ -97,29 +97,24 @@ export class Utilidad {
             'Ganancia Total': (item.precioVenta - item.precioEncargo) * item.cantidad
         }));
 
-        // 2. Crear un libro de trabajo (workbook)
+        
         const wb = XLSX.utils.book_new();
 
-        // 3. Convertir los datos a hoja de cálculo
         const ws = XLSX.utils.json_to_sheet(datosParaExcel);
 
-        // 4. Opcional: Ajustar el ancho de las columnas
         const colWidths = [
-            { wch: 8 },   // ID
-            { wch: 30 },  // Producto
-            { wch: 15 },  // Código
-            { wch: 18 },  // Costo
-            { wch: 18 },  // Precio Venta
-            { wch: 18 },  // Cantidad
-            { wch: 18 },  // Ganancia Unitaria
-            { wch: 18 }   // Ganancia Total
+            { wch: 30 },   
+            { wch: 15 },   
+            { wch: 18 },   
+            { wch: 18 },    
+            { wch: 18 },   
+            { wch: 18 },    
+            { wch: 18 }     
         ];
         ws['!cols'] = colWidths;
 
-        // 5. Agregar la hoja al libro
         XLSX.utils.book_append_sheet(wb, ws, 'Utilidades');
 
-        // 6. Generar el archivo y descargar
         const nombreArchivo = `utilidades_${this.desde}_a_${this.hasta}.xlsx`;
         XLSX.writeFile(wb, nombreArchivo);
     }

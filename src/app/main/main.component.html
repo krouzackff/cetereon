@@ -19,7 +19,7 @@
   </div>
   <div class="divTopBar">
     <div class="divUser">
-      <button class="botones btnUser" (click)="abrirModalUsuarioActivo()"><img src="user-solid-full.svg" alt="Usuario"
+      <button class="btnUser" (click)="abrirModalUsuarioActivo()"><img src="user-regular-full-white.svg" alt="Usuario"
           class="icono">{{usuarioEnUso.nombre}}</button>
     </div>
     <div name="divAjustador" style="width: 5vw;"></div>
@@ -60,10 +60,11 @@
 
   <!-- modales -->
   <div class="modal-backdrop" *ngIf="verModalUsuarioActivo">
-    <div class="modal-content modalUsuario">
+    <div class="modal-content">
       <div class="topContainer">
         <img src="x-solid-full.svg" class="icono-metrica" (click)="verModalUsuarioActivo = false" alt="">
-        <img src="user-plus-solid-full.svg" alt="Usuario" class="icono" id="usuarioPlus">
+        <img src="user-plus-solid-full.svg" alt="Usuario" class="icono" id="usuarioPlus"
+          (click)="modalCrearUsuario = true">
       </div>
 
       <div class="divPresentacion">
@@ -73,9 +74,176 @@
           <div class="divRol">{{usuarioEnUso.rol}}</div>
         </div>
       </div>
+      <div class="ventas-card">
+
+        <div class="ventas-header">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Tus ventas de hoy</span>
+        </div>
+
+        <div class="ventas-grid">
+          <div class="venta-item efectivo">
+            <div class="icono-card">
+              <img src="money-bill-svgrepo-com.svg" alt="">
+            </div>
+
+            <div>
+              <p>Efectivo</p>
+              <h4>${{efectivoSesion}}</h4>
+              <span>12 ventas</span>
+            </div>
+          </div>
+
+          <div class="venta-item tarjeta">
+            <div class="icono-card">
+              <img src="credit-card-regular-full.svg" alt="">
+            </div>
+
+            <div>
+              <p>Tarjeta</p>
+              <h4>${{ transferenciaSesion }}</h4>
+              <span>8 ventas</span>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="total-ventas">
+          <span>Total vendido</span>
+          <h3>${{efectivoSesion + transferenciaSesion}}</h3>
+        </div>
+
+      </div>
       <button (click)="verVentas()" class="botones botonVerVentas">Ver tus ventas</button>
-      <button (click)="editarInformacionUsuario()" class="botones botonEditarInformacion">Editar tu informacion</button>
+      <button (click)="editarClaveUsuarioEnUso()" class="botones botonEditarInformacion">Editar tu informacion</button>
       <button (click)="cerrarSesion()" class="botones botonCerrarSesion">Cerrar sesion</button>
     </div>
   </div>
+  <div class="modal-backdrop" *ngIf="modalVentas">
+    <div class="modal-content modal-content-table">
+      <img src="x-solid-full.svg" class="icono-metrica" alt="" (click)="cerrarVentasSesion()">
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Fecha</th>
+              <th>Met. pago</th>
+              <th>Total</th>
+              <th>Reembolsada</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let venta of ventas; let i = index;" (click)="verProductosVenta(i)">
+              <td>{{ venta.id }}</td>
+              <td>{{ venta.nombreCliente }}</td>
+              <td>{{ venta.fecha | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td>{{ venta.metodoPago }}</td>
+              <td>{{ venta.total }}</td>
+              <td>{{ venta.estaDevuelta === true? 'Si':'No'}}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" *ngIf="modalProductosVenta">
+    <div class="modal-content modal-content-table">
+      <img src="x-solid-full.svg" class="icono-metrica" alt="" (click)="cerrarProductosVentaSesion()">
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Cant.</th>
+              <th>Prec. venta</th>
+              <th>Total/th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let producto of productosVenta; let i = index;">
+              <td>{{ producto.nombre }}</td>
+              <td>{{ producto.cantidad }}</td>
+              <td>{{ producto.precioVenta }}</td>
+              <td>{{ producto.precioVenta * producto.cantidad }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" *ngIf="modalEditarUsuarios">
+    <div class="modal-content editables">
+      <img src="x-solid-full.svg" class="x" (click)="modalEditarUsuarios = false" alt="">
+      <div>Editando tu usuario ({{usuarioEnUso.nombre}})</div>
+      <input type="text" name="" id="editables" class="clave-editable" [(ngModel)]="claveEditable"
+        placeholder="digite la clave nueva">
+      <input type="text" name="" id="editables" [(ngModel)]="confirmarClaveEditable"
+        placeholder="digite la clave nueva">
+      <button class="botones guardar" (click)="guardarNuevaClaveUsuarioEnUso()">Guardar</button>
+    </div>
+  </div>
+  <div class="modal-backdrop" *ngIf="modalCrearUsuario">
+    <div class="modal-content modal-usuario">
+      <img src="x-solid-full.svg" class="x" (click)="cerrarModalCrear()">
+      <div class="modal-header">
+        <h2>👤 Gestionar Usuario</h2>
+      </div>
+
+      <!-- Cuerpo del modal -->
+      <div class="modal-body">
+        <!-- Campo: Usuario -->
+        <div class="campo">
+          <label for="usuario">
+            <span class="icono-label">👤</span>
+            Usuario
+          </label>
+          <input type="text" id="usuario" class="input-moderno" [(ngModel)]="usuarioNuevo"
+            placeholder="Ingresa el usuario" autocomplete="off">
+        </div>
+
+        <!-- Campo: Nombre -->
+        <div class="campo">
+          <label for="nombre">
+            <span class="icono-label">📝</span>
+            Nombre completo
+          </label>
+          <input type="text" id="nombre" class="input-moderno" [(ngModel)]="nombreNuevo"
+            placeholder="Ingresa el nombre completo" autocomplete="off">
+        </div>
+
+        <!-- Campo: Contraseña -->
+        <div class="campo">
+          <label for="contrasena">
+            <span class="icono-label">🔒</span>
+            Contraseña
+          </label>
+          <input type="password" id="contrasena" class="input-moderno" [(ngModel)]="contrasenaNuevo"
+            placeholder="Ingresa la contraseña">
+        </div>
+
+        <!-- Campo: Rol -->
+        <div class="campo">
+          <label for="rol">
+            <span class="icono-label">🎯</span>
+            Rol
+          </label>
+          <select id="rol" class="select-moderno" [(ngModel)]="rolSeleccionado">
+            <option value="ADMIN">👑 ADMIN</option>
+            <option value="VENDEDOR">🛒 VENDEDOR</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Footer con botones de acción -->
+      <div class="modal-footer">
+        <button class="btn-cancelar" (click)="cerrarModalCrear()">Cancelar</button>
+        <button class="btn-guardar" (click)="guardarUsuarioNuevo()">💾 Guardar</button>
+      </div>
+    </div>
+  </div>
+
 </div>

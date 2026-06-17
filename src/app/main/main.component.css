@@ -11,7 +11,7 @@
   width: clamp(7vw, 11vw, 11vw);
   margin-top: 8px;
   margin-bottom: 8px;
-  border-radius: clamp(8px,22px,25px);
+  border-radius: 10px;
   transition: all 0.4s ease; 
   position: relative;
   overflow: hidden; 
@@ -27,7 +27,7 @@
 
 .botonesComponentes:focus {
   color: white;
-  background-color: #00D084;
+  border: 1px solid var(--color-principal);
   background-size: 300% 100%;
   outline: none;
 }
@@ -72,11 +72,12 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background-color: var(--color-principal);
-  border: #484848 1px solid;
+  background-color: var(--color-secundario);
+  border: var(--color-principal) 1px solid;
   height: 50px;
-  width: 150px;
-  border-radius: 25px;
+  width: 170px;
+  word-spacing: 1;
+  border-radius: 10px;
   color: white;
 }
 
@@ -117,12 +118,15 @@
   align-items: center;
   position: sticky;
   justify-content: start;
-  flex: 0 0 15%;          
+  flex: 0 0 15%;
   padding-top: 50px;
-  background-color: #222d34 ;
-  border-bottom-right-radius: clamp(10px,20px,20px);
-  border-bottom-left-radius: clamp(10px,20px,20px);
+  background-color: #222d34;
+  border-bottom-right-radius: clamp(10px, 20px, 20px);
+  border-bottom-left-radius: clamp(10px, 20px, 20px);
+  transition: transform 0.3s ease; /* Para animación suave */
 }
+
+
 
 #iconoPrincipal{
   width: 5vw;
@@ -278,21 +282,21 @@ h1{
 
 .divRol{
   display:flex;
-  background-color: #e3e3e3;
+  background-color: #d8fcef;
   border-radius: 20px;
   width: fit-content;
   padding: 5px 10px;
   font-size: 12px;
+  color: var(--color-principal);
 }
 
 .modal-content {
   display: flex;
   flex-direction: column;
   background-color: white;
-  padding: 15px 0px;
+  padding: 15px 10px;
   border-radius: 30px;
   min-width: 320px;
-  max-width: 500px;
   box-shadow: 0 0 10px rgba(0,0,0,0.4);
   text-align: center;
   align-items: center;
@@ -310,11 +314,32 @@ h1{
   display: flex;
   flex-direction: row;
   gap: 20px;
+  border: 1px solid rgba(0,0,0,0.05);
+  box-shadow:0 10px 30px rgba(0,0,0,.08);
+  padding: 15px 20px;
+  border-radius: 15px;
+  max-width: 250px;
+}
+
+.metricas-container{
+  display: flex;
+  align-items: start;
+  flex-direction: column;
+  width: 300px;
+  height: 120px;
+  background-color: #eafaf4;
   margin-bottom: 30px;
+  border-radius: 10px;
+  gap: 10px;
+}
+
+.metricas-container div{
+  margin: 15px 30px;
+  color: var(--color-principal);
 }
 
 #iconoUsuario{
-  width: 60px;
+  width: 40px;
   border: var(--color-principal-difuminado) 7px solid;
   border-radius: 50%;
   padding: 10px;
@@ -324,14 +349,17 @@ h1{
 .botonEditarInformacion,
 .botonCerrarSesion{
   margin-bottom: 3px;
-  width: 70%;
+  width: 80%;
   height: 40px;
   border-radius: 10px;
   color: white;
+  font-size: 14px;
+  font-weight: 600;
+
 }
 
 .botonVerVentas{
-background: linear-gradient(120deg, var(--color-principal) 0%, var(--color-principal-difuminado) 60%,#00d08489 90%);
+background: linear-gradient(160deg, var(--color-principal) 0%, #00ca80 60%,#00ac6d 90%);
 }
 
 .botonEditarInformacion{
@@ -340,7 +368,7 @@ background: linear-gradient(120deg, var(--color-principal) 0%, var(--color-princ
 }
 
 .botonCerrarSesion{
-background: linear-gradient(120deg, red 0%, rgba(255, 0, 0, 0.755) 60%,rgba(255, 0, 0, 0.683) 90%);
+background: linear-gradient(120deg, red 0%, rgb(226, 1, 1) 60%,rgb(221, 2, 2) 90%);
 }
 .topContainer{
   display: flex; 
@@ -360,7 +388,7 @@ background: linear-gradient(120deg, red 0%, rgba(255, 0, 0, 0.755) 60%,rgba(255,
   text-overflow: ellipsis;
   white-space: nowrap;
   height: 20px;
-  font-size: 18px;
+  font-size: 14px;
 
 }
 
@@ -370,4 +398,330 @@ background: linear-gradient(120deg, red 0%, rgba(255, 0, 0, 0.755) 60%,rgba(255,
   align-items: center;
   justify-content: center;
   gap: 5px;
+  width: 150px;
+}
+
+.modal-content-table{
+  display: flex;
+  padding: 20px;
+  justify-content: start;
+  align-items: start;
+  min-width: 400px;
+  min-height: 300px;
+}
+
+
+.table-container{
+  display: flex;
+  align-self: center;
+  width: 100%;
+  max-height: 400px;
+  overflow: hidden;
+  border: 1px solid rgba(0,0,0,0.05);
+  box-shadow:0 10px 30px rgba(0,0,0,.08);
+  border-radius: 15px;
+}
+
+.modal-content img{
+  align-self: self-start;
+}
+
+.guardar{
+  width: 120px;
+  height: 40px;
+  border-radius: 10px;
+  background-color: var(--color-principal);
+  font-weight: 600;
+  color: white;
+  margin-top: 20px;
+}
+
+.x{
+  margin: 0px 10px;
+  width: 30px;
+}
+
+.clave-editable{
+  margin-top: 20px;
+}
+
+
+#editables{
+  width: 180px;
+  height: 30px;
+}
+
+.ventas-card{
+    background: #f8fafc;
+    border: 1px solid #e8edf2;
+    border-radius: 18px;
+    padding: 12px;
+    margin: 15px 0;
+}
+
+.ventas-header{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    font-weight: 600;
+    color: #24303f;
+    margin-bottom: 16px;
+}
+
+.ventas-grid{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.venta-item{
+    display: flex;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 14px;
+    background: white;
+    border: 1px solid #eef2f6;
+}
+
+.icono-card{
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 20px;
+}
+
+.efectivo .icono-card{
+    background: #dff7ea;
+    color: #08a86b;
+}
+
+.tarjeta .icono-card{
+    background: #e8f1ff;
+    color: #3478f6;
+}
+
+.tarjeta h4{
+  color: #3478f6;
+  margin: 4px 0;
+}
+
+.venta-item p{
+    margin: 0;
+    color: #7b8794;
+    font-size: 14px;
+}
+
+.efectivo h4{
+    margin: 4px 0;
+    color: #00d084;
+}
+
+.venta-item span{
+    font-size: 13px;
+    color: #97a0aa;
+}
+
+.total-ventas{
+    margin-top: 8px;
+    padding: 4px 8px;
+    border-top: 1px solid #e8edf2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #d8f8ed;
+    border-radius: 10px;
+}
+
+.total-ventas span{
+    color: #667085;
+    font-size: 15px;
+}
+
+.total-ventas h3{
+    color: #08a86b;
+    font-weight: 700;
+}
+
+.icono-card img{
+  width: 30px;
+  justify-self: center;
+  align-self: center;
+}
+
+.modal-usuario {
+    background: linear-gradient(145deg, #ffffff, #f8f9fa);
+    border-radius: 20px;
+    padding: 20px 0;
+    max-width: 450px;
+    width: 90%;
+    box-shadow: 
+        0 20px 60px rgba(0, 0, 0, 0.3),
+        0 0 0 1px rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+    animation: slideUp 0.3s ease-out;
+}
+
+/* Header del modal */
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h2 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.btn-cerrar {
+    background: rgba(255, 255, 255, 0.15);
+    border: none;
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.btn-cerrar:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: rotate(90deg);
+}
+
+/* Cuerpo del modal */
+.modal-body {
+    padding: 16px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+/* Cada campo */
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.campo label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #2d3748;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.icono-label {
+    font-size: 1rem;
+}
+
+/* Inputs modernos */
+.input-moderno {
+    padding: 10px 14px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    background: white;
+    color: #2d3748;
+    outline: none;
+}
+
+.input-moderno:focus {
+    border-color: #00d084;
+    box-shadow: 0 0 0 4px rgba(102, 201, 234, 0.15);
+}
+
+.input-moderno::placeholder {
+    color: #a0aec0;
+}
+
+.input-moderno.error {
+    border-color: #fc8181;
+    box-shadow: 0 0 0 4px rgba(252, 129, 129, 0.15);
+}
+
+/* Select moderno */
+.select-moderno {
+    padding: 10px 14px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    background: white;
+    color: #2d3748;
+    outline: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%234a5568' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+}
+
+.select-moderno:focus {
+    border-color: #00d084;
+    box-shadow: 0 0 0 4px rgba(102, 234, 225, 0.15);
+}
+
+.select-moderno option {
+    padding: 10px;
+}
+
+/* Footer del modal */
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 16px 24px;
+    border-top: 1px solid #e2e8f0;
+    background: #f7fafc;
+}
+
+/* Botones de acción */
+.btn-cancelar,
+.btn-guardar {
+    padding: 10px 24px;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-cancelar {
+    background: #edf2f7;
+    color: #4a5568;
+}
+
+.btn-cancelar:hover {
+    background: #e2e8f0;
+    transform: translateY(-1px);
+}
+
+.btn-guardar {
+    background: linear-gradient(135deg, #00D084 0%, #049d6c 100%);
+    color: white;
+    box-shadow: 0 4px 15px rgba(102, 201, 234, 0.35);
+}
+
+.btn-guardar:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.45);
+}
+
+.btn-guardar:active {
+    transform: translateY(0);
 }

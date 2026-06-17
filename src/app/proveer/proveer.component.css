@@ -119,10 +119,11 @@
     margin-top: 3%;
     margin-bottom: 2%;
     align-self: center;
-    background-color: #c5ff59;
+    background-color: var(--color-secundario);
     border-radius: 10px;
     font-weight: bold;
     font-size: clamp(5px,13px,13px);
+    color: white;
 }
 
 .botonesDeBotonera{

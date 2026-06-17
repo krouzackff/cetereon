@@ -42,6 +42,7 @@
     gap: 3vh; /* Espacio entre los inputs */
     width: 50vw;
 }
+
 #divInputNombreProducto{
     width: 41vw;
     display: flex;
@@ -195,6 +196,7 @@
   border-top-right-radius: 20px;
   table-layout: fixed;
   border: none;
+  width: 100%;
 }
 
 .tabla tr{
