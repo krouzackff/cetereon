@@ -7,6 +7,7 @@ import { FacturaProveedor } from '../models/factura-proveedor';
 import { Prodfacturaproveedor } from '../models/prodfacturaproveedor';
 import { Prodfacturacliente } from '../models/prodfacturacliente';
 import { Producto } from '../models/producto';
+import { Usuario } from '../models/usuario';
 
 @Component({
   selector: 'app-facturas',
@@ -98,6 +99,11 @@ export class FacturasComponent implements OnInit{
     });
     this.datosService.setArray('productos', productos);
     this.datosService.setArray('facturasC', this.facturasCliente);
+    let usuarioEnUso: Usuario = this.datosService.getItemTemp('usuarioActual') || null;
+    let historial: string = this.datosService.getItem('historial');
+    const fecha = new Date().toLocaleString();
+    historial = `El usuario: ${usuarioEnUso.usuario} ha devuelto la factura N. ${this.facturasCliente[i].id} el ${fecha}\n\n${historial}`;
+    this.datosService.setItem('historial', historial);
     return;
 
   }
