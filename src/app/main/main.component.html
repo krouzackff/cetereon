@@ -26,7 +26,7 @@
     <div class="divNombreTienda"> <img src="bag-shopping-solid-full.svg" alt="Usuario" class="icono"
         id="iconoPrincipal">{{nombreTienda}}</div>
     <div class="divHerramientas">
-      <button class="botones btnHelp"><img src="cash-register-solid-full.svg" alt="Caja"
+      <button class="botones btnHelp" (click)="abrirModalCaja()"><img src="cash-register-solid-full.svg" alt="Caja"
           class="herramientaIconos"></button>
       <button class="botones btnCaja"><img src="question-solid-full.svg" alt="Caja" class="herramientaIconos"></button>
     </div>
@@ -89,7 +89,7 @@
 
             <div>
               <p>Efectivo</p>
-              <h4>${{efectivoSesion}}</h4>
+              <h4>{{efectivoSesion | currency: 'USD': 'symbol'}}</h4>
               <span>12 ventas</span>
             </div>
           </div>
@@ -101,7 +101,7 @@
 
             <div>
               <p>Tarjeta</p>
-              <h4>${{ transferenciaSesion }}</h4>
+              <h4>{{ transferenciaSesion | currency: 'USD': 'symbol'}}</h4>
               <span>8 ventas</span>
             </div>
           </div>
@@ -110,7 +110,7 @@
 
         <div class="total-ventas">
           <span>Total vendido</span>
-          <h3>${{efectivoSesion + transferenciaSesion}}</h3>
+          <h3>{{efectivoSesion + transferenciaSesion | currency: 'USD': 'symbol'}}</h3>
         </div>
 
       </div>
@@ -182,7 +182,7 @@
       <input type="text" name="" id="editables" class="clave-editable" [(ngModel)]="claveEditable"
         placeholder="digite la clave nueva">
       <input type="text" name="" id="editables" [(ngModel)]="confirmarClaveEditable"
-        placeholder="digite la clave nueva">
+        placeholder="confirme la clave nueva">
       <button class="botones guardar" (click)="guardarNuevaClaveUsuarioEnUso()">Guardar</button>
     </div>
   </div>
@@ -237,13 +237,76 @@
           </select>
         </div>
       </div>
-
-      <!-- Footer con botones de acción -->
       <div class="modal-footer">
         <button class="btn-cancelar" (click)="cerrarModalCrear()">Cancelar</button>
         <button class="btn-guardar" (click)="guardarUsuarioNuevo()">💾 Guardar</button>
       </div>
     </div>
   </div>
+  <div class="modal-backdrop" *ngIf="modalCaja">
+    <div class="modal-content caja-modal">
+      <img src="x-solid-full.svg" alt="" class="x" (click)="modalCaja = false">
+      <div class="tu-caja">Tu caja</div>
+      <div class="caja-metricas-container">
+        <div class="caja-efectivo-container">
+          <img src="money-bill-svgrepo-com.svg" class="x" alt="">
+          <h3>Efectivo</h3>
+          <h2>{{ dineroEnCaja | currency: 'USD': 'symbol'}}</h2>
+          <div class="movimientos-container">
+            <div class="entrada-container" (click)="abrirModalIngresar('EFECTIVO')">
+              <img src="arrow-up-solid-full-green.svg" class="x" alt="">
+              <h4>Ingresar</h4>
+            </div>
+            <div class="salida-container">
+              <img src="arrow-down-solid-full-red.svg" (click)="abrirModalRetirar('EFECTIVO')" class="x" alt="">
+              <h4>Retirar</h4>
+            </div>
+          </div>
+        </div>
 
+        <div class="caja-transferencia-container">
+          <img src="credit-card-regular-full.svg" class="x" alt="">
+          <h3>Transferencia</h3>
+          <h2>{{ dineroEnTransferencia | currency: 'USD': 'symbol'}}</h2>
+          <div class="movimientos-container">
+            <div class="entrada-container" (click)="abrirModalIngresar('TRANSFERENCIA')">
+              <img src="arrow-up-solid-full-green.svg" class="x" alt="">
+              <h4>Ingresar</h4>
+            </div>
+            <div class="salida-container" (click)="abrirModalRetirar('TRANSFERENCIA')">
+              <img src="arrow-down-solid-full-red.svg" class="x" alt="">
+              <h4>Retirar</h4>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hist">Historial</div>
+      <div class="historial-container">
+        {{ historial }}
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop" *ngIf="modalIngresar">
+    <div class="modal-content">
+      <img src="x-solid-full.svg" class="x" alt="" (click)="cerrarModalIngresar()">
+      <div>Digita la cantidad a ingresar</div>
+      <input type="text" class="input-moderno" [(ngModel)]="dineroIngresando">
+      <div class="modal-footer">
+        <button class="btn-cancelar" (click)="cerrarModalIngresar()">Cancelar</button>
+        <button class="btn-guardar" (click)="ingresarDinero()">Ingresar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" *ngIf="modalRetirar">
+    <div class="modal-content">
+      <img src="x-solid-full.svg" class="x" alt="" (click)="cerrarModalRetirar()">
+      <div>Digita la cantidad a retirar</div>
+      <input type="text" class="input-moderno" [(ngModel)]="dineroRetirando">
+      <div class="modal-footer">
+        <button class="btn-cancelar" (click)="cerrarModalRetirar()">Cancelar</button>
+        <button class="btn-guardar" (click)="retirarDinero()">Ingresar</button>
+      </div>
+    </div>
+  </div>
 </div>

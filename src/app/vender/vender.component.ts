@@ -321,7 +321,6 @@ export class VenderComponent {
     this.imprimirFactura(nuevaFacturaCliente);
     let ventasEnSesion: FacturaCliente[] = this.datosService.getArrayTemp('ventasEnSesion') || [];
     ventasEnSesion.push(nuevaFacturaCliente);
-    console.log(ventasEnSesion)
     this.datosService.setArrayTemp('ventasEnSesion', ventasEnSesion);
 
     const nuevaFacturaClienteFormalizada: FacturaCliente = this.formalizarFactura(nuevaFacturaCliente)

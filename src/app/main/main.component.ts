@@ -1,5 +1,5 @@
 import { Component, ElementRef, HostListener, ViewChild } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, NgIf } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { DatosService } from '../servicios/datos.service';
 import { Usuario } from '../models/usuario';
@@ -39,14 +39,14 @@ export class MainComponent {
   };
 
   roles: string[] = ['ADMIN', 'VENDEDOR'];
-  rolSeleccionado: string ='';
+  rolSeleccionado: string = '';
   nombreTienda: string = '';
   inpUsuario: string = '';
   inpClave: string = '';
   inicioSesion: boolean = true;
   digitarNombreTienda: boolean = false;
   inpNombre: string = '';
-  usuarioEditable: string ='';
+  usuarioEditable: string = '';
   nombreEditable: string = '';
   claveEditable: string = '';
   confirmarClaveEditable = '';
@@ -54,6 +54,12 @@ export class MainComponent {
   usuarioNuevo: string = '';
   nombreNuevo: string = '';
   contrasenaNuevo: string = '';
+
+  dineroIngresando: string = '';
+  dineroRetirando: string = '';
+
+  dineroEnCaja: number = 0;
+  dineroEnTransferencia: number = 0;
 
   // focos para hostListener
   focusInpUsuario: boolean = false;
@@ -64,6 +70,9 @@ export class MainComponent {
   modalProductosVenta: boolean = false;
   modalEditarUsuarios: boolean = false;
   modalCrearUsuario: boolean = false;
+  modalCaja: boolean = false;
+  modalIngresar: boolean = false;
+  modalRetirar: boolean = false;
 
   ventas: FacturaCliente[] = [];
   productosVenta: Prodfacturacliente[] = [];
@@ -71,11 +80,14 @@ export class MainComponent {
   efectivoSesion: number = 0;
   transferenciaSesion: number = 0;
 
+  ingresandoA: string = '';
+  retirandoDesde: string = '';
+  historial: string = '';
+
+
   iniciarSesion(): void {
-
-
     const usuarios: Usuario[] = this.datosService.getArray('usuarios') || [];
-    if(usuarios.length === 0){
+    if (usuarios.length === 0) {
       this.primerUsuario();
       this.inicioSesion = false;
       return;
@@ -133,12 +145,11 @@ export class MainComponent {
     }
     return;
   }
-  
+
   abrirModalUsuarioActivo(): void {
     this.verModalUsuarioActivo = true;
-    this.efectivoSesion = this.datosService.getItemTemp('efectivoSesion');
-    this.transferenciaSesion = this.datosService.getItemTemp('transferenciaSesion');
-    console.log(this.efectivoSesion);
+    this.efectivoSesion = Number(this.datosService.getItemTemp('efectivoSesion')) || 0;
+    this.transferenciaSesion = Number(this.datosService.getItemTemp('transferenciaSesion')) || 0;
     return;
   }
 
@@ -154,12 +165,12 @@ export class MainComponent {
     this.usuarioEnUso.usuario = '';
     this.usuarioEnUso.rol = '';
     this.inicioSesion = true;
-    this.datosService.setItemTemp('usuarioActual',this.usuarioEnUso );
+    this.datosService.setItemTemp('usuarioActual', this.usuarioEnUso);
     this.verModalUsuarioActivo = false;
     this.limpiarMetricasDeSesion();
   }
 
-  limpiarMetricasDeSesion(): void{
+  limpiarMetricasDeSesion(): void {
     this.ventas = [];
     this.datosService.setArrayTemp('ventasEnSesion', this.ventas);
     return;
@@ -203,22 +214,22 @@ export class MainComponent {
 
   }
 
-  guardarNuevaClaveUsuarioEnUso(): void{
-    
-    if(this.claveEditable.length === 0){
+  guardarNuevaClaveUsuarioEnUso(): void {
+
+    if (this.claveEditable.length === 0) {
       alert('Completa los campos!');
       return;
-    }else if(this.claveEditable !== this.confirmarClaveEditable){
+    } else if (this.claveEditable !== this.confirmarClaveEditable) {
       alert(`Las claves no coinciden`);
       return;
-    }else if(this.confirmarClaveEditable.length < 4){
+    } else if (this.confirmarClaveEditable.length < 4) {
       alert(`La clave debe ser de al menos 4 digitos`);
       return;
     }
 
-    let usuarios:Usuario[] = this.datosService.getArray('usuarios')
-    usuarios.forEach( u => {
-      if(u.usuario === this.usuarioEnUso.usuario){
+    let usuarios: Usuario[] = this.datosService.getArray('usuarios')
+    usuarios.forEach(u => {
+      if (u.usuario === this.usuarioEnUso.usuario) {
         u.clave = this.claveEditable
       }
     });
@@ -230,12 +241,17 @@ export class MainComponent {
     return;
   }
 
-  primerUsuario(): void{
+  primerUsuario(): void {
+    
+    if(this.inpClave.length < 4  || this.inpUsuario.length < 4){
+      alert('La clave y el usuario debe ser de al menos 4 digitos')
+      return;
+    }
     const nuevoUsuario: Usuario = {
       usuario: this.inpUsuario,
       clave: this.inpClave,
       rol: "ADMIN",
-      nombre: "administrador"  
+      nombre: "administrador"
     }
     let usuarios: Usuario[] = this.datosService.getArray('usuarios') || [];
     usuarios.push(nuevoUsuario);
@@ -243,45 +259,45 @@ export class MainComponent {
     return;
   }
 
-  cerrarVentasSesion(): void{
+  cerrarVentasSesion(): void {
     this.modalVentas = false;
     this.ventas = [];
     return;
   }
-  
-  verProductosVenta(i: number): void{
+
+  verProductosVenta(i: number): void {
     this.productosVenta = this.ventas[i].productos;
     this.modalProductosVenta = true;
     return;
   }
-  
-  cerrarProductosVentaSesion(): void{
+
+  cerrarProductosVentaSesion(): void {
     this.productosVenta = [];
     this.modalProductosVenta = false;
     return;
   }
 
-  cerrarModalCrear():void{
+  cerrarModalCrear(): void {
     this.modalCrearUsuario = false;
     this.limpiarModalCrear();
     return;
   }
 
-  guardarUsuarioNuevo(): void{
-    if(this.usuarioNuevo.length === 0 || this.nombreNuevo .length === 0 || this.contrasenaNuevo.length === 0 || this.rolSeleccionado.length === 0){
+  guardarUsuarioNuevo(): void {
+    if (this.usuarioNuevo.length === 0 || this.nombreNuevo.length === 0 || this.contrasenaNuevo.length === 0 || this.rolSeleccionado.length === 0) {
       alert('Complete todos los datos');
       return;
     }
-    
+
     let usuarios: Usuario[] = this.datosService.getArray('usuarios');
     let usuarioEncontrado: boolean = usuarios.some(u => u.usuario === this.usuarioNuevo || u.nombre === this.nombreNuevo);
 
-    if(usuarioEncontrado){
+    if (usuarioEncontrado) {
       alert('El nombre o el usuario ya existe');
       return;
     }
 
-    if(this.contrasenaNuevo.length < 4){
+    if (this.contrasenaNuevo.length < 4) {
       alert('La clave debe ser de al menos 4 digitos');
       return;
     }
@@ -299,11 +315,114 @@ export class MainComponent {
     return
   }
 
-  limpiarModalCrear(): void{
+  limpiarModalCrear(): void {
     this.usuarioNuevo = '';
     this.nombreNuevo = '';
     this.contrasenaNuevo = '';
     this.rolSeleccionado = '';
     return
+  }
+
+  ingresarDinero(): void {
+    if (this.dineroIngresando.length === 0) {
+      alert('Ingresa un valor');
+      return;
+    } else if (isNaN(Number(this.dineroIngresando))) {
+      alert('El valor ingresado no es un numero')
+    } else if (Number(this.dineroIngresando) < 0) {
+      alert('Ingresa un numero positivo')
+    }
+
+    if (this.ingresandoA === 'EFECTIVO') {
+      let efectivoEnCaja: number = Number(this.datosService.getItem('efectivoEnCaja')) || 0;
+      efectivoEnCaja += Number(this.dineroIngresando);
+      this.datosService.setItem('efectivoEnCaja', efectivoEnCaja)
+    } else {
+      let transferenciaEnCaja: number = Number(this.datosService.getItem('transferenciaEnCaja')) || 0;
+      transferenciaEnCaja += Number(this.dineroIngresando);
+      this.datosService.setItem('transferenciaEnCaja', transferenciaEnCaja);
+      
+    }
+    let historial: string = this.datosService.getItem('historial');
+    const fecha = new Date().toLocaleString();
+    historial = `El usuario: ${this.usuarioEnUso.usuario} ha ingresado ${this.dineroIngresando} en ${this.ingresandoA} el ${fecha}\n${historial}`;
+    this.datosService.setItem('historial', historial);
+    this.cerrarModalIngresar();
+    return;
+  }
+
+  retirarDinero(): void {
+    if(this.usuarioEnUso.rol !== 'ADMIN') {
+      alert('No posees los permisos para realizar esta operacion');
+      return;
+    }
+    if (this.dineroRetirando.length === 0) {
+      alert('Ingresa un valor');
+      return;
+    } else if (isNaN(Number(this.dineroRetirando))) {
+      alert('El valor ingresado no es un numero')
+    } else if (Number(this.dineroRetirando) < 0) {
+      alert('Ingresa un numero positivo')
+    }
+
+    if (this.retirandoDesde === 'EFECTIVO') {
+      let efectivoEnCaja: number = Number(this.datosService.getItem('efectivoEnCaja')) || 0;
+
+      if (efectivoEnCaja < Number(this.dineroRetirando)) {
+        alert('No hay suficiente dinero en efectivo');
+        return;
+      }
+
+      efectivoEnCaja -= Number(this.dineroRetirando);
+      this.datosService.setItem('efectivoEnCaja', efectivoEnCaja)
+      this.dineroEnCaja = this.datosService.getItem('efectivoEnCaja');
+    } else {
+      let transferenciaEnCaja: number = Number(this.datosService.getItem('transferenciaEnCaja')) || 0;
+
+      if (transferenciaEnCaja < Number(this.dineroRetirando)) {
+        alert('No hay suficiente dinero en transferencia');
+        return;
+      }
+
+      transferenciaEnCaja -= Number(this.dineroRetirando);
+      this.datosService.setItem('transferenciaEnCaja', transferenciaEnCaja);
+      this.dineroEnTransferencia = this.datosService.getItem('transferenciaEnCaja');
+    }
+    let historial: string = this.datosService.getItem('historial');
+    const fecha = new Date().toLocaleString();
+    historial = `El usuario: ${this.usuarioEnUso.usuario} ha ingresado ${this.dineroRetirando} en ${this.retirandoDesde} el ${fecha}\n${historial}`;
+    this.datosService.setItem('historial', historial);
+    this.cerrarModalRetirar();
+    return;
+  }
+
+  abrirModalIngresar(ingresandoA: string): void {
+    this.modalIngresar = true;
+    this.ingresandoA = ingresandoA;
+    return;
+  }
+
+  abrirModalRetirar(retirandoDesde: string): void {
+    this.modalRetirar = true;
+    this.retirandoDesde = retirandoDesde;
+    return;
+  }
+
+  cerrarModalIngresar(): void {
+    this.modalIngresar = false;
+    this.dineroIngresando = '';
+    return;
+  }
+
+  cerrarModalRetirar(): void {
+    this.modalRetirar = false;
+    this.dineroRetirando = '';
+    return;
+  }
+
+  abrirModalCaja(): void{
+    this.historial = this.datosService.getItem('historial');
+    this.modalCaja = true;
+    return;
   }
 }
