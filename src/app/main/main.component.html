@@ -90,7 +90,6 @@
             <div>
               <p>Efectivo</p>
               <h4>{{efectivoSesion | currency: 'USD': 'symbol'}}</h4>
-              <span>12 ventas</span>
             </div>
           </div>
 
@@ -102,7 +101,6 @@
             <div>
               <p>Tarjeta</p>
               <h4>{{ transferenciaSesion | currency: 'USD': 'symbol'}}</h4>
-              <span>8 ventas</span>
             </div>
           </div>
 
@@ -114,8 +112,10 @@
         </div>
 
       </div>
+      
       <button (click)="verVentas()" class="botones botonVerVentas">Ver tus ventas</button>
-      <button (click)="editarClaveUsuarioEnUso()" class="botones botonEditarInformacion">Editar tu informacion</button>
+      <button class="botones boton-administrar-usuarios" (click)="abrirModalAdministrarUsuarios()">Administrar Usuarios</button>
+      <button (click)="editarClaveUsuarioEnUso()" class="botones botonEditarInformacion">Editar tu clave</button>
       <button (click)="cerrarSesion()" class="botones botonCerrarSesion">Cerrar sesion</button>
     </div>
   </div>
@@ -186,7 +186,7 @@
       <button class="botones guardar" (click)="guardarNuevaClaveUsuarioEnUso()">Guardar</button>
     </div>
   </div>
-  <div class="modal-backdrop" *ngIf="modalCrearUsuario">
+  <div class="modal-backdrop b-usuarios" *ngIf="modalCrearUsuario">
     <div class="modal-content modal-usuario">
       <img src="x-solid-full.svg" class="x" (click)="cerrarModalCrear()">
       <div class="modal-header">
@@ -257,8 +257,8 @@
               <img src="arrow-up-solid-full-green.svg" class="x" alt="">
               <h4>Ingresar</h4>
             </div>
-            <div class="salida-container">
-              <img src="arrow-down-solid-full-red.svg" (click)="abrirModalRetirar('EFECTIVO')" class="x" alt="">
+            <div class="salida-container" (click)="abrirModalRetirar('EFECTIVO')">
+              <img src="arrow-down-solid-full-red.svg" class="x" alt="">
               <h4>Retirar</h4>
             </div>
           </div>
@@ -308,5 +308,41 @@
         <button class="btn-guardar" (click)="retirarDinero()">Ingresar</button>
       </div>
     </div>
+  </div>
+</div>
+<div class="modal-backdrop" *ngIf="modalAdministrarUsuarios">
+  <div class="modal-content">
+    <img src="x-solid-full.svg" class="x" alt="" (click)="cerrarModalAdministrarUsuario()">
+    <div class="option-dashboard">
+      <img src="user-plus-solid-full.svg" alt="Usuario" class="icono" id="usuarioPlus" (click)="modalCrearUsuario = true">
+      <img src="trash-solid-full.svg" alt="Usuario" class="icono" id="usuarioPlus" (click)="abrirModalEliminarUsuario()">
+    </div>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Usuario</th>
+            <th>Rol</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let usuario of usuarios; let i = index;" (click)="seleccionarFila(i)" [class.seleccionada]="filaSeleccionada === i">
+            <td>{{ usuario.nombre }}</td>
+            <td>{{ usuario.usuario }}</td>
+            <td>{{ usuario.rol }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" *ngIf="modalEliminarUsuario">
+  <div class="modal-content">
+    <img src="x-solid-full.svg" class="x" alt="" (click)="cerrarModalEliminarUsuario()">
+    <div>Eliminar al usuario: {{ usuarioAEliminar }}?</div>
+    <button (click)="eliminarUsuario()" class="botones confirmar">Eliminar</button>
+    <button (click)="cerrarModalEliminarUsuario()" class="botones cancelar">Cancelar</button>
   </div>
 </div>

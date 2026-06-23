@@ -92,7 +92,7 @@ export class FacturasComponent implements OnInit{
     let productos: Producto[] = this.datosService.getArray('productos') || [];
     this.facturasCliente[i].productos.forEach(pf => {
       productos.forEach(p => {
-        if(pf.codigo === p.codigo){
+        if((pf.codigo) === p.codigo){
           p.cantidadEncargo.push(pf.cantidad);
         }
       });

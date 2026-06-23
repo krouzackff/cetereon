@@ -13,7 +13,7 @@ import { Proveedor } from '../models/proveedor';
   styleUrls: ['./inventario.component.css']
 })
 export class InventarioComponent {
-  mostrarModalModificarProducto: boolean = false;
+  modalModificarProducto: boolean = false;
   modalEliminar: boolean = false;
   modalCrear: boolean = false;
 
@@ -40,8 +40,7 @@ export class InventarioComponent {
   precioAlPublicoProductoNuevo: string = '';
   inputStockMin: string ='';
 
-  ultimoIndice:number = 0;
-  filaSeleccionada: number = -1;
+  filaSeleccionada:number = 0;
 
   focoEnProveedores: boolean = false;
   indiceActivo: number = 0;
@@ -57,8 +56,8 @@ export class InventarioComponent {
 
   abrirModalModificar(indice: number){
     this.filaSeleccionada = -1;
-    this.ultimoIndice = indice;
-    this.mostrarModalModificarProducto = true;
+    this.filaSeleccionada = indice;
+    this.modalModificarProducto = true;
     this.inpNombre = this.productos[indice].nombre;
     this.inpPrecioVenta = String(this.productos[indice].precioAlPublico);
     this.inpStock = String(this.calcularTotalEncargo(this.productos[indice].cantidadEncargo));
@@ -72,7 +71,7 @@ export class InventarioComponent {
   }
 
   cerrarModalModificar(){
-    this.mostrarModalModificarProducto = false;
+    this.modalModificarProducto = false;
   }
   
 
@@ -86,13 +85,13 @@ export class InventarioComponent {
   modificarProducto(){
     if(this.verificarDatosEstenCorrectos()){
       if(confirm('Todos los datos de esta pantalla sobreescribiran los datos de este producto. Esta seguro de esta accion?')){
-        this.productos[this.ultimoIndice].nombre = this.inpNombre;
-        this.productos[this.ultimoIndice].precioAlPublico = Number(this.inpPrecioVenta);
+        this.productos[this.filaSeleccionada].nombre = this.inpNombre;
+        this.productos[this.filaSeleccionada].precioAlPublico = Number(this.inpPrecioVenta);
 
-        this.productos[this.ultimoIndice].proveedor = this.inpProveedor;
-        this.productos[this.ultimoIndice].stockMin = Number(this.inpStockMinimo);
+        this.productos[this.filaSeleccionada].proveedor = this.inpProveedor;
+        this.productos[this.filaSeleccionada].stockMin = Number(this.inpStockMinimo);
 
-        this.productos[this.ultimoIndice].codigo = Number(this.inpCodigo);
+        this.productos[this.filaSeleccionada].codigo = this.inpCodigo;
         this.datosService.setArray('productos', this.productos)
       }
     }
@@ -106,12 +105,16 @@ export class InventarioComponent {
       alert('El proveedor que digitaste no existe');
       return false;
     }
-
-    if((this.productos.some(p => p.codigo === Number(this.inpCodigo)))){
-      alert('El codigo de barras que estas intentando poner esta asociado a otro producto');
-      return false;
+    let i = 0;
+    while(i < this.productos.length){
+      if(this.productos[i].codigo === this.inpCodigo){
+        if(i !== this.filaSeleccionada){
+          alert('El codigo ya esta asociado otro producto')
+          return false;
+        }
+      }
+      i++;
     }
-
     return true;
   }
 
@@ -206,7 +209,7 @@ export class InventarioComponent {
     const nuevoProducto: Producto = {
       id: (this.productos.length === 0)? 1 : (Number(this.datosService.getItem('contadorProductos'))) + 1,
       nombre: this.nombreProductoNuevo,
-      codigo: Number(this.codigoProductoNuevo),
+      codigo: this.codigoProductoNuevo,
       precioAlPublico: Number(this.precioAlPublicoProductoNuevo),
       proveedor: '',
       stockMin: Number(this.inputStockMin) || 0,

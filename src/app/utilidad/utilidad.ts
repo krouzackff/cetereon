@@ -31,6 +31,7 @@ export class Utilidad {
         }
 
         const fechaDesde = new Date(this.desde);
+        fechaDesde.setHours(0,0,0)
         const fechaHasta = new Date(this.hasta);
         fechaHasta.setHours(23, 59, 59);
 
@@ -93,6 +94,8 @@ export class Utilidad {
             'Costo Fábrica': item.precioEncargo,
             'Precio Venta': item.precioVenta,
             'Cantidad Vendida': item.cantidad,
+            'Total precio fabrica': item.precioEncargo * item.cantidad,
+            'Total precio venta': item.precioVenta * item.cantidad,
             'Ganancia Unitaria': item.precioVenta - item.precioEncargo,
             'Ganancia Total': (item.precioVenta - item.precioEncargo) * item.cantidad
         }));
@@ -107,6 +110,8 @@ export class Utilidad {
             { wch: 15 },   
             { wch: 18 },   
             { wch: 18 },    
+            { wch: 18 },
+            { wch: 18 },
             { wch: 18 },   
             { wch: 18 },    
             { wch: 18 }     

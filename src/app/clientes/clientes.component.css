@@ -133,14 +133,17 @@ table td:nth-child(5){
   width: 15%;
 }
 
-.modal-content {
+.modal-content-factura{
+    min-width: 600px;
+    max-width: 60vw;
+}
+
+.modal-content{
   display: flex;
   background: linear-gradient(180deg, white 0%, white 70%, #e3e3e3 100%);
   padding: 30px;
   flex-direction: column;
   border-radius: 8px;
-  min-width: 600px;
-  max-width: 60vw;
   box-shadow: 0 0 10px rgba(0,0,0,0.4);
   text-align: center;
   gap: 5px;
@@ -271,4 +274,9 @@ table td:nth-child(5){
     background-color: #fafafa;
     border: 1px solid var(--color-principal);
     color: var(--color-principal);
+}
+
+.s-modal{
+    display: flex;
+    width: 200px;
 }

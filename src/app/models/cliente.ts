@@ -1,6 +1,6 @@
 export interface Cliente {
     id: number;
     nombre: string;
-    identificacion: number;
+    identificacion: string;
     valorDeuda: number;
 }

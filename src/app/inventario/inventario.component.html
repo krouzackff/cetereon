@@ -41,7 +41,7 @@
                 <th>Prec. de fact</th>
                 <th>Prec. venta</th>
                 <th>Codigo</th>
-                <th>min.</th>
+                <th>Stock min.</th>
                 <th>Proveedor</th>
             </tr>
         </thead>
@@ -59,7 +59,7 @@
             </tr>
         </tbody>
     </table>
-    <div *ngIf="mostrarModalModificarProducto" class="modal-backdrop">
+    <div *ngIf="modalModificarProducto" class="modal-backdrop">
         <div class="modal-content">
             <img src="x-solid-full.svg" class="icono-metrica" (click)="cerrarModalModificar()" alt="">
             <div class="input-a-row">
@@ -110,7 +110,7 @@
 
 <div class="modal-backdrop" *ngIf="modalEliminar">
     <div class="modal-content">
-        <h3>Eliminar {{ productos[filaSeleccionada].nombre }}</h3>
+        <h3>Eliminar {{ productos[filaSeleccionada].nombre }}?</h3>
         <button class="botones confirmar" (click)="eliminar()">Confirmar</button>
         <button class="botones cancelar" (click)="modalEliminar = false">Cancelar</button>
     </div>

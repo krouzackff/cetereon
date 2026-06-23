@@ -14,6 +14,7 @@ import { Prodfacturaproveedor } from '../models/prodfacturaproveedor';
 import { DatosService } from '../servicios/datos.service';
 import { Proveedor } from '../models/proveedor';
 import { FacturaProveedor } from '../models/factura-proveedor';
+import { Usuario } from '../models/usuario';
 
 @Component({
   selector: 'app-proveer',
@@ -120,7 +121,7 @@ export class ProveerComponent implements AfterViewChecked {
     const nuevoProducto: Producto = {
       id: (productos.length === 0)? (Number(this.datosService.getItem('contadorProductos'))) + 1 : 1,
       nombre: this.nombreProductoNuevo,
-      codigo: Number(this.codigoProductoNuevo),
+      codigo: this.codigoProductoNuevo,
       precioAlPublico: Number(this.precioAlPublicoProductoNuevo),
       proveedor: '',
       stockMin: Number(this.inputStockMin) || 0,
@@ -343,10 +344,16 @@ export class ProveerComponent implements AfterViewChecked {
     const nuevoProveedor: Proveedor = {
       id: asignadorId,
       nombre: this.nombreProveedorNuevo,
-      nit: Number(this.nitProveedorNuevo),
-      telefono: Number(this.telefonoProveedorNuevo),
+      nit: this.nitProveedorNuevo,
+      telefono: this.telefonoProveedorNuevo,
       correo: this.correoProveedorNuevo || ''
     };
+
+    const fecha = new Date().toLocaleString();
+    let historial: string = this.datosService.getItem('historial') || '';
+    const usuarioActual: Usuario = this.datosService.getItemTemp('usuarioActual');
+    historial = `El usuario: ${usuarioActual.usuario} ha creado a ${nuevoProveedor.nombre}  ${fecha}\n${historial}.`;
+    this.datosService.setItem('historial', historial);
     if(!this.esteProveedorYaExiste(nuevoProveedor)){
       this.proveedores.push(nuevoProveedor);
       this.datosService.setArray('proveedores', this.proveedores);
@@ -410,6 +417,12 @@ export class ProveerComponent implements AfterViewChecked {
         productos : this.productosFacturaProveedor
       };
 
+      const fecha = new Date().toLocaleString();
+      let historial: string = this.datosService.getItem('historial') || '';
+      const usuarioActual: Usuario = this.datosService.getItemTemp('usuarioActual');
+      historial = `El usuario: ${usuarioActual.usuario} ha proveido la factura ID: ${facturasP.length}  ${fecha}\n${historial}.`;
+      this.datosService.setItem('historial', historial);
+
       facturasP.push(nuevaFactura);
       this.datosService.setArray('facturasP', facturasP);
       let productos = this.datosService.getArray('productos');
@@ -455,6 +468,14 @@ export class ProveerComponent implements AfterViewChecked {
   eliminarProveedor(){
     this.proveedores.splice(this.filaSeleccionada, 1);
     this.guardarProveedores();
+    this.modalEliminarProveedor = false;
+    const fecha = new Date().toLocaleString();
+    let historial: string = this.datosService.getItem('historial') || '';
+    const usuarioActual: Usuario = this.datosService.getItemTemp('usuarioActual');
+    historial = `El usuario: ${usuarioActual.usuario} ha eliminado a ${this.proveedores[this.filaSeleccionada].nombre}  ${fecha}\n${historial}.`;
+    this.datosService.setItem('historial', historial);
+    
+    this.filaSeleccionada = -1
     return;
   }
 
@@ -485,13 +506,34 @@ export class ProveerComponent implements AfterViewChecked {
   }
 
   editarProveedorDesdeModal():void {
+    if(this.hayOtroProveedorConEstosDatos()){
+      return;
+    }
+    
     this.proveedores[this.filaSeleccionada].correo = this.correoProveedorEditable;
     this.proveedores[this.filaSeleccionada].nombre = this.nombreProveedorEditable;
-    this.proveedores[this.filaSeleccionada].nit = Number(this.nitProveedorEditable);
-    this.proveedores[this.filaSeleccionada].telefono = Number(this.telefonoProveedorEditable);
+    this.proveedores[this.filaSeleccionada].nit = this.nitProveedorEditable;
+    this.proveedores[this.filaSeleccionada].telefono = (this.telefonoProveedorEditable);
     this.modalEditarProveedor = false;
-    this.datosService.setArray('proveedores', this.proveedores)
+    this.datosService.setArray('proveedores', this.proveedores);
+    const fecha = new Date().toLocaleString();
+    let historial: string = this.datosService.getItem('historial') || '';
+    const usuarioActual: Usuario = this.datosService.getItemTemp('usuarioActual');
+    historial = `El usuario: ${usuarioActual.usuario} ha editado a ${this.proveedores[this.filaSeleccionada].nombre}  ${fecha}\n${historial}.`;
+    this.datosService.setItem('historial', historial)
     return;
   }
+
+  hayOtroProveedorConEstosDatos(): boolean {
+    let i = 0;
+    while(i < this.proveedores.length){
+      if((this.correoProveedorEditable === this.proveedores[this.filaSeleccionada].correo && this.correoProveedorEditable !== '') ||  this.nombreProveedorEditable === this.proveedores[this.filaSeleccionada].nombre || this.nitProveedorEditable === this.proveedores[this.filaSeleccionada].nit || this.nitProveedorEditable === this.proveedores[this.filaSeleccionada].nit)
+        alert(`Alguno de los datos ya se encuentran presente en otro proveedor`)
+        i++;
+    }
+    return false
+  }
 }
+
+
 

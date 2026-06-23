@@ -73,9 +73,12 @@ export class MainComponent {
   modalCaja: boolean = false;
   modalIngresar: boolean = false;
   modalRetirar: boolean = false;
+  modalAdministrarUsuarios: boolean = false;
+  modalEliminarUsuario: boolean = false;
 
   ventas: FacturaCliente[] = [];
   productosVenta: Prodfacturacliente[] = [];
+  usuarios: Usuario[] = [];
 
   efectivoSesion: number = 0;
   transferenciaSesion: number = 0;
@@ -84,11 +87,16 @@ export class MainComponent {
   retirandoDesde: string = '';
   historial: string = '';
 
+  filaSeleccionada: number = -1;
+  usuarioAEliminar: string = '';
 
   iniciarSesion(): void {
     const usuarios: Usuario[] = this.datosService.getArray('usuarios') || [];
     if (usuarios.length === 0) {
-      this.primerUsuario();
+      if(!this.primerUsuario()){
+        return;
+      }
+      
       this.inicioSesion = false;
       return;
     }
@@ -241,11 +249,13 @@ export class MainComponent {
     return;
   }
 
-  primerUsuario(): void {
-    
+  primerUsuario(): boolean {
     if(this.inpClave.length < 4  || this.inpUsuario.length < 4){
-      alert('La clave y el usuario debe ser de al menos 4 digitos')
-      return;
+      alert('La clave y el usuario debe ser de al menos 4 digitos');
+      return false;
+    }else if(this.inpUsuario.length > 18){
+      alert('El usuario debe ser de menos de 18 digitos');
+      return false;
     }
     const nuevoUsuario: Usuario = {
       usuario: this.inpUsuario,
@@ -256,7 +266,7 @@ export class MainComponent {
     let usuarios: Usuario[] = this.datosService.getArray('usuarios') || [];
     usuarios.push(nuevoUsuario);
     this.datosService.setArray('usuarios', usuarios)
-    return;
+    return true;
   }
 
   cerrarVentasSesion(): void {
@@ -284,6 +294,11 @@ export class MainComponent {
   }
 
   guardarUsuarioNuevo(): void {
+    if(this.usuarioEnUso.rol !== 'ADMIN'){
+      alert(`No cuentas con los permisos de crear usuario`);
+      return;
+    }
+
     if (this.usuarioNuevo.length === 0 || this.nombreNuevo.length === 0 || this.contrasenaNuevo.length === 0 || this.rolSeleccionado.length === 0) {
       alert('Complete todos los datos');
       return;
@@ -293,12 +308,17 @@ export class MainComponent {
     let usuarioEncontrado: boolean = usuarios.some(u => u.usuario === this.usuarioNuevo || u.nombre === this.nombreNuevo);
 
     if (usuarioEncontrado) {
-      alert('El nombre o el usuario ya existe');
+      alert('Ya existe un registro con este nombre o usuario');
       return;
     }
 
     if (this.contrasenaNuevo.length < 4) {
       alert('La clave debe ser de al menos 4 digitos');
+      return;
+    }
+
+    if(this.usuarioNuevo.length > 18 || this.nombreNuevo.length > 18){
+      alert('El usuario y el nombre debe ser menor a 18 digitos')
       return;
     }
 
@@ -345,7 +365,7 @@ export class MainComponent {
     }
     let historial: string = this.datosService.getItem('historial');
     const fecha = new Date().toLocaleString();
-    historial = `El usuario: ${this.usuarioEnUso.usuario} ha ingresado ${this.dineroIngresando} en ${this.ingresandoA} el ${fecha}\n${historial}`;
+    historial = `El usuario: ${this.usuarioEnUso.usuario} ha ingresado ${this.dineroIngresando} en ${this.ingresandoA} el ${fecha}\n${historial}.`;
     this.datosService.setItem('historial', historial);
     this.cerrarModalIngresar();
     return;
@@ -424,5 +444,54 @@ export class MainComponent {
     this.historial = this.datosService.getItem('historial');
     this.modalCaja = true;
     return;
+  }
+  
+  seleccionarFila(i: number):void {
+    this.filaSeleccionada = i;
+    return;
+  }
+
+  abrirModalEliminarUsuario(): void{
+    if(this.usuarioEnUso.rol !== 'ADMIN'){
+      alert(`No cuentas con los permisos necesarios`);
+      return;
+    }
+    this.modalEliminarUsuario = true
+    this.usuarios = this.datosService.getArray('usuarios');
+    this.usuarioAEliminar = this.usuarios[this.filaSeleccionada].nombre
+    return;
+  }
+
+  cerrarModalEliminarUsuario(){
+    this.modalEliminarUsuario = false;
+    this.usuarioAEliminar = '';
+    return;
+  }
+
+  abrirModalAdministrarUsuarios(): void{
+    this.modalAdministrarUsuarios = true;
+    this.usuarios = this.datosService.getArray('usuarios');
+    return;
+  }
+
+  cerrarModalAdministrarUsuario(): void{
+    this.modalAdministrarUsuarios = false;
+    this.filaSeleccionada = -1;
+    return;
+  }
+
+  eliminarUsuario(): void{
+    if(this.usuarios[this.filaSeleccionada].usuario === this.usuarioEnUso.usuario){
+      alert(`No puedes borrarte a ti mismo`);
+      return;
+    }
+    // let historial: string = this.datosService.getItem('historial');
+    // const fecha = new Date().toLocaleString();
+    // historial = `El usuario: ${this.usuarioEnUso.usuario} ha eliminado a ${this.usuarios[this.filaSeleccionada].nombre} el ${fecha}\n${historial}.`;
+    // this.datosService.setItem('historial', historial);
+    // this.usuarios.splice(this.filaSeleccionada, 1);
+    // this.datosService.setArray('usuarios', this.usuarios);
+    // this.cerrarModalEliminarUsuario();
+    // return;
   }
 }

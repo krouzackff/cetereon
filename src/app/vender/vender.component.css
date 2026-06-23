@@ -26,6 +26,7 @@
     width: 41vw;
 }
 
+
 #inputCantidad{
     width: 6vw;
     margin-top: 3%;
@@ -207,3 +208,6 @@ table th{
     position: sticky;
 }
 
+.inp-modal{
+  width: 150px;
+}

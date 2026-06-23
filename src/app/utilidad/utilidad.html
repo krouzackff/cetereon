@@ -14,7 +14,9 @@
                 <th>prec. fabrica</th>
                 <th>prec. venta</th>
                 <th>Cant. vendida</th>
-                <th>Ganancia</th>
+                <th>Tota prec. fab.</th>
+                <th>Total prec. ven.</th>
+                <th>Ganancia total</th>
             </tr>
         </thead>
         <tbody>
@@ -24,6 +26,8 @@
                 <td>{{ utilidad.precioEncargo }}</td>
                 <td>{{ utilidad.precioVenta }}</td>
                 <td>{{ utilidad.cantidad }}</td>
+                <td>{{ utilidad.precioEncargo * utilidad.cantidad }}</td>
+                <td>{{ utilidad.precioVenta * utilidad.cantidad }}</td>
                 <td>{{ utilidad.cantidad * utilidad.precioVenta - utilidad.cantidad * utilidad.precioEncargo }}</td>
             </tr>
         </tbody>

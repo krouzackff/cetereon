@@ -5,6 +5,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { FacturaCliente } from '../models/factura-cliente';
 import { Prodfacturacliente } from '../models/prodfacturacliente';
+import { Usuario } from '../models/usuario';
 
 @Component({
   selector: 'app-clientes',
@@ -23,6 +24,7 @@ export class ClientesComponent {
 
   registrarAbono: boolean = true;
   registrarAbonoFact: boolean = false;
+  
 
   constructor(private datosService: DatosService) {
     this.clientes = this.datosService.getArray('clientes') || [];
@@ -36,8 +38,11 @@ export class ClientesComponent {
   facturasPendientes: number = 0;
 
   modalVerFacturas: boolean = false;
+  modalCrearCliente: boolean = false;
 
   valorAPagar: string = '';
+  inpNombreClienteNuevo: string = '';
+  inpIdClienteNuevo: string ='';
 
 // Variable para la fila seleccionada
 filaSeleccionada: number  = -1;
@@ -227,4 +232,62 @@ formatearMiles(event: any) {
     this.facturasCliente = facturas.filter(f => f.cedula === this.clientes[this.filaSeleccionada].identificacion);
     return
   }
+
+  crearCliente(): void{
+    if(this.inpIdClienteNuevo.length < 5){
+      alert('La identificacion del cliente es menor que 4');
+      return;
+    }else if(this.inpNombreClienteNuevo.length > 18 || this.inpNombreClienteNuevo.length < 4){
+      alert('El nombre del cliente no esta entre 4 y 18 caracteres');
+      return;
+    }else if(this.inpIdClienteNuevo.length < 4){
+      alert('La cedula del nuevo cliente es muy corta');
+      return;
+    }  
+
+    let clienteEncontrado: boolean = this.clientes.some(c => String(c.identificacion) === this.inpIdClienteNuevo || c.nombre === this.inpNombreClienteNuevo);
+    if(clienteEncontrado){
+      alert('Ya hay alguien con este nombre y/o cedula')
+      return;
+    }
+    let contadorCliente: number = Number(this.datosService.getItem('contadorCliente')) || 1;
+    let nuevoCliente: Cliente = {
+      id: contadorCliente,
+      nombre: this.inpNombreClienteNuevo,
+      identificacion: this.inpIdClienteNuevo,
+      valorDeuda : 0
+    }
+
+    this.clientes.push(nuevoCliente);
+    contadorCliente ++;
+    this.datosService.setItem('contadorCliente', contadorCliente);
+    this.datosService.setItem('clientes', this.clientes);
+    this.cerrarModalCrearCliente();
+    return;
+  }
+
+  cerrarModalCrearCliente(): void{
+    this.modalCrearCliente = false;
+    this.inpIdClienteNuevo = '';
+    this.inpNombreClienteNuevo = '';
+    return;
+  }
+  
+  eliminarCliente(): void{
+    if(this.clientes[this.filaSeleccionada].valorDeuda > 0){
+      alert(`El cliente ${this.clientes[this.filaSeleccionada].nombre} tiene una deuda pendiente`)
+      return;
+    }
+
+    if(confirm(`Estas seguro que quieres eliminar a ${this.clientes[this.filaSeleccionada].nombre} de la lista de clientes`)){
+      const fecha = new Date().toLocaleString();
+      let historial: string = this.datosService.getItem('historial') || '';
+      const usuarioActual: Usuario = this.datosService.getItemTemp('usuarioActual');
+      historial = `El usuario: ${usuarioActual.usuario} ha eliminado a ${this.clientes[this.filaSeleccionada].nombre}  ${fecha}\n${historial}.`;
+      this.datosService.setItem('historial', historial);
+      this.clientes.splice(this.filaSeleccionada, 1);
+      this.datosService.setArray('clientes', this.clientes);
+    }
+    return;
+  }                                          
 }

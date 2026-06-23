@@ -1,6 +1,6 @@
 export interface Prodfacturacliente {
     nombre: string;
-    codigo: number;
+    codigo: String;
     cantidad: number;
     precioEncargo: number;
     precioVenta: number;

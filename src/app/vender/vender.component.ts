@@ -39,7 +39,7 @@ export class VenderComponent {
 
   // Modal
   inpNombreClienteNuevo: string = '';
-  inpIdeClienteNuevo: string = '';
+  inpIdClienteNuevo: string = '';
 
   mostrarModal: boolean = false;
   modalMetodoPago: boolean = false;
@@ -161,41 +161,40 @@ export class VenderComponent {
     this.mostrarModal = false;
   }
 
-  guardarClienteDesdeModal() {
-    if (!this.inpNombreClienteNuevo || !this.inpIdeClienteNuevo) {
+  crearCliente() {
+    if (!this.inpNombreClienteNuevo || !this.inpIdClienteNuevo) {
       alert('Por favor, completa todos los campos del cliente.');
       return;
     }
-    try {
-      if (isNaN(Number(this.inpIdeClienteNuevo))) {
-        alert('La identificacion deben ser números válidos.');
-        return;
-      }
-    } catch (error) {
-      alert('Error al procesar los datos del cliente. Asegúrate de que la identificacion es valida.');
+
+    if(this.inpNombreClienteNuevo.length > 18 ||this.inpNombreClienteNuevo.length < 4){
+      alert('El nombre no esta entre 18 y 4 caracteres');
       return;
     }
 
-    const clientes = this.datosService.getArray('clientes') || [];
-    let asignadorId = 1;
-    if (clientes.length > 1) {
-      let ultimoClien = clientes[clientes.length - 1];
-      asignadorId = ultimoClien.id + 1;
+    const clientes: Cliente[] = this.datosService.getArray('clientes') || [];
+    let clienteEncontrado: boolean = clientes.some(c => c.nombre === this.inpNombreClienteNuevo || String(c.identificacion) === this.inpIdClienteNuevo);
+    if(clienteEncontrado){
+      alert('Ya hay otro cliente con este nombre');
+      return;
     }
 
+    let contadorClientes: number = Number(this.datosService.getItem('contadorClientes')) || 1;
     const nuevoCliente: Cliente = {
-      id: asignadorId,
+      id: contadorClientes,
       nombre: this.inpNombreClienteNuevo,
-      identificacion: Number(this.inpIdeClienteNuevo),
+      identificacion: this.inpIdClienteNuevo,
       valorDeuda: 0
     };
+    contadorClientes += 1;
+    this.datosService.setItem('contadorClientes', contadorClientes)
 
     clientes.push(nuevoCliente);
     this.datosService.setArray('clientes', clientes);
 
     this.cerrarModal()
     this.inpNombreClienteNuevo = '';
-    this.inpIdeClienteNuevo = '';
+    this.inpIdClienteNuevo = '';
     return;
   }
 
@@ -281,11 +280,10 @@ export class VenderComponent {
     }
 
     const facturasC = this.datosService.getArray('facturasC');
-
-
+    let contadorFacturaC: number = Number(this.datosService.getItem('contadorFacturaC')) || 1;
     const nuevaFacturaCliente: FacturaCliente = {
-      id: facturasC.length > 0 ? (Number(this.datosService.getItem('contadorFacturaC'))) + 1 : 1,
-      cedula: indiceCliente === -1 ? 0 : clientes[indiceCliente].identificacion,
+      id: contadorFacturaC,
+      cedula: indiceCliente === -1 ? '0' : clientes[indiceCliente].identificacion,
       nombreCliente: indiceCliente !== -1 ? clientes[indiceCliente].nombre : 'Desconocido',
       fecha: new Date(),
       cantidadTotal: this.productosFacturaCliente.length,
@@ -296,7 +294,8 @@ export class VenderComponent {
       estaDevuelta: false,
       saldo:0
     }
-    let contadorFacturaC: number = nuevaFacturaCliente.id;
+
+    contadorFacturaC += 1;
     this.datosService.setItem('contadorFacturaC', contadorFacturaC);
 
 
@@ -307,13 +306,13 @@ export class VenderComponent {
     }
 
     if(metodoPago === 'EFECTIVO'){
-      let efectivo: number = this.datosService.getItemTemp('efectivoSesion') || 0;
+      let efectivo: number = Number(this.datosService.getItemTemp('efectivoSesion')) || 0;
       efectivo += nuevaFacturaCliente.total;
       this.datosService.setItemTemp('efectivoSesion', efectivo);
     }
 
     if(metodoPago === 'TRANSFERENCIA'){
-      let transferencia: number = this.datosService.getItemTemp('transferenciaSesion') || 0;
+      let transferencia: number = Number(this.datosService.getItemTemp('transferenciaSesion')) || 0;
       transferencia += nuevaFacturaCliente.total;
       this.datosService.setItemTemp('transferenciaSesion', transferencia);
     }

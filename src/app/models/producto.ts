@@ -3,7 +3,7 @@ export interface Producto {
   nombre: string;
   proveedor: string;
   precioAlPublico: number;
-  codigo: number;
+  codigo: string;
   stockMin: number;
   precioEncargo: number[];
   cantidadEncargo: number[]; 

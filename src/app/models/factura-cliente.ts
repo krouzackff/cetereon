@@ -2,7 +2,7 @@ import { Prodfacturacliente } from "./prodfacturacliente";
 
 export interface FacturaCliente {
     id: number; 
-    cedula: number;
+    cedula: string;
     nombreCliente: string;
     fecha: Date;
     cantidadTotal: number;

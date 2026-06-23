@@ -1,7 +1,7 @@
 export interface Proveedor {
     id: number;
     nombre: string;
-    nit: number;
-    telefono: number;
+    nit: string;
+    telefono: string;
     correo: string;
 }
