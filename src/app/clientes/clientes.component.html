@@ -135,8 +135,8 @@
        [value]="valorFormateado" 
        (input)="formatearMiles($event)"
        placeholder="Ingrese valor"[(ngModel)]="valorAPagar" class="inputDollar">
-                <button *ngIf="registrarAbono" (click)="abonarSaldo()" class="botones registrar-abono">Registrar abono</button>
-                <button *ngIf="registrarAbonoFact" (click)="abonarFactura()" class="botones registrar-abono">Registrar abono en fact</button>
+                <button *ngIf="registrarAbono" (click)="modalMetodoPago = true" class="botones registrar-abono">Registrar abono</button>
+                <button *ngIf="registrarAbonoFact" (click)="modalMetodoPagoFact = true" class="botones registrar-abono">Registrar abono en esta factura</button>
                 <button class="botones saldar-deuda" (click)="saldarDeudaCompleta()">Saldar deuda Completa</button>
             </div>
         </div>
@@ -150,6 +150,24 @@
         <input type="text" class="inputs inp-modal" placeholder="Nombre del cliente" [(ngModel)]="inpNombreClienteNuevo">
         <label class="labels" for="">Digita el codigo</label>
         <input type="text" class="inputs inp-modal" placeholder="Cedula o nit del cliente" [(ngModel)]="inpIdClienteNuevo">
+        <label for="" class="labels">Digite la direccion</label>
+        <input type="text" [(ngModel)]="inpDireccionClienteNuevo" placeholder="Direccion del cliente nuevo (opcional)">
         <button class="botones btnAgregar" (click)="crearCliente()">Agregar</button>
+    </div>
+</div>
+<div class="modal-backdrop" *ngIf="modalMetodoPago">
+    <div class="modal-content">
+        <img src="x-solid-full.svg" class="icono-metrica" (click)="modalMetodoPago = false" alt="">
+        <h3>Selecciona el método de pago</h3>
+        <button class="botones efectivo" (click)="abonarSaldo('EFECTIVO')">Efectivo</button>
+        <button class="botones tarjeta" (click)="abonarSaldo('TRANSFERENCIA')">Tarjeta</button>
+    </div>
+</div>
+<div class="modal-backdrop" *ngIf="modalMetodoPagoFact">
+    <div class="modal-content">
+        <img src="x-solid-full.svg" class="icono-metrica" (click)="modalMetodoPagoFact = false" alt="">
+        <h3>Selecciona el método de pago</h3>
+        <button class="botones efectivo" (click)="abonarFactura('EFECTIVO')">Efectivo</button>
+        <button class="botones tarjeta" (click)="abonarFactura('TRANSFERENCIA')">Tarjeta</button>
     </div>
 </div>

@@ -148,6 +148,17 @@ export class ProveerComponent implements AfterViewChecked {
       return;
     }
 
+    if(!isNaN(Number(texto))){
+      const productos = this.datosService.getArray('productos');
+      this.sugerencias = productos.filter(p =>
+        p.codigo.toLowerCase().includes(texto)
+      );
+
+      this.indiceActivo = 0;
+      this.hacerScroll = true;
+      return;
+    }
+
     const productos = this.datosService.getArray('productos');
     this.sugerencias = productos.filter(p =>
       p.nombre.toLowerCase().includes(texto)

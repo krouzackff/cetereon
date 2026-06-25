@@ -91,11 +91,19 @@ export class MainComponent {
   usuarioAEliminar: string = '';
 
   iniciarSesion(): void {
-    const usuarios: Usuario[] = this.datosService.getArray('usuarios') || [];
+    let usuarios: Usuario[] = this.datosService.getArray('usuarios') || [];
     if (usuarios.length === 0) {
       if(!this.primerUsuario()){
         return;
       }
+      usuarios = this.datosService.getArray('usuarios');
+      let usuarioIndice = usuarios.findIndex(u => u.usuario === this.inpUsuario);
+      this.usuarioEnUso = usuarios[usuarioIndice];
+      console.log(this.usuarioEnUso);
+      this.datosService.setItemTemp('usuarioActual', this.usuarioEnUso);
+      this.inpUsuario = '';
+      this.inpClave = '';
+      this.inicioSesion = false;
       
       this.inicioSesion = false;
       return;
@@ -174,6 +182,8 @@ export class MainComponent {
     this.usuarioEnUso.rol = '';
     this.inicioSesion = true;
     this.datosService.setItemTemp('usuarioActual', this.usuarioEnUso);
+    this.datosService.clearKey('transferenciaSesion');
+    this.datosService.clearKey('efectivoSesion')
     this.verModalUsuarioActivo = false;
     this.limpiarMetricasDeSesion();
   }
@@ -261,7 +271,7 @@ export class MainComponent {
       usuario: this.inpUsuario,
       clave: this.inpClave,
       rol: "ADMIN",
-      nombre: "administrador"
+      nombre: this.inpUsuario
     }
     let usuarios: Usuario[] = this.datosService.getArray('usuarios') || [];
     usuarios.push(nuevoUsuario);
@@ -485,13 +495,13 @@ export class MainComponent {
       alert(`No puedes borrarte a ti mismo`);
       return;
     }
-    // let historial: string = this.datosService.getItem('historial');
-    // const fecha = new Date().toLocaleString();
-    // historial = `El usuario: ${this.usuarioEnUso.usuario} ha eliminado a ${this.usuarios[this.filaSeleccionada].nombre} el ${fecha}\n${historial}.`;
-    // this.datosService.setItem('historial', historial);
-    // this.usuarios.splice(this.filaSeleccionada, 1);
-    // this.datosService.setArray('usuarios', this.usuarios);
-    // this.cerrarModalEliminarUsuario();
-    // return;
+    let historial: string = this.datosService.getItem('historial');
+    const fecha = new Date().toLocaleString();
+    historial = `El usuario: ${this.usuarioEnUso.usuario} ha eliminado a ${this.usuarios[this.filaSeleccionada].nombre} el ${fecha}\n${historial}.`;
+    this.datosService.setItem('historial', historial);
+    this.usuarios.splice(this.filaSeleccionada, 1);
+    this.datosService.setArray('usuarios', this.usuarios);
+    this.cerrarModalEliminarUsuario();
+    return;
   }
 }

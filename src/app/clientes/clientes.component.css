@@ -280,3 +280,22 @@ table td:nth-child(5){
     display: flex;
     width: 200px;
 }
+
+.efectivo, .tarjeta{
+  height: 40px;
+  margin-top: 5px;
+  border-radius: 10px;
+  color: white;
+  border: none;
+  font-size: 18px;
+}
+
+.efectivo{
+   background-color: var(--color-principal);
+   border: 1px solid rgba(0,0,0,0.05);
+}
+
+.tarjeta{
+  background-color: #3478f6;
+  border: 1px solid rgba(0,0,0,0.05);
+}

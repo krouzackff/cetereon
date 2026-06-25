@@ -3,23 +3,31 @@
         <form action="">
             <div>
                 <div class="input-a-row">
-                    <input type="text" name="nombreProducto"  class="inputs inputLupa" id="inputNombreProducto" placeholder="Nombre del producto*" [(ngModel)]="nombreProducto" (input)="buscarSugerencias()" (focus)="focoEnProductos = true; focoEnCliente = false;" autocomplete="off">
-                    <input type="text" name="precUnit" placeholder="prec. unit" id="inputPrecioUnit" [(ngModel)]="inpPrecioPub" disabled>
+                    <input type="text" name="nombreProducto" class="inputs inputLupa" id="inputNombreProducto"
+                        placeholder="Nombre del producto*" [(ngModel)]="nombreProducto" (input)="buscarSugerencias()"
+                        (focus)="focoEnProductos = true; focoEnCliente = false;" autocomplete="off">
+                    <input type="text" name="precUnit" placeholder="prec. unit" id="inputPrecioUnit"
+                        [(ngModel)]="inpPrecioPub" disabled>
                 </div>
                 <ul *ngIf="focoEnProductos" class="lista-sugerencias">
-                    <li *ngFor="let sugerencia of sugerencias; let i = index" #sugerenciaItem [attr.tabindex]="0" [class.focused]="i === indiceActivo" (click)="seleccionarProducto(sugerencia)">
-                            {{ sugerencia.nombre }}
+                    <li *ngFor="let sugerencia of sugerencias; let i = index" #sugerenciaItem [attr.tabindex]="0"
+                        [class.focused]="i === indiceActivo" (click)="seleccionarProducto(sugerencia)">
+                        {{ sugerencia.nombre }}
                     </li>
                 </ul>
             </div>
-            
+
             <div class="input-a-row">
-                <input type="text" name="cantidadProducto" class="inputs" id="inputCantidad" placeholder="Cantidad*" [(ngModel)]="cantidadProductoV" autocomplete="off" (keydown.enter) = "agregarProducto()">
-                <input type="text" name="cliente" class="inputs inputLupa" id="inputCliente" placeholder="Cliente (opcional)" [(ngModel)]="cliente" autocomplete="off" (input)="buscarSugerenciasCliente()" (focus)="focoEnProductos = false; focoEnCliente = true;">
+                <input type="text" name="cantidadProducto" class="inputs" id="inputCantidad" placeholder="Cantidad*"
+                    [(ngModel)]="cantidadProductoV" autocomplete="off" (keydown.enter)="agregarProducto()">
+                <input type="text" name="cliente" class="inputs inputLupa" id="inputCliente"
+                    placeholder="Buscar cliente (opcional): nombre o cedula" [(ngModel)]="cliente" autocomplete="off"
+                    (input)="buscarSugerenciasCliente()" (focus)="focoEnProductos = false; focoEnCliente = true;">
             </div>
             <ul *ngIf="focoEnCliente" class="lista-sugerencias listaCliente">
-                <li *ngFor="let sugerencia of sugerenciasCliente; let i = index" #sugerenciaItem [attr.tabindex]="0" [class.focused]="i === indiceActivo" (click)="seleccionarCliente(sugerencia)">
-                        {{ sugerencia.nombre }}
+                <li *ngFor="let sugerencia of sugerenciasCliente; let i = index" #sugerenciaItem [attr.tabindex]="0"
+                    [class.focused]="i === indiceActivo" (click)="seleccionarCliente(sugerencia)">
+                    {{ sugerencia.nombre }}
                 </li>
                 <li class="nueva-opcion" (click)="abrirModal()">+ Crear nuevo cliente</li>
             </ul>
@@ -31,17 +39,20 @@
                 <input type="text" class="inputs" placeholder="Nombre del cliente" [(ngModel)]="inpNombreClienteNuevo">
                 <label class="labels" for="">Digita el codigo</label>
                 <input type="text" class="inputs" placeholder="Cedula o nit del cliente" [(ngModel)]="inpIdClienteNuevo">
+                <label for="" class="labels">Digite la direccion</label>
+                <input type="text" [(ngModel)]="inpDireccionClienteNuevo" placeholder="Direccion del cliente nuevo (opcional)">
                 <button class="botones btnAgregar" (click)="crearCliente()">Agregar</button>
             </div>
         </div>
-        
+
     </div>
     <button class="botones btnAgregar" (click)="agregarProducto()">Agregar</button>
     <div class="last-container">
-        <input type="text" id="inpValFac" placeholder="Total" [(ngModel)]="inpValorFactura" [value] = "inpValorFactura.toLocaleString('es-CO')" disabled>
-    <button class="botones finalizar" (click)="modalMetodoPago = true">Finalizar</button>
+        <input type="text" id="inpValFac" placeholder="Total" [(ngModel)]="inpValorFactura"
+            [value]="inpValorFactura.toLocaleString('es-CO')" disabled>
+        <button class="botones finalizar" (click)="modalMetodoPago = true">Finalizar</button>
     </div>
-    
+
     <div class="modal-backdrop" *ngIf="modalMetodoPago">
         <div class="modal-content">
             <img src="x-solid-full.svg" class="icono-metrica" (click)="modalMetodoPago = false" alt="">
@@ -72,4 +83,4 @@
             </tbody>
         </table>
     </div>
-</div> 
+</div>

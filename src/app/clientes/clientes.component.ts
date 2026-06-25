@@ -24,7 +24,9 @@ export class ClientesComponent {
 
   registrarAbono: boolean = true;
   registrarAbonoFact: boolean = false;
-  
+
+  modalMetodoPago: boolean = false;
+  modalMetodoPagoFact: boolean = false;
 
   constructor(private datosService: DatosService) {
     this.clientes = this.datosService.getArray('clientes') || [];
@@ -43,6 +45,7 @@ export class ClientesComponent {
   valorAPagar: string = '';
   inpNombreClienteNuevo: string = '';
   inpIdClienteNuevo: string ='';
+  inpDireccionClienteNuevo: string = '';
 
 // Variable para la fila seleccionada
 filaSeleccionada: number  = -1;
@@ -84,6 +87,7 @@ formatearMiles(event: any) {
     this.datosService.getArray('')
     const facturas = this.datosService.getArray('facturasC');
     this.facturasCliente = facturas.filter(f => f.cedula === cliente.identificacion);
+    this.facturasCliente =  this.facturasCliente.reverse();
     return;
   }
 
@@ -162,12 +166,12 @@ formatearMiles(event: any) {
     return;
   }
 
-  abonarFactura(): void{
+  abonarFactura(metodoPago: string): void{
     if(isNaN(Number(this.valorAPagar))){
       alert(`El valor no es un numero`);
       return;
     }
-    if(Number(this.valorAPagar) >  this.facturasCliente[this.filaSeleccionadaFactura].saldo){
+    if(Number(this.valorAPagar) >  this.facturasCliente[this.filaSeleccionadaFactura].saldo || this.clientes[this.filaSeleccionada].valorDeuda === 0){
       alert(`El valor a pagar es mayor que el de la factura`);
       return;
     }
@@ -178,10 +182,24 @@ formatearMiles(event: any) {
     let facturas: FacturaCliente[] = this.datosService.getArray('facturasC') || [];
     let indice: number = -1;
     indice = facturas.findIndex(f => this.facturasCliente[this.filaSeleccionadaFactura].id === f.id)
-    if(indice){
+    if(!indice){
       alert(`No se encontro la factura a pagar`); 
       return;
     }
+
+    if(metodoPago === 'EFECTIVO'){
+      let transferenciaSesion: number = Number(this.datosService.getItemTemp('transferenciaSesion'));
+      transferenciaSesion += Number(this.valorAPagar);
+      this.datosService.setItemTemp('transferenciaSesion', transferenciaSesion);
+    }
+
+    if(metodoPago === 'TRANSFERENCIA'){
+      let transferenciaSesion: number = Number(this.datosService.getItemTemp('transferenciaSesion'));
+      transferenciaSesion += Number(this.valorAPagar);
+      this.datosService.setItemTemp('transferenciaSesion', transferenciaSesion);
+    }
+
+    this.modalMetodoPagoFact = false;
     facturas[indice].saldo -= Number(this.valorAPagar);
     this.clientes[this.filaSeleccionada].valorDeuda -= Number(this.valorAPagar);
     this.datosService.setArray('clientes', this.clientes);
@@ -193,13 +211,13 @@ formatearMiles(event: any) {
     return
   }
 
-  abonarSaldo(): void{
+  abonarSaldo(metodoPago: string): void{
     if(isNaN(Number(this.valorAPagar))){
       alert(`El valor no es un numero`);
       return;
     }
 
-    if(Number(this.valorAPagar) > this.clientes[this.filaSeleccionada].valorDeuda){
+    if(Number(this.valorAPagar) > this.clientes[this.filaSeleccionada].valorDeuda || this.clientes[this.filaSeleccionada].valorDeuda === 0){
       alert('El valor a pagar es mayor al que debe');
       return;
     }
@@ -208,12 +226,23 @@ formatearMiles(event: any) {
     this.datosService.setArray('clientes', this.clientes);
     this.saldo -= abono;
 
+    if(metodoPago === 'EFECTIVO'){
+      let efectivoSesion: number = Number(this.datosService.getItemTemp('efectivoSesion'));
+      efectivoSesion += abono;
+      this.datosService.setItemTemp('efectivoSesion', efectivoSesion);
+    }
+
+    if(metodoPago === 'TRANSFERENCIA'){
+      let transferenciaSesion: number = Number(this.datosService.getItemTemp('transferenciaSesion'));
+      transferenciaSesion += abono;
+      this.datosService.setItemTemp('transferenciaSesion', transferenciaSesion);
+    }
+
     let facturas: FacturaCliente[] = this.datosService.getArray('facturasC');
     let i = 0
     while(i < facturas.length){
       if(facturas[i].cedula === this.clientes[this.filaSeleccionada].identificacion && facturas[i].saldo > 0){
         let guardian: number = facturas[i].saldo;
-        alert(`guardian ${guardian} saldo ${facturas[i].saldo} valor a pagar ${this.valorAPagar} valor a pagar menos guardian${abono-guardian} saldo menos valor a pagar ${facturas[i].saldo - abono}`)
         facturas[i].saldo -= abono;
         if(abono < guardian){
           this.valorAPagar = '';
@@ -222,11 +251,13 @@ formatearMiles(event: any) {
           this.datosService.setArray('facturasC', facturas);
           this.facturasCliente = facturas.filter(f => f.cedula === this.clientes[this.filaSeleccionada].identificacion);
           this.valorAPagar = '';
+          this.modalMetodoPago = false;
           return;
         }
       }
       i++;
     }
+    this.modalMetodoPago = false;
     this.datosService.setArray('facturasC', facturas);
     this.valorAPagar = '';
     this.facturasCliente = facturas.filter(f => f.cedula === this.clientes[this.filaSeleccionada].identificacion);
@@ -255,6 +286,7 @@ formatearMiles(event: any) {
       id: contadorCliente,
       nombre: this.inpNombreClienteNuevo,
       identificacion: this.inpIdClienteNuevo,
+      direccion: this.inpDireccionClienteNuevo,
       valorDeuda : 0
     }
 

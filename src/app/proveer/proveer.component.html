@@ -5,7 +5,7 @@
         <form action="" id="formProveer">
             <div id="divInputsSuperior">
                 <div class="input-a-row">
-                    <input type="text" name="nombreProducto"  class="inputs inputLupa" id="inputNombreProducto" placeholder="Nombre del producto*" [(ngModel)]="nombreProducto" (input)="buscarSugerencias()" (focus)="focoEnProductos = true; focoEnProveedores = false;" autocomplete="off">
+                    <input type="text" name="nombreProducto"  class="inputs inputLupa" id="inputNombreProducto" placeholder="Nombre del producto o cod. de barras*" [(ngModel)]="nombreProducto" (input)="buscarSugerencias()" (focus)="focoEnProductos = true; focoEnProveedores = false;" autocomplete="off">
                     <input type="text" name="precioProducto" class="inputs" id="inputPrecioProducto" placeholder="Prec. total*" [(ngModel)]="precioProducto" (keydown.enter)="siguienteInput()" (focus)="focoEnPrecioProducto = true; focoEnProductos = false; focoEnProveedores = false;" autocomplete="off">
                 </div>
 

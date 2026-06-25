@@ -18,6 +18,7 @@ export class DatosService {
 
   clearKey(key: string): void {
     localStorage.removeItem(key);
+    sessionStorage.removeItem(key);
   }
 
   getItem(key: string): any {

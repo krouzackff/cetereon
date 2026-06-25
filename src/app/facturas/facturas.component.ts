@@ -99,10 +99,11 @@ export class FacturasComponent implements OnInit{
     });
     this.datosService.setArray('productos', productos);
     this.datosService.setArray('facturasC', this.facturasCliente);
+    let razon: string = prompt('Motivo de la devolucion') || '';
     let usuarioEnUso: Usuario = this.datosService.getItemTemp('usuarioActual') || null;
     let historial: string = this.datosService.getItem('historial');
     const fecha = new Date().toLocaleString();
-    historial = `El usuario: ${usuarioEnUso.usuario} ha devuelto la factura N. ${this.facturasCliente[i].id} el ${fecha}\n\n${historial}`;
+    historial = `El usuario: ${usuarioEnUso.usuario} ha devuelto la factura N. ${this.facturasCliente[i].id} el ${fecha} motivo: ${razon} \n\n${historial}`;
     this.datosService.setItem('historial', historial);
     return;
 

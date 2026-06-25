@@ -40,6 +40,7 @@ export class VenderComponent {
   // Modal
   inpNombreClienteNuevo: string = '';
   inpIdClienteNuevo: string = '';
+  inpDireccionClienteNuevo: string = '';
 
   mostrarModal: boolean = false;
   modalMetodoPago: boolean = false;
@@ -75,6 +76,16 @@ export class VenderComponent {
 
     if (texto.length === 0) {
       this.sugerenciasCliente = [];
+      return;
+    }
+    if(!isNaN(Number(texto))){
+      const clientes = this.datosService.getArray('clientes');
+      this.sugerenciasCliente = clientes.filter(p =>
+        p.identificacion.toLowerCase().includes(texto)
+      );
+
+      this.indiceActivo = 0;
+      this.hacerScroll = true;
       return;
     }
 
@@ -167,14 +178,14 @@ export class VenderComponent {
       return;
     }
 
-    if(this.inpNombreClienteNuevo.length > 18 ||this.inpNombreClienteNuevo.length < 4){
+    if (this.inpNombreClienteNuevo.length > 18 || this.inpNombreClienteNuevo.length < 4) {
       alert('El nombre no esta entre 18 y 4 caracteres');
       return;
     }
 
     const clientes: Cliente[] = this.datosService.getArray('clientes') || [];
     let clienteEncontrado: boolean = clientes.some(c => c.nombre === this.inpNombreClienteNuevo || String(c.identificacion) === this.inpIdClienteNuevo);
-    if(clienteEncontrado){
+    if (clienteEncontrado) {
       alert('Ya hay otro cliente con este nombre');
       return;
     }
@@ -184,6 +195,7 @@ export class VenderComponent {
       id: contadorClientes,
       nombre: this.inpNombreClienteNuevo,
       identificacion: this.inpIdClienteNuevo,
+      direccion: this.inpDireccionClienteNuevo,
       valorDeuda: 0
     };
     contadorClientes += 1;
@@ -259,7 +271,7 @@ export class VenderComponent {
     const clientes: Cliente[] = this.datosService.getArray('clientes') || [];
     let indiceCliente: number = -1;
 
-    
+
 
     if (this.cliente.length > 0) {
       indiceCliente = clientes.findIndex(c => c.nombre === this.cliente);
@@ -273,7 +285,7 @@ export class VenderComponent {
       }
     }
 
-    if(metodoPago === 'SALDO' && indiceCliente === -1){
+    if (metodoPago === 'SALDO' && indiceCliente === -1) {
       alert('Elige un cliente para anexarle la factura');
       this.modalMetodoPago = false;
       return;
@@ -292,7 +304,7 @@ export class VenderComponent {
       vendedor: this.datosService.getItemTemp('usuarioActual').nombre,
       metodoPago: metodoPago,
       estaDevuelta: false,
-      saldo:0
+      saldo: 0
     }
 
     contadorFacturaC += 1;
@@ -305,13 +317,13 @@ export class VenderComponent {
       nuevaFacturaCliente.saldo = this.inpValorFactura;
     }
 
-    if(metodoPago === 'EFECTIVO'){
+    if (metodoPago === 'EFECTIVO') {
       let efectivo: number = Number(this.datosService.getItemTemp('efectivoSesion')) || 0;
       efectivo += nuevaFacturaCliente.total;
       this.datosService.setItemTemp('efectivoSesion', efectivo);
     }
 
-    if(metodoPago === 'TRANSFERENCIA'){
+    if (metodoPago === 'TRANSFERENCIA') {
       let transferencia: number = Number(this.datosService.getItemTemp('transferenciaSesion')) || 0;
       transferencia += nuevaFacturaCliente.total;
       this.datosService.setItemTemp('transferenciaSesion', transferencia);
