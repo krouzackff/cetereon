@@ -206,8 +206,10 @@ export class InventarioComponent {
     if(yaExisteProd){
       alert('El Nombre o el nit del producto nuevo ya se encuentra registrado en el sistema');
     }
+
+    let contadorProductos: number = (Number(this.datosService.getItem('contadorProductos'))) || 1;
     const nuevoProducto: Producto = {
-      id: (this.productos.length === 0)? 1 : (Number(this.datosService.getItem('contadorProductos'))) + 1,
+      id: contadorProductos ,
       nombre: this.nombreProductoNuevo,
       codigo: this.codigoProductoNuevo,
       precioAlPublico: Number(this.precioAlPublicoProductoNuevo),
@@ -216,7 +218,7 @@ export class InventarioComponent {
       precioEncargo: [],
       cantidadEncargo: []
     }; 
-    let contadorProductos: number = nuevoProducto.id;
+    contadorProductos++;
     this.datosService.setItem('contadorProductos', contadorProductos);
     
     this.productos.push(nuevoProducto);

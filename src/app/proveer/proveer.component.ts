@@ -344,21 +344,18 @@ export class ProveerComponent implements AfterViewChecked {
 
     this.cargarProveedores;
 
-    let asignadorId = 0;
-    if(this.proveedores.length < 1){
-      asignadorId = 1;
-    }else{
-      let ultimoprov = this.proveedores[this.proveedores.length-1];
-      asignadorId = ultimoprov.id + 1;
-    }
+    let contadorProveedores: number = Number(this.datosService.getItem('contadorProveedores')) || 1;
     
     const nuevoProveedor: Proveedor = {
-      id: asignadorId,
+      id: contadorProveedores,
       nombre: this.nombreProveedorNuevo,
       nit: this.nitProveedorNuevo,
       telefono: this.telefonoProveedorNuevo,
       correo: this.correoProveedorNuevo || ''
     };
+
+    contadorProveedores++;
+    this.datosService.setItem('contadorProveedores', contadorProveedores)
 
     const fecha = new Date().toLocaleString();
     let historial: string = this.datosService.getItem('historial') || '';
@@ -416,10 +413,11 @@ export class ProveerComponent implements AfterViewChecked {
         totalFactura += p.precioTotal;
       })
 
+      let contadorFacturaP: number = Number(this.datosService.getItem('contadorFacturasProveedores')) || 1;
       //creamos un nuevo objeto factura usando el modelo de las facturas de los proveedores
       const nuevaFactura: FacturaProveedor = {
 
-        id : facturasP.length + 1,
+        id : contadorFacturaP,
         proveedorNit : proveedorEncontrado.nit,
         nombreProveedor : proveedorEncontrado.nombre,
         fecha : new Date(),
@@ -428,10 +426,12 @@ export class ProveerComponent implements AfterViewChecked {
         productos : this.productosFacturaProveedor
       };
 
+      this.datosService.setItem('contadorFacturaP', contadorFacturaP + 1)
+
       const fecha = new Date().toLocaleString();
       let historial: string = this.datosService.getItem('historial') || '';
       const usuarioActual: Usuario = this.datosService.getItemTemp('usuarioActual');
-      historial = `El usuario: ${usuarioActual.usuario} ha proveido la factura ID: ${facturasP.length}  ${fecha}\n${historial}.`;
+      historial = `El usuario: ${usuarioActual.usuario} ha proveido la factura ID: ${contadorFacturaP}  ${fecha}\n${historial}.`;
       this.datosService.setItem('historial', historial);
 
       facturasP.push(nuevaFactura);

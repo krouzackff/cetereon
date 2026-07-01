@@ -6,6 +6,7 @@ import { ProveerComponent } from './proveer/proveer.component';
 import { InventarioComponent } from './inventario/inventario.component';
 import { FacturasComponent } from './facturas/facturas.component';
 import { Utilidad } from './utilidad/utilidad';
+import { ManagerComponent } from './manager-component/manager-component';
 
 export const routes: Routes = [
   {
@@ -17,7 +18,8 @@ export const routes: Routes = [
       { path: 'proveer', component: ProveerComponent },
       { path: 'inventario', component: InventarioComponent },
       { path: 'facturas', component: FacturasComponent },
-      { path: 'utilidad', component: Utilidad }
+      { path: 'utilidad', component: Utilidad },
+      { path: 'manage' , component: ManagerComponent}
 
       // Agrega más rutas hijas según necesites
     ]

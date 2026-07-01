@@ -92,7 +92,11 @@
 }
 
 .btnHelp,
-.btnCaja {
+.btnCaja,
+.manage {
+  display: flex;
+  align-content: center;
+  justify-content: center;
   background-color: #222d34;
   border: #ccc 1px solid;
   max-width: 40px;

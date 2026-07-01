@@ -115,22 +115,37 @@
 
 .clientes-table th:nth-child(2),
 .clientes-table td:nth-child(2){
-  width: 25%;
+  width: 18%;
 }
 
-table th:nth-child(3),
-table td:nth-child(3){
-  width: 20%;
+.clientes-table th:nth-child(3),
+.clientes-table td:nth-child(3){
+  width: 10%;
 }
 
-table th:nth-child(4),
-table td:nth-child(4){
+.clientes-table th:nth-child(4),
+.clientes-table td:nth-child(4){
   width: 5%;
 }
 
-table th:nth-child(5),
-table td:nth-child(5){
-  width: 15%;
+.clientes-table th:nth-child(5),
+.clientes-table td:nth-child(5){
+  width: 25%;
+}
+
+.clientes-table th:nth-child(6),
+.clientes-table td:nth-child(6){
+  width: 5%;
+}
+
+.clientes-table th:nth-child(7),
+.clientes-table td:nth-child(7){
+  width: 8%;
+}
+
+.clientes-table th:nth-child(8),
+.clientes-table td:nth-child(8){
+  width: 12%;
 }
 
 .modal-content-factura{

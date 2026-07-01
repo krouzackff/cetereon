@@ -4,4 +4,5 @@ export interface Cliente {
     identificacion: string;
     direccion: string;
     valorDeuda: number;
+    descuento:number;
 }

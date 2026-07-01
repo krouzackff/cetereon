@@ -1,0 +1,100 @@
+<div class="backup-container">
+    <h2>💾 Copias de Seguridad</h2>
+    <p class="subtitle">Gestiona los backups de tus datos. Puedes descargar y restaurar cada módulo por separado o todo junto.</p>
+
+    <!-- Botón de backup global -->
+    <div class="backup-global">
+        <button class="btn btn-global" (click)="descargarBackupGlobal()">
+            📦 Descargar Backup Completo
+        </button>
+        <label class="btn btn-global-restore">
+            📤 Restaurar Backup Completo
+            <input type="file" accept=".json" (change)="restaurarBackupGlobal($event)" style="display: none;">
+        </label>
+    </div>
+
+    <hr>
+
+    <!-- Módulos individuales -->
+    <div class="modulos-grid">
+        <!-- Productos -->
+        <div class="modulo-card">
+            <div class="modulo-header">
+                <span class="icono">📦</span>
+                <h3>Productos</h3>
+                <span class="badge">{{ contarItems('productos') }}</span>
+            </div>
+            <div class="modulo-actions">
+                <button class="btn btn-download" (click)="descargarModulo('productos')">
+                    ⬇️ Descargar
+                </button>
+                <label class="btn btn-upload">
+                    ⬆️ Restaurar
+                    <input type="file" accept=".json" (change)="restaurarModulo($event, 'productos')" style="display: none;">
+                </label>
+            </div>
+        </div>
+
+        <!-- Clientes -->
+        <div class="modulo-card">
+            <div class="modulo-header">
+                <span class="icono">👥</span>
+                <h3>Clientes</h3>
+                <span class="badge">{{ contarItems('clientes') }}</span>
+            </div>
+            <div class="modulo-actions">
+                <button class="btn btn-download" (click)="descargarModulo('clientes')">
+                    ⬇️ Descargar
+                </button>
+                <label class="btn btn-upload">
+                    ⬆️ Restaurar
+                    <input type="file" accept=".json" (change)="restaurarModulo($event, 'clientes')" style="display: none;">
+                </label>
+            </div>
+        </div>
+
+        <!-- Facturas Cliente -->
+        <div class="modulo-card">
+            <div class="modulo-header">
+                <span class="icono">🧾</span>
+                <h3>Facturas Cliente</h3>
+                <span class="badge">{{ contarItems('facturasC') }}</span>
+            </div>
+            <div class="modulo-actions">
+                <button class="btn btn-download" (click)="descargarModulo('facturasC')">
+                    ⬇️ Descargar
+                </button>
+                <label class="btn btn-upload">
+                    ⬆️ Restaurar
+                    <input type="file" accept=".json" (change)="restaurarModulo($event, 'facturasC')" style="display: none;">
+                </label>
+            </div>
+        </div>
+
+        <!-- Facturas Proveedor -->
+        <div class="modulo-card">
+            <div class="modulo-header">
+                <span class="icono">📄</span>
+                <h3>Facturas Proveedor</h3>
+                <span class="badge">{{ contarItems('facturasP') }}</span>
+            </div>
+            <div class="modulo-actions">
+                <button class="btn btn-download" (click)="descargarModulo('facturasP')">
+                    ⬇️ Descargar
+                </button>
+                <label class="btn btn-upload">
+                    ⬆️ Restaurar
+                    <input type="file" accept=".json" (change)="restaurarModulo($event, 'facturasP')" style="display: none;">
+                </label>
+            </div>
+        </div>
+        <button class="btn btn-refresh" (click)="actualizarContadoresManual()">
+                    🔄 Actualizar Contadores
+                </button>
+    </div>
+
+    <!-- Mensajes de estado -->
+    <div *ngIf="mensaje" class="mensaje" [class.error]="esError">
+        {{ mensaje }}
+    </div>
+</div>

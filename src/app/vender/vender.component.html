@@ -22,12 +22,12 @@
                     [(ngModel)]="cantidadProductoV" autocomplete="off" (keydown.enter)="agregarProducto()">
                 <input type="text" name="cliente" class="inputs inputLupa" id="inputCliente"
                     placeholder="Buscar cliente (opcional): nombre o cedula" [(ngModel)]="cliente" autocomplete="off"
-                    (input)="buscarSugerenciasCliente()" (focus)="focoEnProductos = false; focoEnCliente = true;">
+                    (input)="buscarSugerenciasCliente()" (change)="cambiarCliente()" (focus)="focoEnProductos = false; focoEnCliente = true;">
             </div>
             <ul *ngIf="focoEnCliente" class="lista-sugerencias listaCliente">
                 <li *ngFor="let sugerencia of sugerenciasCliente; let i = index" #sugerenciaItem [attr.tabindex]="0"
                     [class.focused]="i === indiceActivo" (click)="seleccionarCliente(sugerencia)">
-                    {{ sugerencia.nombre }}
+                    {{ sugerencia.nombre + " " + sugerencia.identificacion}}
                 </li>
                 <li class="nueva-opcion" (click)="abrirModal()">+ Crear nuevo cliente</li>
             </ul>
@@ -38,9 +38,14 @@
                 <label class="labels" for="">Digita el nombre</label>
                 <input type="text" class="inputs" placeholder="Nombre del cliente" [(ngModel)]="inpNombreClienteNuevo">
                 <label class="labels" for="">Digita el codigo</label>
-                <input type="text" class="inputs" placeholder="Cedula o nit del cliente" [(ngModel)]="inpIdClienteNuevo">
+                <input type="text" class="inputs" placeholder="Cedula o nit del cliente"
+                    [(ngModel)]="inpIdClienteNuevo">
                 <label for="" class="labels">Digite la direccion</label>
-                <input type="text" [(ngModel)]="inpDireccionClienteNuevo" placeholder="Direccion del cliente nuevo (opcional)">
+                <input type="text" [(ngModel)]="inpDireccionClienteNuevo"
+                    placeholder="Direccion del cliente nuevo (opcional)">
+                <label for="" class="labels">Digite descuento (opcional)</label>
+                <input type="text" [(ngModel)]="inpDescuentoClienteNuevo"
+                    placeholder="Descuento del cliente nuevo (opcional)">
                 <button class="botones btnAgregar" (click)="crearCliente()">Agregar</button>
             </div>
         </div>
@@ -50,12 +55,13 @@
     <div class="last-container">
         <input type="text" id="inpValFac" placeholder="Total" [(ngModel)]="inpValorFactura"
             [value]="inpValorFactura.toLocaleString('es-CO')" disabled>
-        <button class="botones finalizar" (click)="modalMetodoPago = true">Finalizar</button>
+        <button class="botones finalizar" (click)="abrirModalMetodoPago()">Finalizar</button>
     </div>
 
     <div class="modal-backdrop" *ngIf="modalMetodoPago">
         <div class="modal-content">
             <img src="x-solid-full.svg" class="icono-metrica" (click)="modalMetodoPago = false" alt="">
+            <div>{{ "$" + valorFinalPago }}</div>
             <h3>Selecciona el método de pago</h3>
             <button class="botones efectivo" (click)="finalizarVenta('EFECTIVO')">Efectivo</button>
             <button class="botones tarjeta" (click)="finalizarVenta('TARJETA')">Tarjeta</button>

@@ -24,7 +24,15 @@ export class VenderComponent {
 
   nombreProducto: string = '';
   cantidadProductoV: string = '';
-  cliente: string = ''; // o number si es numérico
+  cliente: string = '';
+  clienteObj: Cliente = {
+    descuento: 0,
+    direccion: '',
+    id: 0,
+    identificacion: '0',
+    nombre: '',
+    valorDeuda: 0
+  }
   inpPrecioPub: string = '';
 
   sugerencias: Producto[] = [];
@@ -41,6 +49,9 @@ export class VenderComponent {
   inpNombreClienteNuevo: string = '';
   inpIdClienteNuevo: string = '';
   inpDireccionClienteNuevo: string = '';
+  inpDescuentoClienteNuevo: string = "0";
+
+  valorFinalPago: number = 0;
 
   mostrarModal: boolean = false;
   modalMetodoPago: boolean = false;
@@ -78,7 +89,7 @@ export class VenderComponent {
       this.sugerenciasCliente = [];
       return;
     }
-    if(!isNaN(Number(texto))){
+    if (!isNaN(Number(texto))) {
       const clientes = this.datosService.getArray('clientes');
       this.sugerenciasCliente = clientes.filter(p =>
         p.identificacion.toLowerCase().includes(texto)
@@ -117,6 +128,7 @@ export class VenderComponent {
   }
 
   seleccionarCliente(client: Cliente) {
+    this.clienteObj = client;
     this.cliente = client.nombre;
     this.sugerencias = [];
     this.indiceActivo = 0;
@@ -184,18 +196,30 @@ export class VenderComponent {
     }
 
     const clientes: Cliente[] = this.datosService.getArray('clientes') || [];
-    let clienteEncontrado: boolean = clientes.some(c => c.nombre === this.inpNombreClienteNuevo || String(c.identificacion) === this.inpIdClienteNuevo);
+    let clienteEncontrado: boolean = clientes.some(c => String(c.identificacion) === this.inpIdClienteNuevo);
     if (clienteEncontrado) {
-      alert('Ya hay otro cliente con este nombre');
+      alert('Ya hay otro cliente con esta cedula');
+      return;
+    }
+
+    let descuento: number = this.inpDescuentoClienteNuevo.length === 0 ? 0 : parseInt(this.inpDescuentoClienteNuevo);
+    if (descuento < 0) {
+      alert(`El descuento no puede ser negativo`);
+      return
+    }
+
+    if (this.inpDireccionClienteNuevo.length > 25) {
+      alert(`La direccion no puede superar los 25 caracteres`);
       return;
     }
 
     let contadorClientes: number = Number(this.datosService.getItem('contadorClientes')) || 1;
     const nuevoCliente: Cliente = {
       id: contadorClientes,
-      nombre: this.inpNombreClienteNuevo,
+      nombre: this.inpNombreClienteNuevo.toLocaleLowerCase(),
       identificacion: this.inpIdClienteNuevo,
       direccion: this.inpDireccionClienteNuevo,
+      descuento: descuento,
       valorDeuda: 0
     };
     contadorClientes += 1;
@@ -299,7 +323,7 @@ export class VenderComponent {
       nombreCliente: indiceCliente !== -1 ? clientes[indiceCliente].nombre : 'Desconocido',
       fecha: new Date(),
       cantidadTotal: this.productosFacturaCliente.length,
-      total: this.inpValorFactura,
+      total: this.inpValorFactura * (1 - this.clienteObj.descuento / 100),
       productos: this.productosFacturaCliente,
       vendedor: this.datosService.getItemTemp('usuarioActual').nombre,
       metodoPago: metodoPago,
@@ -321,12 +345,18 @@ export class VenderComponent {
       let efectivo: number = Number(this.datosService.getItemTemp('efectivoSesion')) || 0;
       efectivo += nuevaFacturaCliente.total;
       this.datosService.setItemTemp('efectivoSesion', efectivo);
+      let dineroEnCaja: number = this.datosService.getItem('dineroEnCaja') || 0;
+      dineroEnCaja += this.valorFinalPago;
+      this.datosService.setItem('dineroEnCaja', dineroEnCaja);
     }
 
     if (metodoPago === 'TRANSFERENCIA') {
       let transferencia: number = Number(this.datosService.getItemTemp('transferenciaSesion')) || 0;
       transferencia += nuevaFacturaCliente.total;
       this.datosService.setItemTemp('transferenciaSesion', transferencia);
+      let dineroEnTransferencia: number = this.datosService.getItem('dineroEnTransferencia') || 0;
+      dineroEnTransferencia -= this.valorFinalPago;
+      this.datosService.setItem('dineroEnTransferencia', dineroEnTransferencia);
     }
 
     this.imprimirFactura(nuevaFacturaCliente);
@@ -372,10 +402,12 @@ export class VenderComponent {
         if (productos[indProducto].cantidadEncargo[0] >= productosFactura[i].cantidad) {
           productos[indProducto].cantidadEncargo[0] -= productosFactura[i].cantidad;
           productosFactura[i].precioEncargo = productos[indProducto].precioEncargo[0];
+          productosFactura[i].precioVenta = productosFactura[i].precioVenta * (1 - (this.clienteObj.descuento / 100));
           this.datosService.setArray('productos', productos);
           i++;
           if (productos[indProducto].cantidadEncargo[0] === 0) {
             productos[indProducto].cantidadEncargo.shift();
+            productos[indProducto].precioEncargo.shift();
             this.datosService.setArray('productos', productos);
           }
         } else if (productos[indProducto].cantidadEncargo[0] < productosFactura[i].cantidad) {
@@ -389,12 +421,13 @@ export class VenderComponent {
 
           productosFactura[i].cantidad = productos[indProducto].cantidadEncargo[0];
           productosFactura[i].precioEncargo = Number(productos[indProducto].precioEncargo[0]);
+          productosFactura[i].precioVenta = productosFactura[i].precioVenta * (1 - (this.clienteObj.descuento / 100));
           productos[indProducto].cantidadEncargo.shift();
           productos[indProducto].precioEncargo.shift();
           factura.productos.push(nuevoPF);
           this.datosService.setArray('productos', productos);
           i++;
-        } else alert('error')
+        } else alert('error no se encontro el producto al formalizar')
       }
     }
 
@@ -419,6 +452,29 @@ export class VenderComponent {
     const inputProducto = document.getElementById('inputNombreProducto') as HTMLInputElement;
     this.focoEnProductos = true;
     inputProducto.focus();
+    return;
   }
 
+  abrirModalMetodoPago(): void {
+    const clientes: Cliente[] = this.datosService.getArray('clientes') || [];
+    if (this.cliente.length === 0) {
+      this.valorFinalPago = this.inpValorFactura;
+    }else if (this.cliente.length > 0) {
+      let i = clientes.some(c => c.nombre === this.cliente)
+      if (i) {
+        this.valorFinalPago = this.inpValorFactura * (1 - (this.clienteObj.descuento / 100));
+      } else {
+        alert(`No se encontro al cliente`)
+        this.cliente = "";
+        return;
+      }
+    }
+    this.modalMetodoPago = true;
+    return;
+  }
+
+  cambiarCliente(): void {
+    console.log(`${this.sugerenciasCliente}`);
+    return;
+  }
 }

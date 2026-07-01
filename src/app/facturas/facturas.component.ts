@@ -97,6 +97,18 @@ export class FacturasComponent implements OnInit{
         }
       });
     });
+    if(this.facturasCliente[i].metodoPago === 'EFECTIVO'){
+      let dineroEnCaja: number = this.datosService.getItem('dineroEnCaja') || 0;
+      dineroEnCaja -= this.facturasCliente[i].total;
+      this.datosService.setItem('dineroEnCaja', dineroEnCaja);
+    }else if(this.facturasCliente[i].metodoPago === 'TRANSFERENCIA'){
+      let dineroEnTransferencia: number = this.datosService.getItem('dineroEnTransferencia') || 0;
+      dineroEnTransferencia -= this.facturasCliente[i].total;
+      this.datosService.setItem('dineroEnTransferencia', dineroEnTransferencia);
+    }else{
+      this.facturasCliente[i].saldo = 0; 
+    }
+
     this.datosService.setArray('productos', productos);
     this.datosService.setArray('facturasC', this.facturasCliente);
     let razon: string = prompt('Motivo de la devolucion') || '';
@@ -105,6 +117,7 @@ export class FacturasComponent implements OnInit{
     const fecha = new Date().toLocaleString();
     historial = `El usuario: ${usuarioEnUso.usuario} ha devuelto la factura N. ${this.facturasCliente[i].id} el ${fecha} motivo: ${razon} \n\n${historial}`;
     this.datosService.setItem('historial', historial);
+    alert(`✅ La factura N. ${this.facturasCliente[i].id} ha sido devuelta correctamente el dinero fue retirado de la caja y los productos fueron devueltos al inventario`);
     return;
 
   }

@@ -3,27 +3,32 @@
 
 <div class="metricas-container">
     <div class="metrica">
-        <div class="icono-container verde"><img src="users-solid-full.svg" alt="Usuario" class="icono-metrica"id="iconoPrincipal"></div>
+        <div class="icono-container verde"><img src="users-solid-full.svg" alt="Usuario" class="icono-metrica"
+                id="iconoPrincipal"></div>
         <div class="contenido-metrica">
             <div class="titulo-metrica">Clientes totales</div>
             <div class="valor-metrica" style="color: #00D084;">{{ clientes.length }}</div>
         </div>
     </div>
     <div class="metrica">
-        <div class="icono-container naranja"><img src="user-solid-full-y.svg" alt="Usuario" class="icono-metrica"id="iconoPrincipal"></div>
+        <div class="icono-container naranja"><img src="user-solid-full-y.svg" alt="Usuario" class="icono-metrica"
+                id="iconoPrincipal"></div>
         <div class="contenido-metrica">
             <div class="titulo-metrica">Clientes deudores</div>
             <div class="valor-metrica" style="color: rgba(255, 184, 59, 1.00);">{{ clientesDeudores }}</div>
         </div>
     </div>
     <div class="metrica">
-        <div class="icono-container rojo"><img src="dollar-symbol-svgrepo-com.svg" alt="Usuario" class="icono-metrica"id="iconoPrincipal"></div>
+        <div class="icono-container rojo"><img src="dollar-symbol-svgrepo-com.svg" alt="Usuario" class="icono-metrica"
+                id="iconoPrincipal"></div>
         <div class="contenido-metrica">
             <div class="titulo-metrica">Total por cobrar</div>
             <div class="valor-metrica" style="color: red;">{{ valorDeuda | currency: 'USD' : 'symbol' }}</div>
         </div>
     </div>
-    <div class="metrica"><div class="icono-container azul"><img src="file-invoice-solid-full.svg" alt="Usuario" class="icono-metrica"id="iconoPrincipal"></div>
+    <div class="metrica">
+        <div class="icono-container azul"><img src="file-invoice-solid-full.svg" alt="Usuario" class="icono-metrica"
+                id="iconoPrincipal"></div>
         <div class="contenido-metrica">
             <div class="titulo-metrica">Facturas pendientes</div>
             <div class="valor-metrica" style="color: blue;">{{ facturasPendientes }}</div>
@@ -32,7 +37,8 @@
 </div>
 
 <div class="option-table-container">
-    <img src="plus-solid-full.svg" alt="Usuario" class="icono-metrica" (click)="modalCrearCliente = true" id="iconoPrincipal">
+    <img src="plus-solid-full.svg" alt="Usuario" class="icono-metrica" (click)="modalCrearCliente = true"
+        id="iconoPrincipal">
     <img src="trash-solid-full.svg" alt="Usuario" class="icono-metrica" id="iconoPrincipal" (click)="eliminarCliente()">
 </div>
 
@@ -43,6 +49,8 @@
                 <th>ID</th>
                 <th>Nombre</th>
                 <th>Identificación</th>
+                <th>Desc%</th>
+                <th>Direccion</th>
                 <th>Facturas</th>
                 <th>Deuda</th>
                 <th>Acciones</th>
@@ -54,15 +62,18 @@
 <div class="table-container">
     <table class="clientes-table">
         <tbody>
-            <tr *ngFor="let cliente of clientes; let i = index" (click)="seleccionarFila(i)" [class.seleccionada]="filaSeleccionada === i">
+            <tr *ngFor="let cliente of clientes; let i = index" (click)="seleccionarFila(i)"
+                [class.seleccionada]="filaSeleccionada === i">
                 <td>{{ cliente.id }}</td>
                 <td>
                     <div class="cliente-info">
-                        <div class="avatar">JP</div>
+                        <div class="avatar">{{ cliente.nombre.slice(0, 2).toUpperCase() }}</div>
                         {{ cliente.nombre}}
                     </div>
                 </td>
                 <td>{{ cliente.identificacion }}</td>
+                <td>{{ cliente.descuento + "%" }}</td>
+                <td>{{ cliente.direccion }}</td>
                 <td>
                     <span class="badge badge-green">{{contarFacturasCliente(i)}}</span>
                 </td>
@@ -112,7 +123,8 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr *ngFor="let factura of facturasCliente; let i = index;" (click)="verProductos(factura, i)" [class.seleccionada]="filaSeleccionadaFactura === i">
+                            <tr *ngFor="let factura of facturasCliente; let i = index;"
+                                (click)="verProductos(factura, i)" [class.seleccionada]="filaSeleccionadaFactura === i">
                                 <td>{{ factura.id }}</td>
                                 <td>{{ factura.fecha | date:'dd/MM/yyyy HH:mm' }}</td>
                                 <td>{{ factura.metodoPago }}</td>
@@ -124,19 +136,19 @@
                     </table>
                 </div>
             </div>
-            
+
             <div class="board-invoice">
                 <div class="red-card">
                     <div>Saldo total pendiente</div>
                     <div class="saldo">{{ saldo | currency: 'USD': 'symbol'}}</div>
                 </div>
                 <div>ABONAR:</div>
-                <input input type="text" 
-       [value]="valorFormateado" 
-       (input)="formatearMiles($event)"
-       placeholder="Ingrese valor"[(ngModel)]="valorAPagar" class="inputDollar">
-                <button *ngIf="registrarAbono" (click)="modalMetodoPago = true" class="botones registrar-abono">Registrar abono</button>
-                <button *ngIf="registrarAbonoFact" (click)="modalMetodoPagoFact = true" class="botones registrar-abono">Registrar abono en esta factura</button>
+                <input input type="text" [value]="valorFormateado" (input)="formatearMiles($event)"
+                    placeholder="Ingrese valor" [(ngModel)]="valorAPagar" class="inputDollar">
+                <button *ngIf="registrarAbono" (click)="modalMetodoPago = true"
+                    class="botones registrar-abono">Registrar abono</button>
+                <button *ngIf="registrarAbonoFact" (click)="modalMetodoPagoFact = true"
+                    class="botones registrar-abono">Registrar abono en esta factura</button>
                 <button class="botones saldar-deuda" (click)="saldarDeudaCompleta()">Saldar deuda Completa</button>
             </div>
         </div>
@@ -147,11 +159,15 @@
     <div class="modal-content s-modal">
         <img src="x-solid-full.svg" class="x" (click)="cerrarModalCrearCliente()" alt="">
         <label class="labels" for="">Digita el nombre</label>
-        <input type="text" class="inputs inp-modal" placeholder="Nombre del cliente" [(ngModel)]="inpNombreClienteNuevo">
+        <input type="text" class="inputs inp-modal" placeholder="Nombre del cliente"
+            [(ngModel)]="inpNombreClienteNuevo">
         <label class="labels" for="">Digita el codigo</label>
-        <input type="text" class="inputs inp-modal" placeholder="Cedula o nit del cliente" [(ngModel)]="inpIdClienteNuevo">
+        <input type="text" class="inputs inp-modal" placeholder="Cedula o nit del cliente"
+            [(ngModel)]="inpIdClienteNuevo">
         <label for="" class="labels">Digite la direccion</label>
         <input type="text" [(ngModel)]="inpDireccionClienteNuevo" placeholder="Direccion del cliente nuevo (opcional)">
+        <label for="" class="labels">Digite el descuento del cliente (opcional)</label>
+        <input type="number" [(ngModel)]="inpDescuentoClienteNuevo" placeholder="Descuento del cliente (opcional)">
         <button class="botones btnAgregar" (click)="crearCliente()">Agregar</button>
     </div>
 </div>

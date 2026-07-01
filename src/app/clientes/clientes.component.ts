@@ -44,41 +44,42 @@ export class ClientesComponent {
 
   valorAPagar: string = '';
   inpNombreClienteNuevo: string = '';
-  inpIdClienteNuevo: string ='';
+  inpIdClienteNuevo: string = '';
   inpDireccionClienteNuevo: string = '';
+  inpDescuentoClienteNuevo: string = "0";
 
-// Variable para la fila seleccionada
-filaSeleccionada: number  = -1;
-filaSeleccionadaFactura:number = -1;
-valorFormateado: string = '';
-valorNumerico: number = 0;
+  // Variable para la fila seleccionada
+  filaSeleccionada: number = -1;
+  filaSeleccionadaFactura: number = -1;
+  valorFormateado: string = '';
+  valorNumerico: number = 0;
 
-formatearMiles(event: any) {
+  formatearMiles(event: any) {
     let valor = event.target.value;
     // Eliminar cualquier caracter que no sea número o punto
     let numeros = valor.replace(/[^0-9]/g, '');
-    
+
     if (numeros === '') {
-        this.valorFormateado = '';
-        this.valorNumerico = 0;
-        return;
+      this.valorFormateado = '';
+      this.valorNumerico = 0;
+      return;
     }
-    
+
     // Convertir a número y formatear
     this.valorNumerico = parseInt(numeros, 10);
     this.valorFormateado = this.valorNumerico.toLocaleString('en-US');
-}
+  }
 
-    // Método para seleccionar fila
-    seleccionarFila(indice: number):void {
-        this.filaSeleccionada = indice;
-    }
+  // Método para seleccionar fila
+  seleccionarFila(indice: number): void {
+    this.filaSeleccionada = indice;
+  }
 
-    // Método para abrir modal modificar
-    abrirModalModificar(indice: number) {
-        console.log('Modificar cliente:', this.clientes[indice]);
-        // Aquí tu lógica para abrir modal
-    }
+  // Método para abrir modal modificar
+  abrirModalModificar(indice: number) {
+    console.log('Modificar cliente:', this.clientes[indice]);
+    // Aquí tu lógica para abrir modal
+  }
 
   verFacturas(cliente: Cliente) {
     console.log('Facturas:', cliente);
@@ -87,15 +88,15 @@ formatearMiles(event: any) {
     this.datosService.getArray('')
     const facturas = this.datosService.getArray('facturasC');
     this.facturasCliente = facturas.filter(f => f.cedula === cliente.identificacion);
-    this.facturasCliente =  this.facturasCliente.reverse();
+    this.facturasCliente = this.facturasCliente.reverse();
     return;
   }
 
-  verDeudas(cliente: Cliente):void {
+  verDeudas(cliente: Cliente): void {
     console.log('Deudas:', cliente);
   }
 
-  cargarMetricas():void{
+  cargarMetricas(): void {
     this.contarDeudores();
     this.contarDeuda();
     this.contarFacturasPendientes();
@@ -105,22 +106,22 @@ formatearMiles(event: any) {
     this.clientesDeudores = this.clientes.filter(cliente => cliente.valorDeuda > 0).length;
   }
 
-  contarDeuda(): void{
+  contarDeuda(): void {
     this.valorDeuda = this.clientes.reduce((total, cliente) => total + cliente.valorDeuda, 0);
   }
 
-  contarFacturasPendientes(): void{
+  contarFacturasPendientes(): void {
     const facturas: FacturaCliente[] = this.datosService.getArray('facturasC') || [];
     this.facturasPendientes = facturas.filter(factura => factura.saldo > 0).length;
   }
 
-  contarFacturasCliente(i: number): number{
+  contarFacturasCliente(i: number): number {
     const facturas: FacturaCliente[] = this.datosService.getArray('facturasC') || [];
     const facturasCliente: FacturaCliente[] = facturas.filter(f => f.cedula === this.clientes[i].identificacion);
     return facturasCliente.filter(f => f.saldo > 0).length;
   }
 
-  cerrarFactura(): void{
+  cerrarFactura(): void {
     this.facturasCliente = [];
     this.productos = [];
     this.modalVerFacturas = false;
@@ -129,14 +130,14 @@ formatearMiles(event: any) {
     return;
   }
 
-  verProductos(factura: FacturaCliente, i: number):void{
+  verProductos(factura: FacturaCliente, i: number): void {
     console.log(factura.productos)
     this.productos = factura.productos;
     this.seleccionarFactura(i);
     return;
   }
 
-  saldarDeudaCompleta(): void{
+  saldarDeudaCompleta(): void {
     this.valorAPagar = String(this.saldo);
     this.registrarAbonoFact = false;
     this.registrarAbono = true;
@@ -145,8 +146,8 @@ formatearMiles(event: any) {
     return;
   }
 
-  seleccionarFactura(i: number): void{
-    if(this.filaSeleccionadaFactura === i){
+  seleccionarFactura(i: number): void {
+    if (this.filaSeleccionadaFactura === i) {
       this.desSeleccionarFactura();
       return
     }
@@ -157,7 +158,7 @@ formatearMiles(event: any) {
     return
   }
 
-  desSeleccionarFactura(): void{
+  desSeleccionarFactura(): void {
     this.filaSeleccionadaFactura = -1;
     this.valorAPagar = '';
     this.registrarAbonoFact = false;
@@ -166,34 +167,34 @@ formatearMiles(event: any) {
     return;
   }
 
-  abonarFactura(metodoPago: string): void{
-    if(isNaN(Number(this.valorAPagar))){
+  abonarFactura(metodoPago: string): void {
+    if (isNaN(Number(this.valorAPagar))) {
       alert(`El valor no es un numero`);
       return;
     }
-    if(Number(this.valorAPagar) >  this.facturasCliente[this.filaSeleccionadaFactura].saldo || this.clientes[this.filaSeleccionada].valorDeuda === 0){
+    if (Number(this.valorAPagar) > this.facturasCliente[this.filaSeleccionadaFactura].saldo || this.clientes[this.filaSeleccionada].valorDeuda === 0) {
       alert(`El valor a pagar es mayor que el de la factura`);
       return;
     }
-    if(this.facturasCliente[this.filaSeleccionadaFactura].saldo <= 0){
+    if (this.facturasCliente[this.filaSeleccionadaFactura].saldo <= 0) {
       alert(`La factura con id: ${this.facturasCliente[this.filaSeleccionadaFactura].id} ya esta en paz y salvo`);
       return
     }
     let facturas: FacturaCliente[] = this.datosService.getArray('facturasC') || [];
     let indice: number = -1;
     indice = facturas.findIndex(f => this.facturasCliente[this.filaSeleccionadaFactura].id === f.id)
-    if(!indice){
-      alert(`No se encontro la factura a pagar`); 
+    if (!indice) {
+      alert(`No se encontro la factura a pagar`);
       return;
     }
 
-    if(metodoPago === 'EFECTIVO'){
+    if (metodoPago === 'EFECTIVO') {
       let transferenciaSesion: number = Number(this.datosService.getItemTemp('transferenciaSesion'));
       transferenciaSesion += Number(this.valorAPagar);
       this.datosService.setItemTemp('transferenciaSesion', transferenciaSesion);
     }
 
-    if(metodoPago === 'TRANSFERENCIA'){
+    if (metodoPago === 'TRANSFERENCIA') {
       let transferenciaSesion: number = Number(this.datosService.getItemTemp('transferenciaSesion'));
       transferenciaSesion += Number(this.valorAPagar);
       this.datosService.setItemTemp('transferenciaSesion', transferenciaSesion);
@@ -211,13 +212,13 @@ formatearMiles(event: any) {
     return
   }
 
-  abonarSaldo(metodoPago: string): void{
-    if(isNaN(Number(this.valorAPagar))){
+  abonarSaldo(metodoPago: string): void {
+    if (isNaN(Number(this.valorAPagar))) {
       alert(`El valor no es un numero`);
       return;
     }
 
-    if(Number(this.valorAPagar) > this.clientes[this.filaSeleccionada].valorDeuda || this.clientes[this.filaSeleccionada].valorDeuda === 0){
+    if (Number(this.valorAPagar) > this.clientes[this.filaSeleccionada].valorDeuda || this.clientes[this.filaSeleccionada].valorDeuda === 0) {
       alert('El valor a pagar es mayor al que debe');
       return;
     }
@@ -226,13 +227,13 @@ formatearMiles(event: any) {
     this.datosService.setArray('clientes', this.clientes);
     this.saldo -= abono;
 
-    if(metodoPago === 'EFECTIVO'){
+    if (metodoPago === 'EFECTIVO') {
       let efectivoSesion: number = Number(this.datosService.getItemTemp('efectivoSesion'));
       efectivoSesion += abono;
       this.datosService.setItemTemp('efectivoSesion', efectivoSesion);
     }
 
-    if(metodoPago === 'TRANSFERENCIA'){
+    if (metodoPago === 'TRANSFERENCIA') {
       let transferenciaSesion: number = Number(this.datosService.getItemTemp('transferenciaSesion'));
       transferenciaSesion += abono;
       this.datosService.setItemTemp('transferenciaSesion', transferenciaSesion);
@@ -240,14 +241,14 @@ formatearMiles(event: any) {
 
     let facturas: FacturaCliente[] = this.datosService.getArray('facturasC');
     let i = 0
-    while(i < facturas.length){
-      if(facturas[i].cedula === this.clientes[this.filaSeleccionada].identificacion && facturas[i].saldo > 0){
+    while (i < facturas.length) {
+      if (facturas[i].cedula === this.clientes[this.filaSeleccionada].identificacion && facturas[i].saldo > 0) {
         let guardian: number = facturas[i].saldo;
         facturas[i].saldo -= abono;
-        if(abono < guardian){
+        if (abono < guardian) {
           this.valorAPagar = '';
-        }else abono -= guardian;
-        if(abono === 0 ){
+        } else abono -= guardian;
+        if (abono === 0) {
           this.datosService.setArray('facturasC', facturas);
           this.facturasCliente = facturas.filter(f => f.cedula === this.clientes[this.filaSeleccionada].identificacion);
           this.valorAPagar = '';
@@ -264,54 +265,67 @@ formatearMiles(event: any) {
     return
   }
 
-  crearCliente(): void{
-    if(this.inpIdClienteNuevo.length < 5){
+  crearCliente(): void {
+    if (this.inpIdClienteNuevo.length < 5) {
       alert('La identificacion del cliente es menor que 4');
       return;
-    }else if(this.inpNombreClienteNuevo.length > 18 || this.inpNombreClienteNuevo.length < 4){
+    } else if (this.inpNombreClienteNuevo.length > 18 || this.inpNombreClienteNuevo.length < 4) {
       alert('El nombre del cliente no esta entre 4 y 18 caracteres');
       return;
-    }else if(this.inpIdClienteNuevo.length < 4){
+    } else if (this.inpIdClienteNuevo.length < 4) {
       alert('La cedula del nuevo cliente es muy corta');
       return;
-    }  
+    }
 
-    let clienteEncontrado: boolean = this.clientes.some(c => String(c.identificacion) === this.inpIdClienteNuevo || c.nombre === this.inpNombreClienteNuevo);
-    if(clienteEncontrado){
-      alert('Ya hay alguien con este nombre y/o cedula')
+    let clienteEncontrado: boolean = this.clientes.some(c => String(c.identificacion) === this.inpIdClienteNuevo);
+    if (clienteEncontrado) {
+      alert('Ya hay alguien con esta cedula');
       return;
     }
+    let descuento: number = this.inpDescuentoClienteNuevo.length === 0? 0: parseInt(this.inpDescuentoClienteNuevo);
+    if (descuento < 0) {
+      alert(`El descuento no puede ser negativo`);
+      return
+    }
+    
+    if(this.inpDireccionClienteNuevo.length > 25){
+      alert(`La direccion no puede superar los 25 caracteres`);
+      return;
+    }
+
     let contadorCliente: number = Number(this.datosService.getItem('contadorCliente')) || 1;
+
     let nuevoCliente: Cliente = {
       id: contadorCliente,
-      nombre: this.inpNombreClienteNuevo,
+      nombre: this.inpNombreClienteNuevo.toLocaleLowerCase(),
       identificacion: this.inpIdClienteNuevo,
       direccion: this.inpDireccionClienteNuevo,
-      valorDeuda : 0
+      descuento: descuento,
+      valorDeuda: 0
     }
 
     this.clientes.push(nuevoCliente);
-    contadorCliente ++;
+    contadorCliente++;
     this.datosService.setItem('contadorCliente', contadorCliente);
     this.datosService.setItem('clientes', this.clientes);
     this.cerrarModalCrearCliente();
     return;
   }
 
-  cerrarModalCrearCliente(): void{
+  cerrarModalCrearCliente(): void {
     this.modalCrearCliente = false;
     this.inpIdClienteNuevo = '';
     this.inpNombreClienteNuevo = '';
     return;
   }
-  
-  eliminarCliente(): void{
-    if(this.clientes[this.filaSeleccionada].valorDeuda > 0){
+
+  eliminarCliente(): void {
+    if (this.clientes[this.filaSeleccionada].valorDeuda > 0) {
       alert(`El cliente ${this.clientes[this.filaSeleccionada].nombre} tiene una deuda pendiente`)
       return;
     }
 
-    if(confirm(`Estas seguro que quieres eliminar a ${this.clientes[this.filaSeleccionada].nombre} de la lista de clientes`)){
+    if (confirm(`Estas seguro que quieres eliminar a ${this.clientes[this.filaSeleccionada].nombre} de la lista de clientes`)) {
       const fecha = new Date().toLocaleString();
       let historial: string = this.datosService.getItem('historial') || '';
       const usuarioActual: Usuario = this.datosService.getItemTemp('usuarioActual');
@@ -321,5 +335,5 @@ formatearMiles(event: any) {
       this.datosService.setArray('clientes', this.clientes);
     }
     return;
-  }                                          
+  }
 }

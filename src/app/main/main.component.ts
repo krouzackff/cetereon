@@ -6,6 +6,7 @@ import { Usuario } from '../models/usuario';
 import { FormsModule } from '@angular/forms';
 import { FacturaCliente } from '../models/factura-cliente';
 import { Prodfacturacliente } from '../models/prodfacturacliente';
+import { Cliente } from '../models/cliente';
 @Component({
   selector: 'app-main',
   standalone: true,
@@ -28,6 +29,9 @@ export class MainComponent {
 
 
   navegarAPagina(ruta: string) {
+    if(this.usuarioEnUso.rol !== 'ADMIN' && ruta === 'manage'){
+      return;
+    }
     this.router.navigate([ruta]);
   }
 
@@ -157,7 +161,7 @@ export class MainComponent {
         this.digitarNombreTienda = false;
         this.pedirNombre();
         return;
-      }
+      } 
     }
     return;
   }
@@ -273,6 +277,7 @@ export class MainComponent {
       rol: "ADMIN",
       nombre: this.inpUsuario
     }
+    
     let usuarios: Usuario[] = this.datosService.getArray('usuarios') || [];
     usuarios.push(nuevoUsuario);
     this.datosService.setArray('usuarios', usuarios)
@@ -452,6 +457,8 @@ export class MainComponent {
 
   abrirModalCaja(): void{
     this.historial = this.datosService.getItem('historial');
+    this.dineroEnCaja = Number(this.datosService.getItem('efectivoEnCaja'));
+    this.dineroEnTransferencia = Number(this.datosService.getItem('transferenciaEnCaja'));
     this.modalCaja = true;
     return;
   }
