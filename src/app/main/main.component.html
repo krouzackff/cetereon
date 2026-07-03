@@ -268,7 +268,7 @@
         <div class="caja-transferencia-container">
           <img src="credit-card-regular-full.svg" class="x" alt="">
           <h3>Transferencia</h3>
-          <h2>{{ dineroEnTransferencia | currency: 'USD': 'symbol'}}</h2>
+          <h2>{{ transferenciaEnCaja | currency: 'USD': 'symbol'}}</h2>
           <div class="movimientos-container">
             <div class="entrada-container" (click)="abrirModalIngresar('TRANSFERENCIA')">
               <img src="arrow-up-solid-full-green.svg" class="x" alt="">

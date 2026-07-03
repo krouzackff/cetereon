@@ -413,7 +413,7 @@ export class ProveerComponent implements AfterViewChecked {
         totalFactura += p.precioTotal;
       })
 
-      let contadorFacturaP: number = Number(this.datosService.getItem('contadorFacturasProveedores')) || 1;
+      let contadorFacturaP: number = Number(this.datosService.getItem('contadorFacturasP')) || 1;
       //creamos un nuevo objeto factura usando el modelo de las facturas de los proveedores
       const nuevaFactura: FacturaProveedor = {
 
@@ -426,7 +426,8 @@ export class ProveerComponent implements AfterViewChecked {
         productos : this.productosFacturaProveedor
       };
 
-      this.datosService.setItem('contadorFacturaP', contadorFacturaP + 1)
+      contadorFacturaP++;
+      this.datosService.setItem('contadorFacturaP', contadorFacturaP);
 
       const fecha = new Date().toLocaleString();
       let historial: string = this.datosService.getItem('historial') || '';

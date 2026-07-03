@@ -93,6 +93,10 @@ export class ManagerComponent {
 
   // 📤 Restaurar un módulo individual
   restaurarModulo(event: Event, key: string): void {
+    if (prompt('Digite la clave de tecnico para restaura el backup') !== 'Cetereon1029384756') {
+      alert('Clave incorrecta, no se puede restaurar el backup');
+      return;
+    }
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
 
@@ -190,6 +194,11 @@ export class ManagerComponent {
 
   // 📤 Restaurar backup global
   restaurarBackupGlobal(event: Event): void {
+    if (prompt('Digite la clave de tecnico para restaura el backup') !== 'Cetereon1029384756') {
+      alert('Clave incorrecta, no se puede restaurar el backup');
+      return;
+    }
+
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
 

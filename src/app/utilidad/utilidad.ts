@@ -7,21 +7,21 @@ import { FacturaCliente } from '../models/factura-cliente';
 import * as XLSX from 'xlsx';
 
 @Component({
-  selector: 'app-utilidad',
-  imports: [CommonModule, FormsModule],
-  templateUrl: './utilidad.html',
-  styleUrl: './utilidad.css'
+    selector: 'app-utilidad',
+    imports: [CommonModule, FormsModule],
+    templateUrl: './utilidad.html',
+    styleUrl: './utilidad.css'
 })
 export class Utilidad {
-  constructor(private datosService: DatosService){
-    this.facturas = this.datosService.getArray('facturasC') || [];
-  }
+    constructor(private datosService: DatosService) {
+        this.facturas = this.datosService.getArray('facturasC') || [];
+    }
 
-  utilidades: Prodfacturacliente[] = [];
-  facturas: FacturaCliente[] = []
+    utilidades: Prodfacturacliente[] = [];
+    facturas: FacturaCliente[] = []
 
-  desde: string = '';
-  hasta: string = '';
+    desde: string = '';
+    hasta: string = '';
 
 
     generar(): void {
@@ -31,7 +31,7 @@ export class Utilidad {
         }
 
         const fechaDesde = new Date(this.desde);
-        fechaDesde.setHours(0,0,0)
+        fechaDesde.setHours(0, 0, 0)
         const fechaHasta = new Date(this.hasta);
         fechaHasta.setHours(23, 59, 59);
 
@@ -54,7 +54,7 @@ export class Utilidad {
         facturasFiltradas.forEach(factura => {
             factura.productos.forEach(producto => {
                 const clave = `${producto.codigo}|${producto.precioVenta}|${producto.precioEncargo}`;
-                
+
                 if (mapaUtilidades.has(clave)) {
                     const existente = mapaUtilidades.get(clave)!;
                     existente.cantidad += producto.cantidad;
@@ -75,18 +75,13 @@ export class Utilidad {
         this.utilidades = Array.from(mapaUtilidades.values());
     }
 
-    // En tu componente utilidad.component.ts
-
-
-// ... resto de tu código
-
     descargarExcel(): void {
         if (this.utilidades.length === 0) {
             alert('No hay datos para exportar. Primero genere el reporte.');
             return;
         }
 
-        
+
         const datosParaExcel = this.utilidades.map((item, index) => ({
             'ID': index + 1,
             'Producto': item.nombre,
@@ -100,21 +95,21 @@ export class Utilidad {
             'Ganancia Total': (item.precioVenta - item.precioEncargo) * item.cantidad
         }));
 
-        
+
         const wb = XLSX.utils.book_new();
 
         const ws = XLSX.utils.json_to_sheet(datosParaExcel);
 
         const colWidths = [
-            { wch: 30 },   
-            { wch: 15 },   
-            { wch: 18 },   
-            { wch: 18 },    
+            { wch: 30 },
+            { wch: 15 },
             { wch: 18 },
             { wch: 18 },
-            { wch: 18 },   
-            { wch: 18 },    
-            { wch: 18 }     
+            { wch: 18 },
+            { wch: 18 },
+            { wch: 18 },
+            { wch: 18 },
+            { wch: 18 }
         ];
         ws['!cols'] = colWidths;
 
@@ -123,4 +118,22 @@ export class Utilidad {
         const nombreArchivo = `utilidades_${this.desde}_a_${this.hasta}.xlsx`;
         XLSX.writeFile(wb, nombreArchivo);
     }
+
+    // En utilidad.ts
+    obtenerSuma(campo: 'precioEncargo' | 'precioVenta' | 'cantidad'): number {
+        return this.utilidades.reduce((acumulador, item) => acumulador + item[campo], 0);
+    }
+
+    // Suma total (precio * cantidad)
+    obtenerSumaTotal(campo: 'precioEncargo' | 'precioVenta'): number {
+        return this.utilidades.reduce((acumulador, item) => acumulador + (item[campo] * item.cantidad), 0);
+    }
+
+    // Ganancia total
+    obtenerGananciaTotal(): number {
+        return this.utilidades.reduce((acumulador, item) => 
+            acumulador + (item.cantidad * item.precioVenta - item.cantidad * item.precioEncargo), 0
+        );
+    }
 }
+

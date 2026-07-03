@@ -14,7 +14,7 @@
                 <th>prec. fabrica</th>
                 <th>prec. venta</th>
                 <th>Cant. vendida</th>
-                <th>Tota prec. fab.</th>
+                <th>Total prec. fab.</th>
                 <th>Total prec. ven.</th>
                 <th>Ganancia total</th>
             </tr>
@@ -23,12 +23,22 @@
             <tr *ngFor="let utilidad of utilidades; let i = index">
                 <td>{{ i + 1 }}</td>
                 <td>{{ utilidad.nombre }}</td>
-                <td>{{ utilidad.precioEncargo }}</td>
-                <td>{{ utilidad.precioVenta }}</td>
+                <td>{{ utilidad.precioEncargo | currency: 'USD': 'symbol' }}</td>
+                <td>{{ utilidad.precioVenta | currency: 'USD': 'symbol' }}</td>
                 <td>{{ utilidad.cantidad }}</td>
-                <td>{{ utilidad.precioEncargo * utilidad.cantidad }}</td>
-                <td>{{ utilidad.precioVenta * utilidad.cantidad }}</td>
-                <td>{{ utilidad.cantidad * utilidad.precioVenta - utilidad.cantidad * utilidad.precioEncargo }}</td>
+                <td>{{ utilidad.precioEncargo * utilidad.cantidad | currency: 'USD': 'symbol' }}</td>
+                <td>{{ utilidad.precioVenta * utilidad.cantidad | currency: 'USD': 'symbol' }}</td>
+                <td>{{ utilidad.cantidad * utilidad.precioVenta - utilidad.cantidad * utilidad.precioEncargo | currency: 'USD': 'symbol' }}</td>
+            </tr>
+            <!-- Fila de totales -->
+            <tr style="font-weight: bold; background-color: #f0f0f0; border-top: 2px solid #333;">
+                <td colspan="2">TOTALES</td>
+                <td>{{ obtenerSuma('precioEncargo') | currency: 'USD': 'symbol' }}</td>
+                <td>{{ obtenerSuma('precioVenta') | currency: 'USD': 'symbol' }}</td>
+                <td>{{ obtenerSuma('cantidad') | currency: 'USD': 'symbol' }}</td>
+                <td>{{ obtenerSumaTotal('precioEncargo') | currency: 'USD': 'symbol' }}</td>
+                <td>{{ obtenerSumaTotal('precioVenta') | currency: 'USD': 'symbol' }}</td>
+                <td>{{ obtenerGananciaTotal() | currency: 'USD': 'symbol' }}</td>
             </tr>
         </tbody>
     </table>

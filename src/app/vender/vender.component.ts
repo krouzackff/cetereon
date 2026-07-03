@@ -345,18 +345,18 @@ export class VenderComponent {
       let efectivo: number = Number(this.datosService.getItemTemp('efectivoSesion')) || 0;
       efectivo += nuevaFacturaCliente.total;
       this.datosService.setItemTemp('efectivoSesion', efectivo);
-      let dineroEnCaja: number = this.datosService.getItem('dineroEnCaja') || 0;
-      dineroEnCaja += this.valorFinalPago;
-      this.datosService.setItem('dineroEnCaja', dineroEnCaja);
+      let efectivoEnCaja: number = this.datosService.getItem('efectivoEnCaja') || 0;
+      efectivoEnCaja += this.valorFinalPago;
+      this.datosService.setItem('efectivoEnCaja', efectivoEnCaja);
     }
 
     if (metodoPago === 'TRANSFERENCIA') {
       let transferencia: number = Number(this.datosService.getItemTemp('transferenciaSesion')) || 0;
       transferencia += nuevaFacturaCliente.total;
       this.datosService.setItemTemp('transferenciaSesion', transferencia);
-      let dineroEnTransferencia: number = this.datosService.getItem('dineroEnTransferencia') || 0;
-      dineroEnTransferencia -= this.valorFinalPago;
-      this.datosService.setItem('dineroEnTransferencia', dineroEnTransferencia);
+      let transferenciaEnCaja: number = this.datosService.getItem('transferenciaEnCaja') || 0;
+      transferenciaEnCaja += this.valorFinalPago;
+      this.datosService.setItem('transferenciaEnCaja', transferenciaEnCaja);
     }
 
     this.imprimirFactura(nuevaFacturaCliente);

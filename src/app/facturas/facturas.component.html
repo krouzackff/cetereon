@@ -1,37 +1,62 @@
-
-<div class="contenedor1">
+<div class="date-menu">
     <div class="dropdown-container">
-  <select 
-    id="menu-opciones" [(ngModel)]="opcionSeleccionada" (change)="cambiarOpcion()" class="dropdown">
-    <option *ngFor="let opcion of opcionesMenu; let i = index" [value]="opcion">
-      {{ opcion }}
-    </option>
-  </select>
+        <select id="menu-opciones" [(ngModel)]="opcionSeleccionada" (change)="cambiarOpcion()" class="dropdown">
+            <option *ngFor="let opcion of opcionesMenu" [value]="opcion">
+                {{ opcion }}
+            </option>
+        </select>
+    </div>
+    
+    <!-- Filtro de usuario -->
+    <div class="dropdown-container" *ngIf="mostrarFacturasVentas && opcionesUsuario.length > 0">
+        <select [(ngModel)]="usuarioSeleccionado" (change)="generar()" class="dropdown">
+            <option *ngFor="let opcion of opcionesUsuario" [value]="opcion">
+                {{ opcion }}
+            </option>
+        </select>
+    </div>
+    
+    <input type="date" [(ngModel)]="desde" (change)="generar()">
+    <input type="date" [(ngModel)]="hasta" (change)="generar()">
+    <input type="number" class="inputs" placeholder="Buscar por id" [(ngModel)]="inpId" (input)="buscarPorIdVenta()" *ngIf="opcionSeleccionada === 'Ventas'">
+    <input type="number" class="inputs" placeholder="Buscar por id" [(ngModel)]="inpId" (input)="buscarPorIdEncargo()" *ngIf="opcionSeleccionada === 'Encargos'">
+    
+    <button class="botones generar" (click)="generar()">Generar</button>
+    <button class="botones descargar" *ngIf="facturasClienteFiltradas.length > 0" (click)="descargarExcel()">
+        📥 Descargar .xlsx
+    </button>
 </div>
-</div>
-<!-- tabla de la factura de los clientes -->
+
+<!-- Tabla de facturas de clientes -->
 <div class="table-container">
     <table id="tablaVentas" *ngIf="mostrarFacturasVentas">
         <thead>
             <tr>
-                <th>id</th>
-                <th>fecha</th>
-                <th>productos</th>
-                <th>Nombre Clien.</th>
-                <th>id cliente</th>
+                <th>ID</th>
+                <th>Fecha</th>
+                <th>Productos</th>
+                <th>Cliente</th>
+                <th>Cédula</th>
+                <th>Vendedor</th>
                 <th>Total</th>
                 <th>Acciones</th>
             </tr>
         </thead>
         <tbody>
-            <tr *ngFor="let factura of facturasCliente; let i = index" (dblclick)="abrirModalProductosVentas(i)">
+            <tr *ngFor="let factura of facturasClienteFiltradas; let i = index" 
+                (dblclick)="abrirModalProductosVentas(i)">
                 <td>{{ factura.id }}</td>
                 <td>{{ factura.fecha | date:'dd/MM/yyyy HH:mm' }}</td>
                 <td>{{ factura.cantidadTotal }}</td>
                 <td>{{ factura.nombreCliente }}</td>
                 <td>{{ factura.cedula }}</td>
-                <td>{{ factura.total | currency: 'USD': 'symbol'}}</td>
-                <td><button class="botones devolucion" (click)="devolucion(i)">Devolucion</button></td>
+                <td>{{ factura.vendedor }}</td>
+                <td>{{ factura.total | currency: 'USD': 'symbol' }}</td>
+                <td>
+                    <button class="botones devolucion" (click)="devolucion(i)" [disabled]="factura.estaDevuelta">
+                        {{ factura.estaDevuelta ? 'Devuelta' : 'Devolución' }}
+                    </button>
+                </td>
             </tr>
         </tbody>
     </table>
@@ -39,7 +64,7 @@
 
 <!-- tabla de la factura de los proveedores -->
 <div class="table-container">
-    <table  id="tablaEncargos" *ngIf="mostrarFacturasProveedor">
+    <table id="tablaEncargos" *ngIf="mostrarFacturasProveedor">
         <thead>
             <tr>
                 <th>id</th>
@@ -51,7 +76,7 @@
             </tr>
         </thead>
         <tbody>
-            <tr *ngFor="let factura of facturasProveedor; let i = index" (dblclick)="abrirModalProductosEncargo(i)">
+            <tr *ngFor="let factura of facturasProveedorFiltradas; let i = index" (dblclick)="abrirModalProductosEncargo(i)">
                 <td>{{ factura.id }}</td>
                 <td>{{ factura.cantidadTotal }}</td>
                 <td>{{ factura.fecha | date:'dd/MM/yyyy HH:mm' }}</td>
@@ -66,16 +91,16 @@
     <div class="modal-content">
         <img src="x-solid-full.svg" class="icono-metrica" (click)="cerrarModalProductosEncargo()" alt="">
         <div class="table-container-p">
-                <table id="tablaProductosEncargo">
-                    <thead>
-                        <tr>
-                            <th>Producto</th>
-                            <th>Codigo</th>
-                            <th>Cantidad</th>
-                            <th>Precio total</th>
-                            <th>Precio Unitario</th>
-                        </tr>
-                    </thead>
+            <table id="tablaProductosEncargo">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Codigo</th>
+                        <th>Cantidad</th>
+                        <th>Precio total</th>
+                        <th>Precio Unitario</th>
+                    </tr>
+                </thead>
                 <tbody>
                     <tr *ngFor="let producto of prodFacturasPro">
                         <td>{{ producto.nombre }}</td>
@@ -94,17 +119,17 @@
     <div class="modal-content">
         <img src="x-solid-full.svg" class="icono-metrica" (click)="cerrarModalProductosVentas()" alt="">
         <div class="table-container-p">
-                <table id="tablaProductosEncargo">
-                    <thead>
-                        <tr>
-                            <th>Producto</th>
-                            <th>Codigo</th>
-                            <th>Cantidad</th>
-                            <th>Precio c/u</th>
-                            <th>Prec. total</th>
-                            <th>Prec. encargo</th>
-                        </tr>
-                    </thead>
+            <table id="tablaProductosEncargo">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Codigo</th>
+                        <th>Cantidad</th>
+                        <th>Precio c/u</th>
+                        <th>Prec. total</th>
+                        <th>Prec. encargo</th>
+                    </tr>
+                </thead>
                 <tbody>
                     <tr *ngFor="let producto of prodFacturasVentas">
                         <td>{{ producto.nombre }}</td>

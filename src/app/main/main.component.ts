@@ -29,7 +29,7 @@ export class MainComponent {
 
 
   navegarAPagina(ruta: string) {
-    if(this.usuarioEnUso.rol !== 'ADMIN' && ruta === 'manage'){
+    if (this.usuarioEnUso.rol !== 'ADMIN' && ruta === 'manage') {
       return;
     }
     this.router.navigate([ruta]);
@@ -63,7 +63,7 @@ export class MainComponent {
   dineroRetirando: string = '';
 
   dineroEnCaja: number = 0;
-  dineroEnTransferencia: number = 0;
+  transferenciaEnCaja: number = 0;
 
   // focos para hostListener
   focusInpUsuario: boolean = false;
@@ -94,21 +94,116 @@ export class MainComponent {
   filaSeleccionada: number = -1;
   usuarioAEliminar: string = '';
 
+  // 🔍 Verificar si hay que hacer backup diario
+  verificarBackupDiario(): void {
+    const hoy = new Date().toLocaleDateString();
+    const ultimoBackup = this.datosService.getItem('ultimoBackupDiario');
+
+    // Si no hay registro o es un día diferente
+    if (ultimoBackup !== hoy) {
+
+      // Esperar 2 segundos para que la app cargue completamente
+      setTimeout(() => {
+        this.realizarBackupDiario();
+      }, 2000);
+    } else {
+    }
+  }
+
+  // 💾 Realizar el backup diario
+  realizarBackupDiario(): void {
+    try {
+      // 1. Recolectar todos los datos
+      const modulos = ['productos', 'clientes', 'facturasC', 'facturasP', 'proveedores', 'usuarios'];
+      const backupData: { [key: string]: any } = {};
+      let totalItems = 0;
+
+      modulos.forEach(key => {
+        const data = this.datosService.getArray(key);
+        backupData[key] = data;
+        totalItems += data.length;
+      });
+
+      // 2. Incluir contadores
+      const contadores = {
+        productos: Number(this.datosService.getItem('contadorProductos')) || 1,
+        clientes: Number(this.datosService.getItem('contadorCliente')) || 1,
+        facturasC: Number(this.datosService.getItem('contadorFacturaC')) || 1,
+        facturasP: Number(this.datosService.getItem('contadorFacturaP')) || 1,
+        proveedores: Number(this.datosService.getItem('contadorProveedores')) || 1
+      };
+
+      // 3. Crear paquete de backup
+      const backupPackage = {
+        version: '1.0',
+        fecha: new Date().toLocaleString(),
+        app: 'Cetereon',
+        tipo: 'backup_automatico_diario',
+        totalItems: totalItems,
+        contadores: contadores,
+        data: backupData
+      };
+
+      // 4. Descargar el archivo
+      this.descargarBackup(backupPackage);
+
+      // 5. Registrar que ya se hizo el backup hoy
+      this.datosService.setItem('ultimoBackupDiario', new Date().toLocaleDateString());
+
+      // 6. Mostrar notificación (opcional)
+      this.mostrarNotificacionBackup(totalItems);
+
+    } catch (error) {
+      console.error('❌ Error en backup diario:', error);
+    }
+  }
+
+  // 📥 Descargar el backup
+  private descargarBackup(data: any): void {
+    const jsonString = JSON.stringify(data, null, 2);
+    const blob = new Blob([jsonString], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `backup_automatico_${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    URL.revokeObjectURL(url);
+  }
+
+  // 🔔 Mostrar notificación al usuario
+  private mostrarNotificacionBackup(totalItems: number): void {
+    // Usar la función de notificación de tu app o un alert simple
+    if (confirm(
+      `📦 Backup automático del día completado.\n\n` +
+      `📊 ${totalItems} registros guardados.\n` +
+      `📅 ${new Date().toLocaleDateString()}\n\n` +
+      `El archivo se ha descargado automáticamente.\n` +
+      `¿Deseas ver la carpeta de descargas?`
+    )) {
+      // No podemos abrir la carpeta, pero podemos mostrar un mensaje
+      alert('✅ El archivo está en tu carpeta de descargas.');
+    }
+  }
+
+
   iniciarSesion(): void {
     let usuarios: Usuario[] = this.datosService.getArray('usuarios') || [];
     if (usuarios.length === 0) {
-      if(!this.primerUsuario()){
+      if (!this.primerUsuario()) {
         return;
       }
       usuarios = this.datosService.getArray('usuarios');
       let usuarioIndice = usuarios.findIndex(u => u.usuario === this.inpUsuario);
       this.usuarioEnUso = usuarios[usuarioIndice];
-      console.log(this.usuarioEnUso);
       this.datosService.setItemTemp('usuarioActual', this.usuarioEnUso);
       this.inpUsuario = '';
       this.inpClave = '';
       this.inicioSesion = false;
-      
+
       this.inicioSesion = false;
       return;
     }
@@ -132,8 +227,8 @@ export class MainComponent {
       }, 500);
       return
     }
+    this.verificarBackupDiario();
     this.usuarioEnUso = usuarios[usuarioIndice];
-    console.log(this.usuarioEnUso);
     this.datosService.setItemTemp('usuarioActual', this.usuarioEnUso);
     this.inpUsuario = '';
     this.inpClave = '';
@@ -161,7 +256,7 @@ export class MainComponent {
         this.digitarNombreTienda = false;
         this.pedirNombre();
         return;
-      } 
+      }
     }
     return;
   }
@@ -264,10 +359,10 @@ export class MainComponent {
   }
 
   primerUsuario(): boolean {
-    if(this.inpClave.length < 4  || this.inpUsuario.length < 4){
+    if (this.inpClave.length < 4 || this.inpUsuario.length < 4) {
       alert('La clave y el usuario debe ser de al menos 4 digitos');
       return false;
-    }else if(this.inpUsuario.length > 18){
+    } else if (this.inpUsuario.length > 18) {
       alert('El usuario debe ser de menos de 18 digitos');
       return false;
     }
@@ -277,7 +372,7 @@ export class MainComponent {
       rol: "ADMIN",
       nombre: this.inpUsuario
     }
-    
+
     let usuarios: Usuario[] = this.datosService.getArray('usuarios') || [];
     usuarios.push(nuevoUsuario);
     this.datosService.setArray('usuarios', usuarios)
@@ -309,7 +404,7 @@ export class MainComponent {
   }
 
   guardarUsuarioNuevo(): void {
-    if(this.usuarioEnUso.rol !== 'ADMIN'){
+    if (this.usuarioEnUso.rol !== 'ADMIN') {
       alert(`No cuentas con los permisos de crear usuario`);
       return;
     }
@@ -332,7 +427,7 @@ export class MainComponent {
       return;
     }
 
-    if(this.usuarioNuevo.length > 18 || this.nombreNuevo.length > 18){
+    if (this.usuarioNuevo.length > 18 || this.nombreNuevo.length > 18) {
       alert('El usuario y el nombre debe ser menor a 18 digitos')
       return;
     }
@@ -376,7 +471,7 @@ export class MainComponent {
       let transferenciaEnCaja: number = Number(this.datosService.getItem('transferenciaEnCaja')) || 0;
       transferenciaEnCaja += Number(this.dineroIngresando);
       this.datosService.setItem('transferenciaEnCaja', transferenciaEnCaja);
-      
+
     }
     let historial: string = this.datosService.getItem('historial');
     const fecha = new Date().toLocaleString();
@@ -387,7 +482,7 @@ export class MainComponent {
   }
 
   retirarDinero(): void {
-    if(this.usuarioEnUso.rol !== 'ADMIN') {
+    if (this.usuarioEnUso.rol !== 'ADMIN') {
       alert('No posees los permisos para realizar esta operacion');
       return;
     }
@@ -421,7 +516,7 @@ export class MainComponent {
 
       transferenciaEnCaja -= Number(this.dineroRetirando);
       this.datosService.setItem('transferenciaEnCaja', transferenciaEnCaja);
-      this.dineroEnTransferencia = this.datosService.getItem('transferenciaEnCaja');
+      this.transferenciaEnCaja = this.datosService.getItem('transferenciaEnCaja');
     }
     let historial: string = this.datosService.getItem('historial');
     const fecha = new Date().toLocaleString();
@@ -455,21 +550,21 @@ export class MainComponent {
     return;
   }
 
-  abrirModalCaja(): void{
+  abrirModalCaja(): void {
     this.historial = this.datosService.getItem('historial');
     this.dineroEnCaja = Number(this.datosService.getItem('efectivoEnCaja'));
-    this.dineroEnTransferencia = Number(this.datosService.getItem('transferenciaEnCaja'));
+    this.transferenciaEnCaja = Number(this.datosService.getItem('transferenciaEnCaja'));
     this.modalCaja = true;
     return;
   }
-  
-  seleccionarFila(i: number):void {
+
+  seleccionarFila(i: number): void {
     this.filaSeleccionada = i;
     return;
   }
 
-  abrirModalEliminarUsuario(): void{
-    if(this.usuarioEnUso.rol !== 'ADMIN'){
+  abrirModalEliminarUsuario(): void {
+    if (this.usuarioEnUso.rol !== 'ADMIN') {
       alert(`No cuentas con los permisos necesarios`);
       return;
     }
@@ -479,26 +574,26 @@ export class MainComponent {
     return;
   }
 
-  cerrarModalEliminarUsuario(){
+  cerrarModalEliminarUsuario() {
     this.modalEliminarUsuario = false;
     this.usuarioAEliminar = '';
     return;
   }
 
-  abrirModalAdministrarUsuarios(): void{
+  abrirModalAdministrarUsuarios(): void {
     this.modalAdministrarUsuarios = true;
     this.usuarios = this.datosService.getArray('usuarios');
     return;
   }
 
-  cerrarModalAdministrarUsuario(): void{
+  cerrarModalAdministrarUsuario(): void {
     this.modalAdministrarUsuarios = false;
     this.filaSeleccionada = -1;
     return;
   }
 
-  eliminarUsuario(): void{
-    if(this.usuarios[this.filaSeleccionada].usuario === this.usuarioEnUso.usuario){
+  eliminarUsuario(): void {
+    if (this.usuarios[this.filaSeleccionada].usuario === this.usuarioEnUso.usuario) {
       alert(`No puedes borrarte a ti mismo`);
       return;
     }
