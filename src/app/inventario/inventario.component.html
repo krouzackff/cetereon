@@ -30,6 +30,7 @@
 <div class="option-table-container">
     <img src="plus-solid-full.svg" (click)="modalCrear = true" alt="Usuario" class="icono-metrica"id="iconoPrincipal">
     <img src="trash-solid-full.svg" (click)="modalEliminar = true" alt="Usuario" class="icono-metrica"id="iconoPrincipal">
+    <input type="text" class="inputs" placeholder="Buscar por nombre o codigo" [(ngModel)]="busqueda" (input)="buscarProducto()">
 </div>
 <div class="table-container">
     <table id="tablaP">
@@ -46,7 +47,7 @@
             </tr>
         </thead>
         <tbody>
-            <tr *ngFor="let producto of productos; let i = index" (dblclick)="abrirModalModificar(i)" (click)="seleccionarFila(i)" [class.seleccionada]="filaSeleccionada === i">
+            <tr *ngFor="let producto of productosFiltrados; let i = index" (dblclick)="abrirModalModificar(i)" (click)="seleccionarFila(i)" [class.seleccionada]="filaSeleccionada === i">
                 <td>{{ producto.id }}</td>
                 <td>{{ producto.nombre.toLocaleString() }}</td>
                 <td>{{  calcularTotalEncargo(producto.cantidadEncargo) | number  }}</td>

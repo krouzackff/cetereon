@@ -42,7 +42,7 @@
     <img src="trash-solid-full.svg" alt="Usuario" class="icono-metrica" id="iconoPrincipal" (click)="eliminarCliente()">
 </div>
 
-<div class="top-radius">
+<div class="table-container">
     <table class="clientes-table ">
         <thead>
             <tr>
@@ -56,11 +56,6 @@
                 <th>Acciones</th>
             </tr>
         </thead>
-    </table>
-</div>
-
-<div class="table-container">
-    <table class="clientes-table">
         <tbody>
             <tr *ngFor="let cliente of clientes; let i = index" (click)="seleccionarFila(i)"
                 [class.seleccionada]="filaSeleccionada === i">
@@ -161,7 +156,7 @@
         <label class="labels" for="">Digita el nombre</label>
         <input type="text" class="inputs inp-modal" placeholder="Nombre del cliente"
             [(ngModel)]="inpNombreClienteNuevo">
-        <label class="labels" for="">Digita el codigo</label>
+        <label class="labels" for="">Digita ced. o nit.</label>
         <input type="text" class="inputs inp-modal" placeholder="Cedula o nit del cliente"
             [(ngModel)]="inpIdClienteNuevo">
         <label for="" class="labels">Digite la direccion</label>

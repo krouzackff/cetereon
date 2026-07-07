@@ -35,7 +35,7 @@
                 <td colspan="2">TOTALES</td>
                 <td>{{ obtenerSuma('precioEncargo') | currency: 'USD': 'symbol' }}</td>
                 <td>{{ obtenerSuma('precioVenta') | currency: 'USD': 'symbol' }}</td>
-                <td>{{ obtenerSuma('cantidad') | currency: 'USD': 'symbol' }}</td>
+                <td>{{ obtenerSuma('cantidad') }}</td>
                 <td>{{ obtenerSumaTotal('precioEncargo') | currency: 'USD': 'symbol' }}</td>
                 <td>{{ obtenerSumaTotal('precioVenta') | currency: 'USD': 'symbol' }}</td>
                 <td>{{ obtenerGananciaTotal() | currency: 'USD': 'symbol' }}</td>

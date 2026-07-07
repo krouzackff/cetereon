@@ -118,8 +118,10 @@ export class ProveerComponent implements AfterViewChecked {
     if(yaExisteProd){
       alert('El Nombre o el nit del producto nuevo ya se encuentra registrado en el sistema');
     }
+    let contadorProductos: number = Number(this.datosService.getItem('contadorProductos')) || 1;
+
     const nuevoProducto: Producto = {
-      id: (productos.length === 0)? (Number(this.datosService.getItem('contadorProductos'))) + 1 : 1,
+      id: contadorProductos,
       nombre: this.nombreProductoNuevo,
       codigo: this.codigoProductoNuevo,
       precioAlPublico: Number(this.precioAlPublicoProductoNuevo),
@@ -128,7 +130,7 @@ export class ProveerComponent implements AfterViewChecked {
       precioEncargo: [],
       cantidadEncargo: []
     }; 
-    let contadorProductos: number= nuevoProducto.id;
+    contadorProductos++;
     this.datosService.setItem('contadorProductos', contadorProductos);
     
     productos.push(nuevoProducto);
@@ -269,9 +271,18 @@ export class ProveerComponent implements AfterViewChecked {
   }
 
   agregarProductoAFacturaProveedor() {
+    if(!Number.isInteger(Number(this.cantidadProducto))){
+      alert('El stock debe ser un numero entero');
+      return;
+    }
+
+    if(Number(this.cantidadProducto) <= 0){
+      alert('la cantidad debe ser mayor a 0');
+      return;
+    }
     if (!this.nombreProducto || !this.cantidadProducto || !this.precioProducto) {
-        alert('Por favor, completa todos los campos antes de agregar el producto.');
-        return;
+      alert('Por favor, completa todos los campos antes de agregar el producto.');
+      return;
     }
 
     const productos = this.datosService.getArray('productos');
@@ -309,7 +320,6 @@ export class ProveerComponent implements AfterViewChecked {
   }
   cerrarModalCrearProveedor() {
     this.modalCrearProveedor = false;
-    //var inputProveedor = document.getElementById('inputProveedor') as HTMLInputElement;
     this.focoEnProveedores = true;
     return;
   }
@@ -413,26 +423,27 @@ export class ProveerComponent implements AfterViewChecked {
         totalFactura += p.precioTotal;
       })
 
-      let contadorFacturaP: number = Number(this.datosService.getItem('contadorFacturasP')) || 1;
+      let contadorFacturasP: number = Number(this.datosService.getItem('contadorFacturasP')) || 1;
       //creamos un nuevo objeto factura usando el modelo de las facturas de los proveedores
       const nuevaFactura: FacturaProveedor = {
 
-        id : contadorFacturaP,
+        id : contadorFacturasP,
         proveedorNit : proveedorEncontrado.nit,
         nombreProveedor : proveedorEncontrado.nombre,
         fecha : new Date(),
         cantidadTotal : this.productosFacturaProveedor.length,
         total: totalFactura,
-        productos : this.productosFacturaProveedor
+        productos : this.productosFacturaProveedor,
+        estaDevuelta: false
       };
 
-      contadorFacturaP++;
-      this.datosService.setItem('contadorFacturaP', contadorFacturaP);
+      contadorFacturasP++;
+      this.datosService.setItem('contadorFacturasP', contadorFacturasP);
 
       const fecha = new Date().toLocaleString();
       let historial: string = this.datosService.getItem('historial') || '';
       const usuarioActual: Usuario = this.datosService.getItemTemp('usuarioActual');
-      historial = `El usuario: ${usuarioActual.usuario} ha proveido la factura ID: ${contadorFacturaP}  ${fecha}\n${historial}.`;
+      historial = `El usuario: ${usuarioActual.usuario} ha proveido la factura ID: ${contadorFacturasP}  ${fecha}\n${historial}.`;
       this.datosService.setItem('historial', historial);
 
       facturasP.push(nuevaFactura);
@@ -544,6 +555,11 @@ export class ProveerComponent implements AfterViewChecked {
         i++;
     }
     return false
+  }
+
+  eliminarProductoDeLaFactura(i: number): void{
+    this.productosFacturaProveedor.splice(i, 1);
+    return;
   }
 }
 

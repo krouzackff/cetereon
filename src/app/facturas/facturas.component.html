@@ -7,7 +7,7 @@
         </select>
     </div>
     
-    <!-- Filtro de usuario -->
+    <!-- Filtro de usuario para Ventas -->
     <div class="dropdown-container" *ngIf="mostrarFacturasVentas && opcionesUsuario.length > 0">
         <select [(ngModel)]="usuarioSeleccionado" (change)="generar()" class="dropdown">
             <option *ngFor="let opcion of opcionesUsuario" [value]="opcion">
@@ -15,19 +15,42 @@
             </option>
         </select>
     </div>
+
+    <!-- Filtro de proveedor para Encargos -->
+    <div class="dropdown-container" *ngIf="mostrarFacturasProveedor && opcionesProveedor.length > 0">
+        <select [(ngModel)]="proveedorSeleccionado" (change)="generar()" class="dropdown">
+            <option *ngFor="let opcion of opcionesProveedor" [value]="opcion">
+                {{ opcion }}
+            </option>
+        </select>
+    </div>
     
     <input type="date" [(ngModel)]="desde" (change)="generar()">
     <input type="date" [(ngModel)]="hasta" (change)="generar()">
-    <input type="number" class="inputs" placeholder="Buscar por id" [(ngModel)]="inpId" (input)="buscarPorIdVenta()" *ngIf="opcionSeleccionada === 'Ventas'">
-    <input type="number" class="inputs" placeholder="Buscar por id" [(ngModel)]="inpId" (input)="buscarPorIdEncargo()" *ngIf="opcionSeleccionada === 'Encargos'">
+    
+    <!-- Búsqueda por ID para Ventas -->
+    <input *ngIf="mostrarFacturasVentas" 
+           type="number" 
+           class="inputs busqueda" 
+           placeholder="Buscar por id" 
+           [(ngModel)]="inpId" 
+           (input)="buscarPorIdVenta()">
+    
+    <!-- Búsqueda por ID para Encargos -->
+    <input *ngIf="mostrarFacturasProveedor" 
+           type="number" 
+           class="inputs busqueda" 
+           placeholder="Buscar por id" 
+           [(ngModel)]="inpIdEncargo" 
+           (input)="buscarPorIdEncargo()">
     
     <button class="botones generar" (click)="generar()">Generar</button>
     <button class="botones descargar" *ngIf="facturasClienteFiltradas.length > 0" (click)="descargarExcel()">
-        📥 Descargar .xlsx
+        Descargar .xlsx
     </button>
 </div>
 
-<!-- Tabla de facturas de clientes -->
+<!-- Tabla de facturas de clientes (Ventas) -->
 <div class="table-container">
     <table id="tablaVentas" *ngIf="mostrarFacturasVentas">
         <thead>
@@ -38,6 +61,7 @@
                 <th>Cliente</th>
                 <th>Cédula</th>
                 <th>Vendedor</th>
+                <th>Met. pago</th>
                 <th>Total</th>
                 <th>Acciones</th>
             </tr>
@@ -51,6 +75,7 @@
                 <td>{{ factura.nombreCliente }}</td>
                 <td>{{ factura.cedula }}</td>
                 <td>{{ factura.vendedor }}</td>
+                <td>{{factura.metodoPago}}</td>
                 <td>{{ factura.total | currency: 'USD': 'symbol' }}</td>
                 <td>
                     <button class="botones devolucion" (click)="devolucion(i)" [disabled]="factura.estaDevuelta">
@@ -62,31 +87,34 @@
     </table>
 </div>
 
-<!-- tabla de la factura de los proveedores -->
+<!-- Tabla de facturas de proveedores (Encargos) -->
 <div class="table-container">
     <table id="tablaEncargos" *ngIf="mostrarFacturasProveedor">
         <thead>
             <tr>
-                <th>id</th>
-                <th>productos</th>
-                <th>fecha</th>
-                <th>Nombre Proveedor</th>
-                <th>Nit</th>
+                <th>ID</th>
+                <th>Fecha</th>
+                <th>Productos</th>
+                <th>Proveedor</th>
+                <th>NIT</th>
                 <th>Total</th>
             </tr>
         </thead>
         <tbody>
-            <tr *ngFor="let factura of facturasProveedorFiltradas; let i = index" (dblclick)="abrirModalProductosEncargo(i)">
+            <tr *ngFor="let factura of facturasProveedorFiltradas; let i = index" 
+                (dblclick)="abrirModalProductosEncargo(i)">
                 <td>{{ factura.id }}</td>
-                <td>{{ factura.cantidadTotal }}</td>
                 <td>{{ factura.fecha | date:'dd/MM/yyyy HH:mm' }}</td>
+                <td>{{ factura.cantidadTotal }}</td>
                 <td>{{ factura.nombreProveedor }}</td>
                 <td>{{ factura.proveedorNit }}</td>
-                <td>{{ factura.total }}</td>
+                <td>{{ factura.total | currency: 'USD': 'symbol' }}</td>
             </tr>
         </tbody>
     </table>
 </div>
+
+<!-- Modal Productos Encargo -->
 <div *ngIf="modalProductosEncargo" class="modal-backdrop">
     <div class="modal-content">
         <img src="x-solid-full.svg" class="icono-metrica" (click)="cerrarModalProductosEncargo()" alt="">
@@ -95,10 +123,10 @@
                 <thead>
                     <tr>
                         <th>Producto</th>
-                        <th>Codigo</th>
+                        <th>Código</th>
                         <th>Cantidad</th>
-                        <th>Precio total</th>
                         <th>Precio Unitario</th>
+                        <th>Precio Total</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -106,28 +134,29 @@
                         <td>{{ producto.nombre }}</td>
                         <td>{{ producto.codigo }}</td>
                         <td>{{ producto.cantidad }}</td>
-                        <td>{{ producto.precioTotal | currency: 'USD' : 'symbol'}}</td>
-                        <td>{{ producto.precioUnitario | currency: 'USD': 'symbol'}}
-                        </td>
+                        <td>{{ producto.precioUnitario | currency: 'USD': 'symbol' }}</td>
+                        <td>{{ producto.precioTotal | currency: 'USD': 'symbol' }}</td>
                     </tr>
                 </tbody>
             </table>
         </div>
     </div>
 </div>
+
+<!-- Modal Productos Ventas -->
 <div *ngIf="modalProductosVentas" class="modal-backdrop">
     <div class="modal-content">
         <img src="x-solid-full.svg" class="icono-metrica" (click)="cerrarModalProductosVentas()" alt="">
         <div class="table-container-p">
-            <table id="tablaProductosEncargo">
+            <table id="tablaProductosVentas">
                 <thead>
                     <tr>
                         <th>Producto</th>
-                        <th>Codigo</th>
+                        <th>Código</th>
                         <th>Cantidad</th>
                         <th>Precio c/u</th>
-                        <th>Prec. total</th>
-                        <th>Prec. encargo</th>
+                        <th>Precio Total</th>
+                        <th>Precio Encargo</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -135,10 +164,9 @@
                         <td>{{ producto.nombre }}</td>
                         <td>{{ producto.codigo }}</td>
                         <td>{{ producto.cantidad }}</td>
-                        <td>{{ producto.precioVenta | currency: 'USD': 'symbol'}}</td>
-                        <td>{{ (producto.precioVenta * producto.cantidad) | currency: 'USD': 'symbol'}}</td>
-                        <td>{{ producto.precioEncargo |currency: 'USD': 'symbol'}}
-                        </td>
+                        <td>{{ producto.precioVenta | currency: 'USD': 'symbol' }}</td>
+                        <td>{{ (producto.precioVenta * producto.cantidad) | currency: 'USD': 'symbol' }}</td>
+                        <td>{{ producto.precioEncargo | currency: 'USD': 'symbol' }}</td>
                     </tr>
                 </tbody>
             </table>

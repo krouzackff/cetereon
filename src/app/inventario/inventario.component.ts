@@ -19,8 +19,10 @@ export class InventarioComponent {
 
   proveedores: Proveedor[] = []; 
   productos: Producto[] = [];
+  productosFiltrados: Producto[] = [];
   constructor(private datosService: DatosService){
     this.productos = this.datosService.getArray('productos');
+    this.productosFiltrados = [...this.productos];
     this.proveedores = this.datosService.getArray('proveedores');
     this.contarProductosAgotados();
     this.contarProductosAgotandose();
@@ -51,6 +53,10 @@ export class InventarioComponent {
   productosAgotandose: number = 0;
   productosAgotados: number = 0;
   productosCercaMin: number = 0;
+
+  diferenciaARestar: number = 0;
+
+  busqueda: string = '';
 
   @ViewChildren('sugerenciaItem') elementosSugerencia!: QueryList<ElementRef>;
 
@@ -83,8 +89,17 @@ export class InventarioComponent {
   }
 
   modificarProducto(){
+    const usuarioActual = this.datosService.getItemTemp('usuarioActual');
+    if(usuarioActual.rol !== 'ADMIN'){
+      alert('Solo un administrador puede modificar productos');
+      return;
+    }
+    
     if(this.verificarDatosEstenCorrectos()){
       if(confirm('Todos los datos de esta pantalla sobreescribiran los datos de este producto. Esta seguro de esta accion?')){
+        if(Number(this.inpStock) !== this.productos[this.filaSeleccionada].cantidadEncargo.reduce((total, prod) => prod + total, 0)){
+          this.modificarStock();
+        }
         this.productos[this.filaSeleccionada].nombre = this.inpNombre;
         this.productos[this.filaSeleccionada].precioAlPublico = Number(this.inpPrecioVenta);
 
@@ -93,10 +108,56 @@ export class InventarioComponent {
 
         this.productos[this.filaSeleccionada].codigo = this.inpCodigo;
         this.datosService.setArray('productos', this.productos)
+        
+        return
       }
     }
-    
     this.cerrarModalModificar();
+    return;
+  }
+
+  modificarStock(): void{
+    if(this.productos[this.filaSeleccionada].cantidadEncargo.length === 0){
+      alert('En esta ocasion no se puede modificar el stock de este producto porque no tiene encargos asociados. Para modificar el stock de este producto, primero debe crear un encargo para este producto');
+      this.modalModificarProducto = false;
+      return;
+    }
+    if(!Number.isInteger(Number(this.inpStock))){
+      alert('El stock debe ser un numero entero');
+      return;
+    }
+    if(Number(this.inpStock) < 0){
+      alert('El stock no puede ser negativo');
+      return;
+    }
+    if(this.inpStock === ''){
+      alert('ElStock no puede estar vacio');
+      this.modalModificarProducto = false;
+      return;
+    }
+
+    let stockActual: number = this.productos[this.filaSeleccionada].cantidadEncargo.reduce((total, prod) => prod + total, 0);
+    
+    //caso añadir stock
+    if(Number(this.inpStock) > stockActual){
+      let diferencia: number = Number(this.inpStock) - stockActual;
+      this.productos[this.filaSeleccionada].cantidadEncargo[0] += diferencia;
+    }else{// caso restar stock
+      this.diferenciaARestar = stockActual - Number(this.inpStock); // se utiliza una variable global para llamarse de manera recursiva por si falta restar stock en otro encargo
+      if(this.diferenciaARestar >= this.productos[this.filaSeleccionada].cantidadEncargo[0]){
+        this.diferenciaARestar -= this.productos[this.filaSeleccionada].cantidadEncargo[0];
+        this.productos[this.filaSeleccionada].precioEncargo.pop();
+        this.productos[this.filaSeleccionada].cantidadEncargo.pop();
+        if(this.diferenciaARestar > 0){
+          this.modificarStock();
+        }
+      }else{
+        this.productos[this.filaSeleccionada].cantidadEncargo[0] -= this.diferenciaARestar;
+        this.diferenciaARestar = 0;
+      }
+    }
+    this.datosService.setArray('productos', this.productos);
+
     return;
   }
 
@@ -205,6 +266,7 @@ export class InventarioComponent {
     const yaExisteProd = this.productos.some(p =>  p.nombre === this.nombreProductoNuevo || String(p.codigo) === this.codigoProductoNuevo);
     if(yaExisteProd){
       alert('El Nombre o el nit del producto nuevo ya se encuentra registrado en el sistema');
+      return;
     }
 
     let contadorProductos: number = (Number(this.datosService.getItem('contadorProductos'))) || 1;
@@ -230,5 +292,11 @@ export class InventarioComponent {
     this.precioAlPublicoProductoNuevo = '';
     this.inputStockMin = '';
     this.modalCrear = false;
+  }
+
+  buscarProducto(): void{
+    let texto = this.busqueda.toLowerCase().trim();
+    this.productosFiltrados = this.productos.filter(p => p.nombre.toLowerCase().includes(texto) || p.codigo.toLowerCase().includes(texto));
+    return;
   }
 }

@@ -293,10 +293,10 @@ export class ClientesComponent {
       return;
     }
 
-    let contadorCliente: number = Number(this.datosService.getItem('contadorCliente')) || 1;
+    let contadorClientes: number = Number(this.datosService.getItem('contadorClientes')) || 1;
 
     let nuevoCliente: Cliente = {
-      id: contadorCliente,
+      id: contadorClientes,
       nombre: this.inpNombreClienteNuevo.toLocaleLowerCase(),
       identificacion: this.inpIdClienteNuevo,
       direccion: this.inpDireccionClienteNuevo,
@@ -305,8 +305,8 @@ export class ClientesComponent {
     }
 
     this.clientes.push(nuevoCliente);
-    contadorCliente++;
-    this.datosService.setItem('contadorCliente', contadorCliente);
+    contadorClientes++;
+    this.datosService.setItem('contadorClientes', contadorClientes);
     this.datosService.setItem('clientes', this.clientes);
     this.cerrarModalCrearCliente();
     return;
@@ -320,6 +320,12 @@ export class ClientesComponent {
   }
 
   eliminarCliente(): void {
+    const usuario: Usuario = this.datosService.getItemTemp('usuarioActual')
+    if(usuario.rol !== 'ADMIN'){
+      alert('No cuentas con los permisos para eliminar un cliente');
+      return
+    }
+
     if (this.clientes[this.filaSeleccionada].valorDeuda > 0) {
       alert(`El cliente ${this.clientes[this.filaSeleccionada].nombre} tiene una deuda pendiente`)
       return;

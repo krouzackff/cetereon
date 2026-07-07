@@ -10,11 +10,10 @@
 
 .table-container{
     background:#fff;
-    border-bottom-left-radius:15px;
-    border-bottom-right-radius:15px;
+    border-radius: 15px;
     overflow:auto;
     box-shadow:0 10px 30px rgba(0,0,0,.08);
-    max-height:50vh;
+    max-height:55vh;
     border: 1px solid rgba(0,0,0,0.05);
     width: 100%;
 

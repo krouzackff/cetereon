@@ -31,7 +31,12 @@ export class MainComponent {
   navegarAPagina(ruta: string) {
     if (this.usuarioEnUso.rol !== 'ADMIN' && ruta === 'manage') {
       return;
+    }else if(ruta === 'info'){
+      if(!confirm('Si prosigues a este apartado se borrara el progreso no guardado')){
+        return;
+      }
     }
+
     this.router.navigate([ruta]);
   }
 

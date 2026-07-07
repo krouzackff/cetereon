@@ -27,7 +27,7 @@ export class ManagerComponent {
   // Mapeo de módulos a sus contadores correspondientes
   private contadores: { [key: string]: string } = {
     productos: 'contadorProductos',
-    clientes: 'contadorCliente',
+    clientes: 'contadorClientes',
     facturasC: 'contadorFacturaC',
     facturasP: 'contadorFacturaP',
     proveedores: 'contadorProveedores'

@@ -132,7 +132,7 @@
                 </tr>
             </thead>
             <tbody>
-                <tr *ngFor="let producto of productosFacturaProveedor">
+                <tr *ngFor="let producto of productosFacturaProveedor; let i = index" (dblclick)="eliminarProductoDeLaFactura(i)">
                     <td>{{ producto.cantidad }}</td>
                     <td>{{ producto.nombre }}</td>
                     <td>{{ producto.precioTotal | currency: 'USD' : 'symbol'}}</td>

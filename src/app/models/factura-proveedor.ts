@@ -8,4 +8,5 @@ export interface FacturaProveedor {
     cantidadTotal: number;
     total: number;
     productos: Prodfacturaproveedor[];
+    estaDevuelta: boolean;
 }

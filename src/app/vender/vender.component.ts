@@ -129,7 +129,7 @@ export class VenderComponent {
 
   seleccionarCliente(client: Cliente) {
     this.clienteObj = client;
-    this.cliente = client.nombre;
+    this.cliente = client.nombre + " " + client.identificacion;
     this.sugerencias = [];
     this.indiceActivo = 0;
     this.focoEnCliente = false;
@@ -245,6 +245,15 @@ export class VenderComponent {
   }
 
   agregarProducto() {
+    if (!Number.isInteger(Number(this.cantidadProductoV))) {
+      alert('La cantidad debe ser un numero entero');
+      return;
+    }
+
+    if (Number(this.cantidadProductoV) <= 0) {
+      alert('la cantidad debe ser mayor a 0');
+      return;
+    }
     if (!this.nombreProducto || !this.cantidadProductoV) {
       alert('Por favor, completa todos los campos antes de agregar el producto.');
       return;
@@ -286,6 +295,18 @@ export class VenderComponent {
 
   }
 
+  limpiarClienteObj(): void{
+    this.clienteObj = {
+        descuento: 0,
+        id: 0,
+        direccion: '',
+        identificacion: '0',
+        nombre: '',
+        valorDeuda: 0
+      }
+    return;
+  }
+
   finalizarVenta(metodoPago: string) {
     if (this.productosFacturaCliente.length === 0) {
       alert('No hay productos en la venta');
@@ -295,16 +316,23 @@ export class VenderComponent {
     const clientes: Cliente[] = this.datosService.getArray('clientes') || [];
     let indiceCliente: number = -1;
 
-
+    if (clientes.length === 0) {
+      this.limpiarClienteObj();
+    }
 
     if (this.cliente.length > 0) {
-      indiceCliente = clientes.findIndex(c => c.nombre === this.cliente);
-      if (indiceCliente === -1) {
+
+      indiceCliente = clientes.findIndex(c => c.identificacion === this.clienteObj.identificacion);
+      let texto: string = this.clienteObj.nombre + " " + this.clienteObj.identificacion;
+
+      if (indiceCliente === -1 || texto !== this.cliente) {
         let clienteHTML = document.querySelector('#inputCliente') as HTMLInputElement;
         this.cliente = '';
         clienteHTML.focus();
-        alert('No se encontro el cliente')
+        alert(`No se encontro al cliente ${this.cliente}`)
         this.cliente = '';
+        this.limpiarClienteObj();
+        this.modalMetodoPago = false;
         return;
       }
     }
@@ -338,7 +366,7 @@ export class VenderComponent {
     if (metodoPago === 'SALDO') {
       clientes[indiceCliente].valorDeuda += nuevaFacturaCliente.total;
       this.datosService.setArray('clientes', clientes);
-      nuevaFacturaCliente.saldo = this.inpValorFactura;
+      nuevaFacturaCliente.saldo = this.valorFinalPago;
     }
 
     if (metodoPago === 'EFECTIVO') {
@@ -456,19 +484,7 @@ export class VenderComponent {
   }
 
   abrirModalMetodoPago(): void {
-    const clientes: Cliente[] = this.datosService.getArray('clientes') || [];
-    if (this.cliente.length === 0) {
-      this.valorFinalPago = this.inpValorFactura;
-    }else if (this.cliente.length > 0) {
-      let i = clientes.some(c => c.nombre === this.cliente)
-      if (i) {
-        this.valorFinalPago = this.inpValorFactura * (1 - (this.clienteObj.descuento / 100));
-      } else {
-        alert(`No se encontro al cliente`)
-        this.cliente = "";
-        return;
-      }
-    }
+    this.valorFinalPago = this.inpValorFactura * (1 - (this.clienteObj.descuento / 100));
     this.modalMetodoPago = true;
     return;
   }

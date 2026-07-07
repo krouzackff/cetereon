@@ -5,6 +5,7 @@ import { DatosService } from '../servicios/datos.service';
 import { Prodfacturacliente } from '../models/prodfacturacliente';
 import { FacturaCliente } from '../models/factura-cliente';
 import * as XLSX from 'xlsx';
+import { Usuario } from '../models/usuario';
 
 @Component({
     selector: 'app-utilidad',
@@ -25,6 +26,12 @@ export class Utilidad {
 
 
     generar(): void {
+        const usuario: Usuario = this.datosService.getItemTemp('usuarioActual');
+        if(usuario.rol !== 'ADMIN'){
+            alert('Solo los administradores pueden generar reportes de utilidades');
+            return;
+        }
+
         if (!this.desde || !this.hasta) {
             alert('Debe seleccionar un rango de fechas');
             return;
@@ -52,24 +59,26 @@ export class Utilidad {
         const mapaUtilidades = new Map<string, Prodfacturacliente>();
 
         facturasFiltradas.forEach(factura => {
-            factura.productos.forEach(producto => {
-                const clave = `${producto.codigo}|${producto.precioVenta}|${producto.precioEncargo}`;
+            if(!factura.estaDevuelta){
+                factura.productos.forEach(producto => {
+                    const clave = `${producto.codigo}|${producto.precioVenta}|${producto.precioEncargo}`;
 
-                if (mapaUtilidades.has(clave)) {
-                    const existente = mapaUtilidades.get(clave)!;
-                    existente.cantidad += producto.cantidad;
-                    // El nombre puede tomar el más reciente o el primero (opcional)
-                    existente.nombre = producto.nombre; // Actualizar al último nombre
-                } else {
-                    mapaUtilidades.set(clave, {
-                        nombre: producto.nombre,
-                        codigo: producto.codigo,
-                        cantidad: producto.cantidad,
-                        precioEncargo: producto.precioEncargo,
-                        precioVenta: producto.precioVenta
-                    });
-                }
-            });
+                    if (mapaUtilidades.has(clave)) {
+                        const existente = mapaUtilidades.get(clave)!;
+                        existente.cantidad += producto.cantidad;
+                        // El nombre puede tomar el más reciente o el primero (opcional)
+                        existente.nombre = producto.nombre; // Actualizar al último nombre
+                    } else {
+                        mapaUtilidades.set(clave, {
+                            nombre: producto.nombre,
+                            codigo: producto.codigo,
+                            cantidad: producto.cantidad,
+                            precioEncargo: producto.precioEncargo,
+                            precioVenta: producto.precioVenta
+                        });
+                    }
+                });
+            }
         });
 
         this.utilidades = Array.from(mapaUtilidades.values());

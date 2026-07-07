@@ -22,14 +22,16 @@
       <button class="btnUser" (click)="abrirModalUsuarioActivo()"><img src="user-regular-full-white.svg" alt="Usuario"
           class="icono">{{usuarioEnUso.nombre}}</button>
     </div>
+
     <div name="divAjustador" style="width: 5vw;"></div>
     <div class="divNombreTienda"> <img src="bag-shopping-solid-full.svg" alt="Usuario" class="icono"
         id="iconoPrincipal">{{nombreTienda}}</div>
     <div class="divHerramientas">
       <button class="botones btnHelp" (click)="abrirModalCaja()"><img src="cash-register-solid-full.svg" alt="Caja"
           class="herramientaIconos"></button>
-      <button class="botones btnCaja"><img src="question-solid-full.svg" alt="Caja" class="herramientaIconos"></button>
-      <button class="botones manage"> <img src="gear-solid-full.svg" (click)="navegarAPagina('manage')" class="herramientaIconos" alt=""></button>
+      <button class="botones btnCaja" (click)="navegarAPagina('info')"><img src="question-solid-full.svg" alt="Caja" class="herramientaIconos"></button>
+      <button class="botones manage"> <img src="gear-solid-full.svg" (click)="navegarAPagina('manage')"
+          class="herramientaIconos" alt=""></button>
     </div>
   </div>
 
@@ -113,9 +115,10 @@
         </div>
 
       </div>
-      
+
       <button (click)="verVentas()" class="botones botonVerVentas">Ver tus ventas</button>
-      <button class="botones boton-administrar-usuarios" (click)="abrirModalAdministrarUsuarios()">Administrar Usuarios</button>
+      <button class="botones boton-administrar-usuarios" (click)="abrirModalAdministrarUsuarios()">Administrar
+        Usuarios</button>
       <button (click)="editarClaveUsuarioEnUso()" class="botones botonEditarInformacion">Editar tu clave</button>
       <button (click)="cerrarSesion()" class="botones botonCerrarSesion">Cerrar sesion</button>
     </div>
@@ -315,8 +318,10 @@
   <div class="modal-content">
     <img src="x-solid-full.svg" class="x" alt="" (click)="cerrarModalAdministrarUsuario()">
     <div class="option-dashboard">
-      <img src="user-plus-solid-full.svg" alt="Usuario" class="icono" id="usuarioPlus" (click)="modalCrearUsuario = true">
-      <img src="trash-solid-full.svg" alt="Usuario" class="icono" id="usuarioPlus" (click)="abrirModalEliminarUsuario()">
+      <img src="user-plus-solid-full.svg" alt="Usuario" class="icono" id="usuarioPlus"
+        (click)="modalCrearUsuario = true">
+      <img src="trash-solid-full.svg" alt="Usuario" class="icono" id="usuarioPlus"
+        (click)="abrirModalEliminarUsuario()">
     </div>
     <div class="table-container">
       <table>
@@ -328,7 +333,8 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let usuario of usuarios; let i = index;" (click)="seleccionarFila(i)" [class.seleccionada]="filaSeleccionada === i">
+          <tr *ngFor="let usuario of usuarios; let i = index;" (click)="seleccionarFila(i)"
+            [class.seleccionada]="filaSeleccionada === i">
             <td>{{ usuario.nombre }}</td>
             <td>{{ usuario.usuario }}</td>
             <td>{{ usuario.rol }}</td>
