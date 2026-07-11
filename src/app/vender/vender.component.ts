@@ -59,6 +59,8 @@ export class VenderComponent {
   productosFacturaCliente: Prodfacturacliente[] = [];
   inpValorFactura: number = 0;
 
+  mensajeAlerta: string = '';
+  modalAlerta: boolean = false;
 
   @ViewChildren('sugerenciaItem') elementosSugerencia!: QueryList<ElementRef>;
 
@@ -186,30 +188,30 @@ export class VenderComponent {
 
   crearCliente() {
     if (!this.inpNombreClienteNuevo || !this.inpIdClienteNuevo) {
-      alert('Por favor, completa todos los campos del cliente.');
+      this.alerta('Por favor, completa todos los campos del cliente.');
       return;
     }
 
     if (this.inpNombreClienteNuevo.length > 18 || this.inpNombreClienteNuevo.length < 4) {
-      alert('El nombre no esta entre 18 y 4 caracteres');
+      this.alerta('El nombre no esta entre 18 y 4 caracteres');
       return;
     }
 
     const clientes: Cliente[] = this.datosService.getArray('clientes') || [];
     let clienteEncontrado: boolean = clientes.some(c => String(c.identificacion) === this.inpIdClienteNuevo);
     if (clienteEncontrado) {
-      alert('Ya hay otro cliente con esta cedula');
+      this.alerta('Ya hay otro cliente con esta cedula');
       return;
     }
 
     let descuento: number = this.inpDescuentoClienteNuevo.length === 0 ? 0 : parseInt(this.inpDescuentoClienteNuevo);
     if (descuento < 0) {
-      alert(`El descuento no puede ser negativo`);
+      this.alerta(`El descuento no puede ser negativo`);
       return
     }
 
     if (this.inpDireccionClienteNuevo.length > 25) {
-      alert(`La direccion no puede superar los 25 caracteres`);
+      this.alerta(`La direccion no puede superar los 25 caracteres`);
       return;
     }
 
@@ -246,16 +248,16 @@ export class VenderComponent {
 
   agregarProducto() {
     if (!Number.isInteger(Number(this.cantidadProductoV))) {
-      alert('La cantidad debe ser un numero entero');
+      this.alerta('La cantidad debe ser un numero entero');
       return;
     }
 
     if (Number(this.cantidadProductoV) <= 0) {
-      alert('la cantidad debe ser mayor a 0');
+      this.alerta('la cantidad debe ser mayor a 0');
       return;
     }
     if (!this.nombreProducto || !this.cantidadProductoV) {
-      alert('Por favor, completa todos los campos antes de agregar el producto.');
+      this.alerta('Por favor, completa todos los campos antes de agregar el producto.');
       return;
     }
 
@@ -263,12 +265,12 @@ export class VenderComponent {
     const productoEncontrado: Producto | undefined = productos.find(p => p.nombre === this.nombreProducto);
 
     if (!productoEncontrado) {
-      alert('Este producto no esta registrado en el sistema, verifica su nombre o codigo')
+      this.alerta('Este producto no esta registrado en el sistema, verifica su nombre o codigo')
       return;
     }
     const existencia = this.existenciaProducto(productoEncontrado)
     if (existencia < Number(this.cantidadProductoV)) {
-      alert(`La cantidad que solicita el cliente no se tiene en existencia solo hay ${existencia} en existencia.`);
+      this.alerta(`La cantidad que solicita el cliente no se tiene en existencia solo hay ${existencia} en existencia.`);
       return
     }
 
@@ -309,7 +311,7 @@ export class VenderComponent {
 
   finalizarVenta(metodoPago: string) {
     if (this.productosFacturaCliente.length === 0) {
-      alert('No hay productos en la venta');
+      this.alerta('No hay productos en la venta');
       return;
     }
 
@@ -329,7 +331,7 @@ export class VenderComponent {
         let clienteHTML = document.querySelector('#inputCliente') as HTMLInputElement;
         this.cliente = '';
         clienteHTML.focus();
-        alert(`No se encontro al cliente ${this.cliente}`)
+        this.alerta(`No se encontro al cliente ${this.cliente}`)
         this.cliente = '';
         this.limpiarClienteObj();
         this.modalMetodoPago = false;
@@ -338,7 +340,7 @@ export class VenderComponent {
     }
 
     if (metodoPago === 'SALDO' && indiceCliente === -1) {
-      alert('Elige un cliente para anexarle la factura');
+      this.alerta('Elige un cliente para anexarle la factura');
       this.modalMetodoPago = false;
       return;
     }
@@ -455,7 +457,7 @@ export class VenderComponent {
           factura.productos.push(nuevoPF);
           this.datosService.setArray('productos', productos);
           i++;
-        } else alert('error no se encontro el producto al formalizar')
+        } else this.alerta('error no se encontro el producto al formalizar')
       }
     }
 
@@ -492,5 +494,17 @@ export class VenderComponent {
   cambiarCliente(): void {
     console.log(`${this.sugerenciasCliente}`);
     return;
+  }
+
+  cerrarModalAlerta(): void {
+    this.modalAlerta = false;
+    this.mensajeAlerta = '';
+    return
+  }
+
+  alerta(alerta: string): void {
+    this.mensajeAlerta = alerta;
+    this.modalAlerta = true;
+    return
   }
 }

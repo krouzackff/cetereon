@@ -9,6 +9,61 @@ import { CommonModule } from '@angular/common';
   styleUrl: './developer-info.css',
 })
 export class DeveloperInfoComponent implements OnInit {
+
+  legalText = `
+  ⚖️ AVISO LEGAL - DERECHOS RESERVADOS
+
+  Este software es propiedad intelectual de ANDRES DAVID RAMIREZ PAEZ 
+  y se encuentra protegido por las leyes de propiedad intelectual 
+  y derechos de autor.
+
+  © ${new Date().getFullYear()} Andres David Ramirez Paez. Todos los derechos reservados.
+
+  PROHIBICIONES:
+  • Queda estrictamente prohibida la distribución, copia, reproducción, 
+    modificación, ingeniería inversa, descompilación o cualquier otra 
+    forma de explotación no autorizada de este software.
+
+  • No está permitido el uso de este software en sistemas o equipos 
+    sin la correspondiente licencia de uso otorgada por el titular 
+    de los derechos.
+
+  • La redistribución no autorizada de este software, ya sea total 
+    o parcial, constituye un delito penal y civil.
+
+  CONSECUENCIAS LEGALES:
+  Cualquier persona o entidad que distribuya, utilice o posea 
+  copias no autorizadas de este software será responsable ante 
+  la ley por:
+
+  1. Violación de derechos de autor (Ley 23 de 1982 - Colombia)
+  2. Infracción a la propiedad intelectual (Decisión 351 de 1993 - CAN)
+  3. Competencia desleal (Ley 256 de 1996 - Colombia)
+  4. Delitos informáticos (Ley 1273 de 2009 - Colombia)
+
+  Las sanciones pueden incluir:
+  • Multas económicas significativas
+  • Procesos penales con penas de prisión
+  • Indemnizaciones por daños y perjuicios
+  • Embargo de equipos y bienes
+
+  RESPONSABILIDAD:
+  El titular de los derechos no se hace responsable por el uso 
+  indebido, daños o perjuicios derivados de la utilización no 
+  autorizada de este software.
+
+  El usuario acepta que el uso no autorizado de este software 
+  es bajo su propio riesgo y responsabilidad, eximiendo al 
+  desarrollador de cualquier responsabilidad civil o penal.
+
+  CUALQUIER INTENTO DE ELUDIR ESTAS PROHIBICIONES SERÁ 
+  PERSeguido CON TODA LA RIGUROSIDAD DE LA LEY.
+
+  Para obtener una licencia legal de uso:
+  📧 fcandres@gmail.com
+  📱 +57 318 486 2612
+`;
+
   
   developer = {
     nombre: 'Andres',

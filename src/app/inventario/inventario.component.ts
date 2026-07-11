@@ -17,10 +17,10 @@ export class InventarioComponent {
   modalEliminar: boolean = false;
   modalCrear: boolean = false;
 
-  proveedores: Proveedor[] = []; 
+  proveedores: Proveedor[] = [];
   productos: Producto[] = [];
   productosFiltrados: Producto[] = [];
-  constructor(private datosService: DatosService){
+  constructor(private datosService: DatosService) {
     this.productos = this.datosService.getArray('productos');
     this.productosFiltrados = [...this.productos];
     this.proveedores = this.datosService.getArray('proveedores');
@@ -29,7 +29,7 @@ export class InventarioComponent {
     this.contarProductosCercaMin();
   }
 
-  inpNombre: string='';
+  inpNombre: string = '';
   inpPrecioVenta: string = '';
   inpStock: string = '';
   inpProveedor: string = '';
@@ -40,9 +40,9 @@ export class InventarioComponent {
   nombreProductoNuevo: string = '';
   codigoProductoNuevo: string = '';
   precioAlPublicoProductoNuevo: string = '';
-  inputStockMin: string ='';
+  inputStockMin: string = '';
 
-  filaSeleccionada:number = 0;
+  filaSeleccionada: number = 0;
 
   focoEnProveedores: boolean = false;
   indiceActivo: number = 0;
@@ -58,9 +58,12 @@ export class InventarioComponent {
 
   busqueda: string = '';
 
+  mensajeAlerta: string = '';
+  modalAlerta: boolean = false;
+
   @ViewChildren('sugerenciaItem') elementosSugerencia!: QueryList<ElementRef>;
 
-  abrirModalModificar(indice: number){
+  abrirModalModificar(indice: number) {
     this.filaSeleccionada = -1;
     this.filaSeleccionada = indice;
     this.modalModificarProducto = true;
@@ -73,31 +76,31 @@ export class InventarioComponent {
     this.inpStockMinimo = String(this.productos[indice].stockMin);
 
     this.inpCodigo = String(this.productos[indice].codigo);
-    
+
   }
 
-  cerrarModalModificar(){
+  cerrarModalModificar() {
     this.modalModificarProducto = false;
   }
-  
 
-  eliminar(){
+
+  eliminar() {
     this.productos.splice(this.filaSeleccionada, 1);
     this.datosService.setArray('productos', this.productos)
     this.modalEliminar = false;
     return;
   }
 
-  modificarProducto(){
+  modificarProducto() {
     const usuarioActual = this.datosService.getItemTemp('usuarioActual');
-    if(usuarioActual.rol !== 'ADMIN'){
-      alert('Solo un administrador puede modificar productos');
+    if (usuarioActual.rol !== 'ADMIN') {
+      this.alerta('Solo un administrador puede modificar productos');
       return;
     }
-    
-    if(this.verificarDatosEstenCorrectos()){
-      if(confirm('Todos los datos de esta pantalla sobreescribiran los datos de este producto. Esta seguro de esta accion?')){
-        if(Number(this.inpStock) !== this.productos[this.filaSeleccionada].cantidadEncargo.reduce((total, prod) => prod + total, 0)){
+
+    if (this.verificarDatosEstenCorrectos()) {
+      if (confirm('Todos los datos de esta pantalla sobreescribiran los datos de este producto. Esta seguro de esta accion?')) {
+        if (Number(this.inpStock) !== this.productos[this.filaSeleccionada].cantidadEncargo.reduce((total, prod) => prod + total, 0)) {
           this.modificarStock();
         }
         this.productos[this.filaSeleccionada].nombre = this.inpNombre;
@@ -108,7 +111,7 @@ export class InventarioComponent {
 
         this.productos[this.filaSeleccionada].codigo = this.inpCodigo;
         this.datosService.setArray('productos', this.productos)
-        
+
         return
       }
     }
@@ -116,42 +119,42 @@ export class InventarioComponent {
     return;
   }
 
-  modificarStock(): void{
-    if(this.productos[this.filaSeleccionada].cantidadEncargo.length === 0){
-      alert('En esta ocasion no se puede modificar el stock de este producto porque no tiene encargos asociados. Para modificar el stock de este producto, primero debe crear un encargo para este producto');
+  modificarStock(): void {
+    if (this.productos[this.filaSeleccionada].cantidadEncargo.length === 0) {
+      this.alerta('En esta ocasion no se puede modificar el stock de este producto porque no tiene encargos asociados. Para modificar el stock de este producto, primero debe crear un encargo para este producto');
       this.modalModificarProducto = false;
       return;
     }
-    if(!Number.isInteger(Number(this.inpStock))){
-      alert('El stock debe ser un numero entero');
+    if (!Number.isInteger(Number(this.inpStock))) {
+      this.alerta('El stock debe ser un numero entero');
       return;
     }
-    if(Number(this.inpStock) < 0){
-      alert('El stock no puede ser negativo');
+    if (Number(this.inpStock) < 0) {
+      this.alerta('El stock no puede ser negativo');
       return;
     }
-    if(this.inpStock === ''){
-      alert('ElStock no puede estar vacio');
+    if (this.inpStock === '') {
+      this.alerta('ElStock no puede estar vacio');
       this.modalModificarProducto = false;
       return;
     }
 
     let stockActual: number = this.productos[this.filaSeleccionada].cantidadEncargo.reduce((total, prod) => prod + total, 0);
-    
+
     //caso añadir stock
-    if(Number(this.inpStock) > stockActual){
+    if (Number(this.inpStock) > stockActual) {
       let diferencia: number = Number(this.inpStock) - stockActual;
       this.productos[this.filaSeleccionada].cantidadEncargo[0] += diferencia;
-    }else{// caso restar stock
+    } else {// caso restar stock
       this.diferenciaARestar = stockActual - Number(this.inpStock); // se utiliza una variable global para llamarse de manera recursiva por si falta restar stock en otro encargo
-      if(this.diferenciaARestar >= this.productos[this.filaSeleccionada].cantidadEncargo[0]){
+      if (this.diferenciaARestar >= this.productos[this.filaSeleccionada].cantidadEncargo[0]) {
         this.diferenciaARestar -= this.productos[this.filaSeleccionada].cantidadEncargo[0];
         this.productos[this.filaSeleccionada].precioEncargo.pop();
         this.productos[this.filaSeleccionada].cantidadEncargo.pop();
-        if(this.diferenciaARestar > 0){
+        if (this.diferenciaARestar > 0) {
           this.modificarStock();
         }
-      }else{
+      } else {
         this.productos[this.filaSeleccionada].cantidadEncargo[0] -= this.diferenciaARestar;
         this.diferenciaARestar = 0;
       }
@@ -161,16 +164,16 @@ export class InventarioComponent {
     return;
   }
 
-  verificarDatosEstenCorrectos(): boolean{
-    if(!this.proveedores.some(p => p.nombre === this.inpProveedor)){
-      alert('El proveedor que digitaste no existe');
+  verificarDatosEstenCorrectos(): boolean {
+    if (!this.proveedores.some(p => p.nombre === this.inpProveedor)) {
+      this.alerta('El proveedor que digitaste no existe');
       return false;
     }
     let i = 0;
-    while(i < this.productos.length){
-      if(this.productos[i].codigo === this.inpCodigo){
-        if(i !== this.filaSeleccionada){
-          alert('El codigo ya esta asociado otro producto')
+    while (i < this.productos.length) {
+      if (this.productos[i].codigo === this.inpCodigo) {
+        if (i !== this.filaSeleccionada) {
+          this.alerta('El codigo ya esta asociado otro producto')
           return false;
         }
       }
@@ -206,37 +209,37 @@ export class InventarioComponent {
     }
   }
 
- @HostListener('document:click', ['$event'])onDocumentClick(event: MouseEvent){
-  const target = event.target as HTMLElement;
-  if(!target.closest('.inputs') && !target.closest('.lista-sugerencias')){
-    this.focoEnProveedores = false;
-    
-  } 
- }
+  @HostListener('document:click', ['$event']) onDocumentClick(event: MouseEvent) {
+    const target = event.target as HTMLElement;
+    if (!target.closest('.inputs') && !target.closest('.lista-sugerencias')) {
+      this.focoEnProveedores = false;
 
- seleccionarProveedor(proveedor: Proveedor) {
+    }
+  }
+
+  seleccionarProveedor(proveedor: Proveedor) {
     this.inpProveedor = proveedor.nombre;
     this.sugerencias = [];
     this.indiceActivo = 0;
   }
 
-  seleccionarFila(indice: number){
+  seleccionarFila(indice: number) {
     this.filaSeleccionada = indice;
   }
 
-  abrirModalModificarB(){
+  abrirModalModificarB() {
     this.abrirModalModificar(this.filaSeleccionada);
   }
 
   calcularTotalEncargo(cantidadEncargo: number[]): number {
-      return cantidadEncargo.reduce((sum, element) => sum + element, 0);
+    return cantidadEncargo.reduce((sum, element) => sum + element, 0);
   }
 
-  contarProductosAgotandose(): void{
+  contarProductosAgotandose(): void {
     this.productosAgotandose = this.productos.filter(p => (p.cantidadEncargo.reduce((total, productos) => productos + total, 0)) < p.stockMin).length;
   }
 
-  contarProductosCercaMin(): void{
+  contarProductosCercaMin(): void {
     this.productosCercaMin = this.productos.filter(p => {
       const existenciaTotal = p.cantidadEncargo.reduce((total, prod) => prod + total, 0);
       const limiteCercano = p.stockMin + 5;
@@ -244,34 +247,34 @@ export class InventarioComponent {
     }).length;
   }
 
-  contarProductosAgotados(): void{
+  contarProductosAgotados(): void {
     this.productosAgotados = this.productos.filter(p => (p.cantidadEncargo.reduce((total, productos) => productos + total, 0)) === 0).length
   }
 
   guardarProductoDesdeModal() {
     if (!this.nombreProductoNuevo || !this.codigoProductoNuevo) {
-      alert('Por favor, completa todos los campos del producto.');
+      this.alerta('Por favor, completa todos los campos del producto.');
       return;
     }
     try {
       if (isNaN(Number(this.codigoProductoNuevo)) || isNaN(Number(this.precioAlPublicoProductoNuevo))) {
-      alert('El código y el precio deben ser números válidos.');
-      return;
-    }
+        this.alerta('El código y el precio deben ser números válidos.');
+        return;
+      }
     } catch (error) {
-      alert('Error al procesar los datos del producto. Asegúrate de que el código y el precio sean números válidos.');
+      this.alerta('Error al procesar los datos del producto. Asegúrate de que el código y el precio sean números válidos.');
       return;
     }
 
-    const yaExisteProd = this.productos.some(p =>  p.nombre === this.nombreProductoNuevo || String(p.codigo) === this.codigoProductoNuevo);
-    if(yaExisteProd){
-      alert('El Nombre o el nit del producto nuevo ya se encuentra registrado en el sistema');
+    const yaExisteProd = this.productos.some(p => p.nombre === this.nombreProductoNuevo || String(p.codigo) === this.codigoProductoNuevo);
+    if (yaExisteProd) {
+      this.alerta('El Nombre o el nit del producto nuevo ya se encuentra registrado en el sistema');
       return;
     }
 
     let contadorProductos: number = (Number(this.datosService.getItem('contadorProductos'))) || 1;
     const nuevoProducto: Producto = {
-      id: contadorProductos ,
+      id: contadorProductos,
       nombre: this.nombreProductoNuevo,
       codigo: this.codigoProductoNuevo,
       precioAlPublico: Number(this.precioAlPublicoProductoNuevo),
@@ -279,12 +282,13 @@ export class InventarioComponent {
       stockMin: Number(this.inputStockMin) || 0,
       precioEncargo: [],
       cantidadEncargo: []
-    }; 
+    };
     contadorProductos++;
     this.datosService.setItem('contadorProductos', contadorProductos);
-    
+
     this.productos.push(nuevoProducto);
-    
+    this.productosFiltrados.push(nuevoProducto);
+
     this.datosService.setArray('productos', this.productos);
 
     this.nombreProductoNuevo = '';
@@ -294,9 +298,22 @@ export class InventarioComponent {
     this.modalCrear = false;
   }
 
-  buscarProducto(): void{
+  buscarProducto(): void {
     let texto = this.busqueda.toLowerCase().trim();
     this.productosFiltrados = this.productos.filter(p => p.nombre.toLowerCase().includes(texto) || p.codigo.toLowerCase().includes(texto));
     return;
   }
+
+  cerrarModalAlerta(): void {
+    this.modalAlerta = false;
+    this.mensajeAlerta = '';
+    return
+  }
+
+  alerta(alerta: string): void {
+    this.mensajeAlerta = alerta;
+    this.modalAlerta = true;
+    return
+  }
+
 }

@@ -85,6 +85,11 @@ export class ProveerComponent implements AfterViewChecked {
   modalEditarProveedor: boolean = false;
 
   filaSeleccionada: number = -1;
+
+  mensajeAlerta: string = ''
+  modalAlerta: boolean = false;
+
+  total: number = 0
   
   abrirModal() {
     this.mostrarModal = true;
@@ -97,26 +102,26 @@ export class ProveerComponent implements AfterViewChecked {
   //esto funcion para guardar un producto nuevo desde el modal
   guardarProductoDesdeModal() {
     if(this.nombreProductoNuevo.length > 20){
-      alert('El nombre del producto debe ser menor de 21 caracteres')
+      this.alerta('El nombre del producto debe ser menor de 21 caracteres')
     }
 
     if (!this.nombreProductoNuevo || !this.codigoProductoNuevo) {
-      alert('Por favor, completa todos los campos del producto.');
+      this.alerta('Por favor, completa todos los campos del producto.');
       return;
     }
     try {
       if (isNaN(Number(this.codigoProductoNuevo)) || isNaN(Number(this.precioAlPublicoProductoNuevo))) {
-      alert('El código y el precio deben ser números válidos.');
+      this.alerta('El código y el precio deben ser números válidos.');
       return;
     }
     } catch (error) {
-      alert('Error al procesar los datos del producto. Asegúrate de que el código y el precio sean números válidos.');
+      this.alerta('Error al procesar los datos del producto. Asegúrate de que el código y el precio sean números válidos.');
       return;
     }
     const productos = this.datosService.getArray('productos');
     const yaExisteProd = productos.some(p =>  p.nombre === this.nombreProductoNuevo || p.codigo === this.codigoProductoNuevo);
     if(yaExisteProd){
-      alert('El Nombre o el nit del producto nuevo ya se encuentra registrado en el sistema');
+      this.alerta('El Nombre o el nit del producto nuevo ya se encuentra registrado en el sistema');
     }
     let contadorProductos: number = Number(this.datosService.getItem('contadorProductos')) || 1;
 
@@ -272,16 +277,16 @@ export class ProveerComponent implements AfterViewChecked {
 
   agregarProductoAFacturaProveedor() {
     if(!Number.isInteger(Number(this.cantidadProducto))){
-      alert('El stock debe ser un numero entero');
+      this.alerta('El stock debe ser un numero entero');
       return;
     }
 
     if(Number(this.cantidadProducto) <= 0){
-      alert('la cantidad debe ser mayor a 0');
+      this.alerta('la cantidad debe ser mayor a 0');
       return;
     }
     if (!this.nombreProducto || !this.cantidadProducto || !this.precioProducto) {
-      alert('Por favor, completa todos los campos antes de agregar el producto.');
+      this.alerta('Por favor, completa todos los campos antes de agregar el producto.');
       return;
     }
 
@@ -305,6 +310,7 @@ export class ProveerComponent implements AfterViewChecked {
         const inputProducto = document.getElementById('inputNombreProducto') as HTMLInputElement;
         this.focoEnProductos = true;
         inputProducto.focus();
+        this.calcularTotal();
         return;
     } else {
         if (confirm('El producto no existe o no se digito la referencia correcta. ¿Desea crearlo?')) {
@@ -339,16 +345,16 @@ export class ProveerComponent implements AfterViewChecked {
 
   guardarProveedorDesdeModal() {
     if (!this.nombreProveedorNuevo) {
-      alert('Por favor, completa todos los campos del proveedor.');
+      this.alerta('Por favor, completa todos los campos del proveedor.');
       return;
     }
     try {
       if (isNaN(Number(this.nitProveedorNuevo)) || isNaN(Number(this.telefonoProveedorNuevo))) {
-      alert('El NIT y el teléfono deben ser números válidos.');
+      this.alerta('El NIT y el teléfono deben ser números válidos.');
       return;
     }
     } catch (error) {
-      alert('Error al procesar los datos del proveedor. Asegúrate de que el NIT y el teléfono sean números válidos.');
+      this.alerta('Error al procesar los datos del proveedor. Asegúrate de que el NIT y el teléfono sean números válidos.');
       return;
     }
 
@@ -398,19 +404,19 @@ export class ProveerComponent implements AfterViewChecked {
   
   finalizarFacturaProveedor() {
     if (this.productosFacturaProveedor.length === 0) {
-      alert('No hay productos en la factura. Por favor, agrega al menos un producto antes de guardar.');
+      this.alerta('No hay productos en la factura. Por favor, agrega al menos un producto antes de guardar.');
       return;
     }
 
     if (!this.inputProveedor) {
-      alert('Por favor, selecciona un proveedor.');
+      this.alerta('Por favor, selecciona un proveedor.');
       return;
     }
 
     //encontramos el nuestro y lo copiaremos
     const proveedorIndex = this.proveedores.findIndex(p => p.nombre === this.inputProveedor);
     if (proveedorIndex === -1) {
-      alert('Proveedor no encontrado. Verifica la información.');
+      this.alerta('Proveedor no encontrado. Verifica la información.');
       return;
     }else{
       const proveedorEncontrado = this.proveedores[proveedorIndex];
@@ -461,6 +467,7 @@ export class ProveerComponent implements AfterViewChecked {
       });
 
       this.datosService.setArray('productos', productos);
+      this.total = 0;
 
       // Limpiar los campos después de guardar
       this.productosFacturaProveedor = [];
@@ -508,7 +515,7 @@ export class ProveerComponent implements AfterViewChecked {
     );
 
     if (existe) {
-      alert('El proveedor que estás tratando de ingresar usa datos (nombre o NIT) de un proveedor ya existente');
+      this.alerta('El proveedor que estás tratando de ingresar usa datos (nombre o NIT) de un proveedor ya existente');
     }
 
     return existe;
@@ -551,7 +558,7 @@ export class ProveerComponent implements AfterViewChecked {
     let i = 0;
     while(i < this.proveedores.length){
       if((this.correoProveedorEditable === this.proveedores[this.filaSeleccionada].correo && this.correoProveedorEditable !== '') ||  this.nombreProveedorEditable === this.proveedores[this.filaSeleccionada].nombre || this.nitProveedorEditable === this.proveedores[this.filaSeleccionada].nit || this.nitProveedorEditable === this.proveedores[this.filaSeleccionada].nit)
-        alert(`Alguno de los datos ya se encuentran presente en otro proveedor`)
+        this.alerta(`Alguno de los datos ya se encuentran presente en otro proveedor`)
         i++;
     }
     return false
@@ -559,6 +566,24 @@ export class ProveerComponent implements AfterViewChecked {
 
   eliminarProductoDeLaFactura(i: number): void{
     this.productosFacturaProveedor.splice(i, 1);
+    this.calcularTotal();
+    return;
+  }
+
+  cerrarModalAlerta(): void{
+    this.modalAlerta = false;
+    this.mensajeAlerta = '';
+    return
+  }
+
+  alerta(alerta: string): void{
+    this.mensajeAlerta = alerta;
+    this.modalAlerta = true;
+    return
+  }
+
+  calcularTotal(){
+    this.total = this.productosFacturaProveedor.reduce((sum, p) => sum + p.precioTotal, 0);
     return;
   }
 }

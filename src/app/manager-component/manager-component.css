@@ -13,6 +13,22 @@ h2 {
     font-size: 1.8rem;
 }
 
+.modal-content {
+  display: flex;
+  flex-direction: column;
+  background-color: white;
+  padding: 15px 20px;
+  border-radius: 30px;
+  min-width: 320px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.4);
+  text-align: center;
+  align-items: center;
+  gap: 10px;
+  z-index: 999;
+  transition: 0.3 all ease-in;
+  color: rgb(52, 52, 52);
+}
+
 .subtitle {
     color: #718096;
     margin-bottom: 30px;

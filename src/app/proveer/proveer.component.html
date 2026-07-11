@@ -5,25 +5,37 @@
         <form action="" id="formProveer">
             <div id="divInputsSuperior">
                 <div class="input-a-row">
-                    <input type="text" name="nombreProducto"  class="inputs inputLupa" id="inputNombreProducto" placeholder="Nombre del producto o cod. de barras*" [(ngModel)]="nombreProducto" (input)="buscarSugerencias()" (focus)="focoEnProductos = true; focoEnProveedores = false;" autocomplete="off">
-                    <input type="text" name="precioProducto" class="inputs" id="inputPrecioProducto" placeholder="Prec. total*" [(ngModel)]="precioProducto" (keydown.enter)="siguienteInput()" (focus)="focoEnPrecioProducto = true; focoEnProductos = false; focoEnProveedores = false;" autocomplete="off">
+                    <input type="text" name="nombreProducto" class="inputs inputLupa" id="inputNombreProducto"
+                        placeholder="Nombre del producto o cod. de barras*" [(ngModel)]="nombreProducto"
+                        (input)="buscarSugerencias()" (focus)="focoEnProductos = true; focoEnProveedores = false;"
+                        autocomplete="off">
+                    <input type="text" name="precioProducto" class="inputs" id="inputPrecioProducto"
+                        placeholder="Prec. total*" [(ngModel)]="precioProducto" (keydown.enter)="siguienteInput()"
+                        (focus)="focoEnPrecioProducto = true; focoEnProductos = false; focoEnProveedores = false;"
+                        autocomplete="off">
                 </div>
 
                 <ul *ngIf="focoEnProductos" class="lista-sugerencias">
-                    <li *ngFor="let sugerencia of sugerencias; let i = index" #sugerenciaItem [attr.tabindex]="0" [class.focused]="i === indiceActivo" (click)="seleccionarProducto(sugerencia)">
+                    <li *ngFor="let sugerencia of sugerencias; let i = index" #sugerenciaItem [attr.tabindex]="0"
+                        [class.focused]="i === indiceActivo" (click)="seleccionarProducto(sugerencia)">
                         {{ sugerencia.nombre }}
                     </li>
                     <li class="nueva-opcion" (click)="abrirModal()">+ Crear nuevo producto</li>
                 </ul>
-                
+
             </div>
-            
+
             <div class="input-a-row">
-                <input type="text" name="cantidadProducto" class="inputs" id="inputCantidad" placeholder="Cant. total*" [(ngModel)]="cantidadProducto" (focus)="focoEnCantidadProducto = true;" (keydown.enter)="agregarProductoAFacturaProveedor()" autocomplete="off">
-                <input type="text" name="proveedor" class="inputs inputLupa" id="inputProveedor" placeholder="Proveedor" [(ngModel)]="inputProveedor" (input)="buscarSugerenciasProveedor()" (focus)="focoEnProveedores = true; focoEnProductos = false" autocomplete="off">
-            </div> 
+                <input type="text" name="cantidadProducto" class="inputs" id="inputCantidad" placeholder="Cant. total*"
+                    [(ngModel)]="cantidadProducto" (focus)="focoEnCantidadProducto = true;"
+                    (keydown.enter)="agregarProductoAFacturaProveedor()" autocomplete="off">
+                <input type="text" name="proveedor" class="inputs inputLupa" id="inputProveedor" placeholder="Proveedor"
+                    [(ngModel)]="inputProveedor" (input)="buscarSugerenciasProveedor()"
+                    (focus)="focoEnProveedores = true; focoEnProductos = false" autocomplete="off">
+            </div>
             <ul *ngIf="focoEnProveedores" class="lista-sugerencias" id="listaSugerenciasProveedor">
-                <li *ngFor="let sugerencia of sugerenciasProveedores; let i = index" #sugerenciaItemProveedor [class.activo]="i === indiceActivoProveedor" (click)="seleccionarProveedor(sugerencia)">
+                <li *ngFor="let sugerencia of sugerenciasProveedores; let i = index" #sugerenciaItemProveedor
+                    [class.activo]="i === indiceActivoProveedor" (click)="seleccionarProveedor(sugerencia)">
                     {{ sugerencia.nombre }}
                 </li>
                 <li class="nueva-opcion" (click)="abrirModalCrearProveedor()">+ Crear nuevo proveedor</li>
@@ -34,23 +46,26 @@
             <div id="divIzquierdo">
 
             </div>
-            
+
             <div id="divCentradorBotonAgregar">
-                <button  class="botones btnAgregar" (click)="agregarProductoAFacturaProveedor()"> Agregar </button>
+                <button class="botones btnAgregar" (click)="agregarProductoAFacturaProveedor()"> Agregar </button>
             </div>
             <div *ngIf="mostrarModal" class="modal-backdrop">
                 <div class="modal-content">
                     <img src="x-solid-full.svg" class="icono-metrica" (click)="cerrarModal()" alt="">
                     <label class="labels" for="">Digita el nombre*</label>
-                    <input type="text" class="inputs" placeholder="Nombre del producto" [(ngModel)]="nombreProductoNuevo">
+                    <input type="text" class="inputs" placeholder="Nombre del producto"
+                        [(ngModel)]="nombreProductoNuevo">
                     <label class="labels" for="">Digita el codigo*</label>
-                    <input type="text" class="inputs" placeholder="Codigo del producto" [(ngModel)]="codigoProductoNuevo">
+                    <input type="text" class="inputs" placeholder="Codigo del producto"
+                        [(ngModel)]="codigoProductoNuevo">
                     <label class="labels" for="">Precio al publico</label>
-                    <input type="text" class="inputs" placeholder="Precio al publico (opcional)" [(ngModel)]="precioAlPublicoProductoNuevo">
+                    <input type="text" class="inputs" placeholder="Precio al publico (opcional)"
+                        [(ngModel)]="precioAlPublicoProductoNuevo">
                     <label class="labels" for="">Stock minimo</label>
                     <input type="text" class="inputs" placeholder="Stock minimo (opcional)" [(ngModel)]="inputStockMin">
-                    
-                    <button class="botonesDeBotonera" id="btnAgregar" (click)="guardarProductoDesdeModal()">Agregar</button>
+
+                    <button class="botones" id="btnEliminarProveedor" (click)="guardarProductoDesdeModal()">Agregar</button>
                 </div>
             </div>
         </div>
@@ -67,8 +82,10 @@
             <div *ngIf="modalProveedor" class="modal-content" id="indiceSuperposicionProv">
                 <img src="x-solid-full.svg" class="icono-metrica x" alt="" (click)="modalProveedor = false ">
                 <div class="menu-proveedores" style="align-self: self-start;">
-                    <img src="plus-solid-full.svg" (click)="abrirModalCrearProveedor()" alt="Usuario" class="icono-metrica">
-                    <img src="trash-solid-full.svg" (click)="modalEliminarProveedor = true" alt="Usuario" class="icono-metrica">
+                    <img src="plus-solid-full.svg" (click)="abrirModalCrearProveedor()" alt="Usuario"
+                        class="icono-metrica">
+                    <img src="trash-solid-full.svg" (click)="modalEliminarProveedor = true" alt="Usuario"
+                        class="icono-metrica">
                 </div>
 
                 <div class="tabla-container">
@@ -83,7 +100,9 @@
                             </tr>
                         </thead>
                         <tbody id="tbodytransform">
-                            <tr *ngFor="let proveedor of proveedores; let i = index;" [class.seleccionada]="filaSeleccionada === i" (click)="seleccionarProvAEliminar(i)" (dblclick)="edicionProveedor(i)">
+                            <tr *ngFor="let proveedor of proveedores; let i = index;"
+                                [class.seleccionada]="filaSeleccionada === i" (click)="seleccionarProvAEliminar(i)"
+                                (dblclick)="edicionProveedor(i)">
                                 <td>{{ proveedor.id}}</td>
                                 <td>{{ proveedor.nombre }}</td>
                                 <td>{{ proveedor.nit }}</td>
@@ -104,56 +123,73 @@
                 <label class="labels" for="">Digita el nit</label>
                 <input type="text" class="inputs" placeholder="Nit del proveedor" [(ngModel)]="nitProveedorNuevo">
                 <label class="labels" for="">Digita el telefono</label>
-                <input type="text" class="inputs" placeholder="Telefono del proveedor" [(ngModel)]="telefonoProveedorNuevo">
+                <input type="text" class="inputs" placeholder="Telefono del proveedor"
+                    [(ngModel)]="telefonoProveedorNuevo">
                 <label class="labels" for="">Digite correo del proveedor</label>
-                <input type="text" class="inputs" placeholder="Correo del proveedor (opcional)" [(ngModel)]="correoProveedorNuevo">
+                <input type="text" class="inputs" placeholder="Correo del proveedor (opcional)"
+                    [(ngModel)]="correoProveedorNuevo">
                 <button class="botones" id="btnEliminarProveedor" (click)="guardarProveedorDesdeModal()">Agregar</button>
             </div>
         </div>
 
-        
+
         <div *ngIf="modalEliminarProveedor" class="modal-backdrop">
-            <div class="modal-content"  id="modalParaEliminarProv">
+            <div class="modal-content" id="modalParaEliminarProv">
                 <img src="x-solid-full.svg" alt="" (click)="modalEliminarProveedor = false" class="icono-metrica">
                 <div>¿Estas seguro de eliminar a {{proveedores[filaSeleccionada].nombre}}?</div>
                 <button class="botones" (click)="eliminarProveedor()" id="btnEliminarProveedor">Eliminar</button>
             </div>
         </div>
     </div>
-    
+
     <div class="divTabla">
         <table class="tabla" id="tablaProd">
             <thead>
                 <tr>
                     <th>Cant.</th>
                     <th>Nombre</th>
-                    <th>Prec. tot.</th>
                     <th>prec. unit</th>
+                    <th>Prec. tot.</th>
                 </tr>
             </thead>
             <tbody>
-                <tr *ngFor="let producto of productosFacturaProveedor; let i = index" (dblclick)="eliminarProductoDeLaFactura(i)">
+                <tr *ngFor="let producto of productosFacturaProveedor; let i = index"
+                    (dblclick)="eliminarProductoDeLaFactura(i)">
                     <td>{{ producto.cantidad }}</td>
                     <td>{{ producto.nombre }}</td>
-                    <td>{{ producto.precioTotal | currency: 'USD' : 'symbol'}}</td>
                     <td>{{ producto.precioUnitario | currency: 'USD' : 'symbol'}}
                     </td>
+                    <td>{{ producto.precioTotal | currency: 'USD' : 'symbol'}}</td>
+                </tr>
+                <tr>
+                    <td colspan="3">                         Total:</td>
+                    <td>{{ total | currency: 'USD': 'symbol'}}</td>
                 </tr>
             </tbody>
         </table>
     </div>
     <div *ngIf="modalEditarProveedor" class="modal-backdrop">
-            <div class="modal-content">
-                <img src="x-solid-full.svg" alt="" (click)="modalEditarProveedor = false" class="icono-metrica">
-                <label class="labels" for="">Digita el nombre</label>
-                <input type="text" class="inputs" placeholder="Nombre del proveedor" [(ngModel)]="nombreProveedorEditable">
-                <label class="labels" for="">Digita el nit</label>
-                <input type="text" class="inputs" placeholder="Nit del proveedor" [(ngModel)]="nitProveedorEditable">
-                <label class="labels" for="">Digita el telefono</label>
-                <input type="text" class="inputs" placeholder="Telefono del proveedor" [(ngModel)]="telefonoProveedorEditable">
-                <label class="labels" for="">Digite correo del proveedor</label>
-                <input type="text" class="inputs" placeholder="Correo del proveedor (opcional)" [(ngModel)]="correoProveedorEditable">
-                <button (click)="editarProveedorDesdeModal()" class="botones" id="btnEliminarProveedor">Agregar</button>
+        <div class="modal-content">
+            <img src="x-solid-full.svg" alt="" (click)="modalEditarProveedor = false" class="icono-metrica">
+            <label class="labels" for="">Digita el nombre</label>
+            <input type="text" class="inputs" placeholder="Nombre del proveedor" [(ngModel)]="nombreProveedorEditable">
+            <label class="labels" for="">Digita el nit</label>
+            <input type="text" class="inputs" placeholder="Nit del proveedor" [(ngModel)]="nitProveedorEditable">
+            <label class="labels" for="">Digita el telefono</label>
+            <input type="text" class="inputs" placeholder="Telefono del proveedor"
+                [(ngModel)]="telefonoProveedorEditable">
+            <label class="labels" for="">Digite correo del proveedor</label>
+            <input type="text" class="inputs" placeholder="Correo del proveedor (opcional)"
+                [(ngModel)]="correoProveedorEditable">
+            <button (click)="editarProveedorDesdeModal()" class="botones" id="btnEliminarProveedor">Agregar</button>
+        </div>
+    </div>
+    <div class="modal-backdrop" *ngIf="modalAlerta">
+        <div class="modal-content">
+            <img src="x-solid-full.svg" class="icono-metrica" (click)="cerrarModalAlerta()" alt="">
+            <div class="texto-alerta">
+                {{ mensajeAlerta }}
             </div>
         </div>
+    </div>
 </div>

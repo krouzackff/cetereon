@@ -24,16 +24,19 @@ export class Utilidad {
     desde: string = '';
     hasta: string = '';
 
+    mensajeAlerta: string = '';
+    modalAlerta: boolean = false;
+
 
     generar(): void {
         const usuario: Usuario = this.datosService.getItemTemp('usuarioActual');
-        if(usuario.rol !== 'ADMIN'){
-            alert('Solo los administradores pueden generar reportes de utilidades');
+        if (usuario.rol !== 'ADMIN') {
+            this.alerta('Solo los administradores pueden generar reportes de utilidades');
             return;
         }
 
         if (!this.desde || !this.hasta) {
-            alert('Debe seleccionar un rango de fechas');
+            this.alerta('Debe seleccionar un rango de fechas');
             return;
         }
 
@@ -50,7 +53,7 @@ export class Utilidad {
         console.log(facturasFiltradas);
 
         if (facturasFiltradas.length === 0) {
-            alert('No hay facturas en el rango seleccionado');
+            this.alerta('No hay facturas en el rango seleccionado');
             this.utilidades = [];
             return;
         }
@@ -59,7 +62,7 @@ export class Utilidad {
         const mapaUtilidades = new Map<string, Prodfacturacliente>();
 
         facturasFiltradas.forEach(factura => {
-            if(!factura.estaDevuelta){
+            if (!factura.estaDevuelta) {
                 factura.productos.forEach(producto => {
                     const clave = `${producto.codigo}|${producto.precioVenta}|${producto.precioEncargo}`;
 
@@ -86,7 +89,7 @@ export class Utilidad {
 
     descargarExcel(): void {
         if (this.utilidades.length === 0) {
-            alert('No hay datos para exportar. Primero genere el reporte.');
+            this.alerta('No hay datos para exportar. Primero genere el reporte.');
             return;
         }
 
@@ -140,9 +143,21 @@ export class Utilidad {
 
     // Ganancia total
     obtenerGananciaTotal(): number {
-        return this.utilidades.reduce((acumulador, item) => 
+        return this.utilidades.reduce((acumulador, item) =>
             acumulador + (item.cantidad * item.precioVenta - item.cantidad * item.precioEncargo), 0
         );
+    }
+
+    cerrarModalAlerta(): void {
+        this.modalAlerta = false;
+        this.mensajeAlerta = '';
+        return
+    }
+
+    alerta(alerta: string): void {
+        this.mensajeAlerta = alerta;
+        this.modalAlerta = true;
+        return
     }
 }
 

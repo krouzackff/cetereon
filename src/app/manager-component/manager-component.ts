@@ -14,6 +14,9 @@ export class ManagerComponent {
   mensaje: string = '';
   esError: boolean = false;
 
+  mensajeAlerta: string = '';
+  modalAlerta: boolean = false;
+
   // Lista de módulos disponibles
   private modulos = ['productos', 'clientes', 'facturasC', 'facturasP', 'proveedores'];
   private nombreModulos: { [key: string]: string } = {
@@ -94,7 +97,7 @@ export class ManagerComponent {
   // 📤 Restaurar un módulo individual
   restaurarModulo(event: Event, key: string): void {
     if (prompt('Digite la clave de tecnico para restaura el backup') !== 'Cetereon1029384756') {
-      alert('Clave incorrecta, no se puede restaurar el backup');
+      this.alerta('Clave incorrecta, no se puede restaurar el backup');
       return;
     }
     const input = event.target as HTMLInputElement;
@@ -195,7 +198,7 @@ export class ManagerComponent {
   // 📤 Restaurar backup global
   restaurarBackupGlobal(event: Event): void {
     if (prompt('Digite la clave de tecnico para restaura el backup') !== 'Cetereon1029384756') {
-      alert('Clave incorrecta, no se puede restaurar el backup');
+      this.alerta('Clave incorrecta, no se puede restaurar el backup');
       return;
     }
 
@@ -301,4 +304,17 @@ export class ManagerComponent {
   }
 
   private timeout: any;
+
+  cerrarModalAlerta(): void {
+    this.modalAlerta = false;
+    this.mensajeAlerta = '';
+    return
+  }
+
+  alerta(alerta: string): void {
+    this.mensajeAlerta = alerta;
+    this.modalAlerta = true;
+    return
+  }
+
 }

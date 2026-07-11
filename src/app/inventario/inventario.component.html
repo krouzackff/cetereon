@@ -1,26 +1,31 @@
 <div class="metricas-container">
     <div class="metrica">
-        <div class="icono-container verde"><img src="soda-svgrepo-com-green.svg" alt="Usuario" class="icono-metrica"id="iconoPrincipal"></div>
+        <div class="icono-container verde"><img src="soda-svgrepo-com-green.svg" alt="Usuario" class="icono-metrica"
+                id="iconoPrincipal"></div>
         <div class="contenido-metrica">
             <div class="titulo-metrica">Productos totales</div>
             <div class="valor-metrica" style="color: #00D084;">{{productos.length}}</div>
         </div>
     </div>
     <div class="metrica">
-        <div class="icono-container naranja"><img src="soda-svgrepo-com-orange.svg" alt="Usuario" class="icono-metrica"id="iconoPrincipal"></div>
+        <div class="icono-container naranja"><img src="soda-svgrepo-com-orange.svg" alt="Usuario" class="icono-metrica"
+                id="iconoPrincipal"></div>
         <div class="contenido-metrica">
             <div class="titulo-metrica">Productos agotandose</div>
             <div class="valor-metrica" style="color: rgba(255, 184, 59, 1.00);">{{ productosAgotandose}}</div>
         </div>
     </div>
     <div class="metrica">
-        <div class="icono-container rojo"><img src="soda-svgrepo-com-red.svg" alt="Usuario" class="icono-metrica"id="iconoPrincipal"></div>
+        <div class="icono-container rojo"><img src="soda-svgrepo-com-red.svg" alt="Usuario" class="icono-metrica"
+                id="iconoPrincipal"></div>
         <div class="contenido-metrica">
             <div class="titulo-metrica">Productos agotados</div>
             <div class="valor-metrica" style="color: red;">{{ productosAgotados }}</div>
         </div>
     </div>
-    <div class="metrica"><div class="icono-container azul"><img src="soda-svgrepo-com-blue.svg" alt="Usuario" class="icono-metrica"id="iconoPrincipal"></div>
+    <div class="metrica">
+        <div class="icono-container azul"><img src="soda-svgrepo-com-blue.svg" alt="Usuario" class="icono-metrica"
+                id="iconoPrincipal"></div>
         <div class="contenido-metrica">
             <div class="titulo-metrica">Productos cerca de min.</div>
             <div class="valor-metrica" style="color: blue;">{{ productosCercaMin }}</div>
@@ -28,9 +33,11 @@
     </div>
 </div>
 <div class="option-table-container">
-    <img src="plus-solid-full.svg" (click)="modalCrear = true" alt="Usuario" class="icono-metrica"id="iconoPrincipal">
-    <img src="trash-solid-full.svg" (click)="modalEliminar = true" alt="Usuario" class="icono-metrica"id="iconoPrincipal">
-    <input type="text" class="inputs" placeholder="Buscar por nombre o codigo" [(ngModel)]="busqueda" (input)="buscarProducto()">
+    <img src="plus-solid-full.svg" (click)="modalCrear = true" alt="Usuario" class="icono-metrica" id="iconoPrincipal">
+    <img src="trash-solid-full.svg" (click)="modalEliminar = true" alt="Usuario" class="icono-metrica"
+        id="iconoPrincipal">
+    <input type="text" class="inputs" placeholder="Buscar por nombre o codigo" [(ngModel)]="busqueda"
+        (input)="buscarProducto()">
 </div>
 <div class="table-container">
     <table id="tablaP">
@@ -47,10 +54,11 @@
             </tr>
         </thead>
         <tbody>
-            <tr *ngFor="let producto of productosFiltrados; let i = index" (dblclick)="abrirModalModificar(i)" (click)="seleccionarFila(i)" [class.seleccionada]="filaSeleccionada === i">
+            <tr *ngFor="let producto of productosFiltrados; let i = index" (dblclick)="abrirModalModificar(i)"
+                (click)="seleccionarFila(i)" [class.seleccionada]="filaSeleccionada === i">
                 <td>{{ producto.id }}</td>
                 <td>{{ producto.nombre.toLocaleString() }}</td>
-                <td>{{  calcularTotalEncargo(producto.cantidadEncargo) | number  }}</td>
+                <td>{{ calcularTotalEncargo(producto.cantidadEncargo) | number }}</td>
                 <td>{{ producto.precioEncargo[0] | currency: 'USD': 'symbol'}}
                 </td>
                 <td>{{ producto.precioAlPublico | currency: 'USD' : 'symbol'}}</td>
@@ -77,13 +85,15 @@
                     <input type="text" class="inputs inpC" [(ngModel)]="inpStock">
                 </div>
             </div>
-            
+
             <div class="input-a-row">
                 <div class="pack-a">
                     <label class="labels" for="">Proveedor</label>
-                    <input type="text" class="inputs inpA inputLupa" [(ngModel)]="inpProveedor" (click)="focoEnProveedores=true;" (input)='buscarSugerencias()'>
+                    <input type="text" class="inputs inpA inputLupa" [(ngModel)]="inpProveedor"
+                        (click)="focoEnProveedores=true;" (input)='buscarSugerencias()'>
                     <ul *ngIf="focoEnProveedores" class="lista-sugerencias">
-                <li *ngFor="let sugerencia of sugerencias; let i = index" #sugerenciaItem [attr.tabindex]="0" [class.focused]="i === indiceActivo" (click)="seleccionarProveedor(sugerencia)">
+                        <li *ngFor="let sugerencia of sugerencias; let i = index" #sugerenciaItem [attr.tabindex]="0"
+                            [class.focused]="i === indiceActivo" (click)="seleccionarProveedor(sugerencia)">
                             {{ sugerencia.nombre }}
                         </li>
                     </ul>
@@ -125,10 +135,19 @@
         <label class="labels" for="">Digita el codigo*</label>
         <input type="text" class="inputs" placeholder="Codigo del producto" [(ngModel)]="codigoProductoNuevo">
         <label class="labels" for="">Precio al publico</label>
-        <input type="text" class="inputs" placeholder="Precio al publico (opcional)" [(ngModel)]="precioAlPublicoProductoNuevo">
+        <input type="text" class="inputs" placeholder="Precio al publico (opcional)"
+            [(ngModel)]="precioAlPublicoProductoNuevo">
         <label class="labels" for="">Stock minimo</label>
         <input type="text" class="inputs" placeholder="Stock minimo (opcional)" [(ngModel)]="inputStockMin">
-        
+
         <button class="botones btnAgregar" (click)="guardarProductoDesdeModal()">Agregar</button>
+    </div>
+</div>
+<div class="modal-backdrop" *ngIf="modalAlerta">
+    <div class="modal-content">
+        <img src="x-solid-full.svg" class="icono-metrica" (click)="cerrarModalAlerta()" alt="">
+        <div class="texto-alerta">
+            {{ mensajeAlerta }}
+        </div>
     </div>
 </div>

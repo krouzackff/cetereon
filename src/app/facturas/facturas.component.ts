@@ -52,6 +52,17 @@ export class FacturasComponent implements OnInit {
   proveedorSeleccionado: string = '';
   opcionesProveedor: string[] = [];
 
+  mensajeAlerta: string = '';
+  modalAlerta: boolean = false;
+  modalPrompt: boolean = false;
+  inputPrompt: string = '';
+  decision: boolean = false;
+  modalConfirm: boolean = false;
+  ruta: string = '';
+
+  indiceTabla: number = -1;
+  indexFactura: number = -1;
+
   constructor(private datosService: DatosService) {
     // cargar opciones de usuarios (vendedores)
     const usuarios: Usuario[] = this.datosService.getArray('usuarios') || [];
@@ -188,7 +199,7 @@ export class FacturasComponent implements OnInit {
   // 📥 Descargar Excel (usando los datos filtrados)
   descargarExcel(): void {
     if (this.facturasClienteFiltradas.length === 0) {
-      alert('No hay datos para exportar. Aplica los filtros primero.');
+      this.alerta('No hay datos para exportar. Aplica los filtros primero.');
       return;
     }
 
@@ -241,7 +252,7 @@ export class FacturasComponent implements OnInit {
 
     } catch (error) {
       console.error('Error al exportar Excel:', error);
-      alert('❌ Error al generar el archivo Excel');
+      this.alerta('❌ Error al generar el archivo Excel');
     }
   }
 
@@ -266,18 +277,15 @@ export class FacturasComponent implements OnInit {
     this.prodFacturasVentas = [];
   }
 
-  devolucion(i: number): void {
+  verificarDevolucion(i: number): void {
     const usuario: Usuario = this.datosService.getItemTemp('usuarioActual');
 
     const indexFactura = this.facturasCliente.findIndex(f => f.id === this.facturasClienteFiltradas[i].id)
 
     if (this.facturasCliente[indexFactura].estaDevuelta === true) {
-      alert('⚠️ Esta factura ya fue devuelta');
+      this.alerta('⚠️ Esta factura ya fue devuelta');
       return;
     }
-
-    const razon = prompt('Motivo de la devolución:') || 'Sin motivo';
-    this.facturasCliente[indexFactura].estaDevuelta = true;
 
 
     //  VERIFICAR QUE HAYA PASADO MENOS DE 30 MINUTOS
@@ -286,39 +294,58 @@ export class FacturasComponent implements OnInit {
     const diferenciaMs = fechaActual.getTime() - fechaFactura.getTime();
     const diferenciaMinutos = Math.floor(diferenciaMs / 60000); // Convertir a minutos
 
+    const vendedor: string = this.facturasCliente[indexFactura].vendedor
 
-    if (diferenciaMinutos > 30 && usuario.rol !== "ADMIN") {
-      alert(`⚠️ No se puede devolver la factura. Han pasado ${diferenciaMinutos} minutos desde la venta. Necesitas ser administrador`);
+    if (diferenciaMinutos > 5 && usuario.rol !== "ADMIN") {
+      this.alerta(`⚠️ No se puede devolver la factura. Han pasado ${diferenciaMinutos} minutos desde la venta. Necesitas ser administrador`);
       return;
     }
 
-    // confirmar devolucion
-    if (!confirm(`¿Estás seguro de devolver la factura N. ${this.facturasCliente[indexFactura].id}?`)) {
+    if (usuario.rol !== "ADMIN" && vendedor !== usuario.nombre) {
+      this.alerta(`⚠️ No se puede devolver la factura porque no eres el autor . Necesitas ser administrador`);
       return;
     }
 
+    this.prompto(i, indexFactura);
+    return;
+  }
+
+  prompto(i: number, indexFactura: number) {
+    this.modalPrompt = true;
+    this.indiceTabla = i;
+    this.indexFactura = indexFactura;
+    return;
+  }
+
+  cerrarPrompto(): void {
+    this.modalPrompt = false;
+    this.inputPrompt = '';
+    this.indiceTabla = -1;
+    this.indexFactura = -1;
+    return;
+  }
+
+  devolucion(): void {
+
+    this.facturasCliente[this.indexFactura].estaDevuelta = true;
     //verificar si la factura es a saldo para saldar al cliente
-    if (this.facturasCliente[indexFactura].saldo > 0) {
+    if (this.facturasCliente[this.indexFactura].saldo > 0) {
 
       let clientes: Cliente[] = this.datosService.getArray('clientes') || [];
-      let index = clientes.findIndex(c => c.identificacion === this.facturasCliente[indexFactura].cedula);
+      let index = clientes.findIndex(c => c.identificacion === this.facturasCliente[this.indexFactura].cedula);
 
-      if (clientes[index].valorDeuda < this.facturasCliente[indexFactura].saldo) {
-        if (confirm(`El cliente ${clientes[index].nombre} tiene una deuda menor al saldo de la factura. ¿Desea continuar y dejar la deuda en 0?`)) {
+      if (clientes[index].valorDeuda < this.facturasCliente[this.indexFactura].saldo) {
+        this.alerta(`El cliente ${clientes[index].nombre} tiene una deuda menor al saldo de la factura. se procedera a dejar la deuda del cliente en 0`);
           clientes[index].valorDeuda = 0;
-        } else {
-          alert('Devolucion cancelada por el usuario');
-          return;
-        }
-      } else {
-        clientes[index].valorDeuda -= this.facturasCliente[indexFactura].saldo;
+      }else {
+        clientes[index].valorDeuda -= this.facturasCliente[this.indexFactura].saldo;
       }
       this.datosService.setArray('clientes', clientes);
     }
 
     // devolver productos al inventario
     let productos: Producto[] = this.datosService.getArray('productos') || [];
-    this.facturasCliente[indexFactura].productos.forEach(pf => {
+    this.facturasCliente[this.indexFactura].productos.forEach(pf => {
       productos.forEach(p => {
         if (pf.codigo === p.codigo) {
           p.cantidadEncargo.push(pf.cantidad);
@@ -328,16 +355,19 @@ export class FacturasComponent implements OnInit {
 
 
     // devolver dinero segun metodo de pago
-    if (this.facturasCliente[indexFactura].metodoPago === 'EFECTIVO') {
+    if (this.facturasCliente[this.indexFactura].metodoPago === 'EFECTIVO') {
       let efectivoEnCaja: number = Number(this.datosService.getItem('efectivoEnCaja')) || 0;
-      efectivoEnCaja -= this.facturasCliente[indexFactura].total;
+      efectivoEnCaja -= this.facturasCliente[this.indexFactura].total;
       this.datosService.setItem('efectivoEnCaja', efectivoEnCaja);
-    } else if (this.facturasCliente[indexFactura].metodoPago === 'TRANSFERENCIA') {
+      this.alerta(`Se ha retirado: ${this.facturasCliente[this.indexFactura].total} de la caja de efectivo`);
+    } else if (this.facturasCliente[this.indexFactura].metodoPago === 'TRANSFERENCIA') {
       let transferenciaEnCaja: number = Number(this.datosService.getItem('transferenciaEnCaja')) || 0;
-      transferenciaEnCaja -= this.facturasCliente[indexFactura].total;
+      transferenciaEnCaja -= this.facturasCliente[this.indexFactura].total;
       this.datosService.setItem('transferenciaEnCaja', transferenciaEnCaja);
-    } else if(this.facturasCliente[indexFactura].metodoPago === 'SALDO') {
-      this.facturasCliente[indexFactura].saldo = 0;
+      this.alerta(`Se ha retirado: ${this.facturasCliente[this.indexFactura].total} de la caja de transferencias`);
+    } else if (this.facturasCliente[this.indexFactura].metodoPago === 'SALDO') {
+      this.facturasCliente[this.indexFactura].saldo = 0;
+      this.alerta('Recordatorio: Las devoluciones de facturas a saldo requieren revision, no se modifico la caja!')
     }
 
     // guardar cambios
@@ -348,12 +378,47 @@ export class FacturasComponent implements OnInit {
     const usuarioEnUso: Usuario = this.datosService.getItemTemp('usuarioActual');
     const fecha = new Date().toLocaleString();
     let historial: string = this.datosService.getItem('historial') || '';
-    historial = `El usuario: ${usuarioEnUso?.usuario || 'Sistema'} ha devuelto la factura N. ${this.facturasCliente[indexFactura].id} el ${fecha} motivo: ${razon}\n\n${historial}`;
+    let contadorHistorial: number = Number(this.datosService.getItem('contadorHistorial')) || 1;
+    historial = `${contadorHistorial}) El usuario: ${usuarioEnUso?.usuario || 'Sistema'} ha devuelto la factura N. ${this.facturasCliente[this.indexFactura].id} el ${fecha} motivo: ${this.inputPrompt}\n\n${historial}`;
     this.datosService.setItem('historial', historial);
-
+    this.cerrarPrompto();
     // refrescar lista
     this.cargarFacturasCliente();
+    contadorHistorial++;
+    this.datosService.setItem('contadorHistorial', contadorHistorial)
+    this.alerta(`✅ Factura N. ${this.facturasCliente[this.indexFactura].id} devuelta correctamente todos los productos asociados fueron devueltos`);
+  }
 
-    alert(`✅ Factura N. ${this.facturasCliente[indexFactura].id} devuelta correctamente`);
+  confirma(mensaje: string, ruta: string): void {
+    this.modalConfirm = true;
+    this.mensajeAlerta = mensaje;
+    this.ruta = ruta;
+    return
+  }
+
+  aceptar(): void {
+    this.decision = true
+    this.cerrarModalConfirma();
+    return;
+  }
+
+  cerrarModalConfirma(): void {
+    this.modalConfirm = false;
+    this.decision = false;
+    this.ruta = '';
+    this.mensajeAlerta = '';
+    return;
+  }
+
+  cerrarModalAlerta(): void {
+    this.modalAlerta = false;
+    this.mensajeAlerta = '';
+    return
+  }
+
+  alerta(alerta: string): void {
+    this.mensajeAlerta = alerta;
+    this.modalAlerta = true;
+    return
   }
 }

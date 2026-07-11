@@ -29,7 +29,8 @@
     <div class="divHerramientas">
       <button class="botones btnHelp" (click)="abrirModalCaja()"><img src="cash-register-solid-full.svg" alt="Caja"
           class="herramientaIconos"></button>
-      <button class="botones btnCaja" (click)="navegarAPagina('info')"><img src="question-solid-full.svg" alt="Caja" class="herramientaIconos"></button>
+      <button class="botones btnCaja" (click)="navegarAPagina('info')"><img src="question-solid-full.svg" alt="Caja"
+          class="herramientaIconos"></button>
       <button class="botones manage"> <img src="gear-solid-full.svg" (click)="navegarAPagina('manage')"
           class="herramientaIconos" alt=""></button>
     </div>
@@ -309,7 +310,7 @@
       <input type="text" class="input-moderno" [(ngModel)]="dineroRetirando">
       <div class="modal-footer">
         <button class="btn-cancelar" (click)="cerrarModalRetirar()">Cancelar</button>
-        <button class="btn-guardar" (click)="retirarDinero()">Ingresar</button>
+        <button class="btn-guardar" (click)="retirarDinero()">Retirar</button>
       </div>
     </div>
   </div>
@@ -351,5 +352,14 @@
     <div>Eliminar al usuario: {{ usuarioAEliminar }}?</div>
     <button (click)="eliminarUsuario()" class="botones confirmar">Eliminar</button>
     <button (click)="cerrarModalEliminarUsuario()" class="botones cancelar">Cancelar</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" *ngIf="modalAlerta">
+  <div class="modal-content">
+    <img src="x-solid-full.svg" class="icono-metrica" (click)="cerrarModalAlerta()" alt="">
+    <div class="texto-alerta">
+      {{ mensajeAlerta }}
+    </div>
   </div>
 </div>

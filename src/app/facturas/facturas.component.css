@@ -188,7 +188,7 @@
   max-width: 60vw;
   box-shadow: 0 0 10px rgba(0,0,0,0.4);
   text-align: center;
-  gap: 5px;
+  gap: 10px;
   z-index: 999;
   transition: 0.3 all ease-in;
   justify-content: center;

@@ -1,22 +1,21 @@
 import { Component, ElementRef, HostListener, ViewChild } from '@angular/core';
-import { CommonModule, NgIf } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { DatosService } from '../servicios/datos.service';
 import { Usuario } from '../models/usuario';
 import { FormsModule } from '@angular/forms';
 import { FacturaCliente } from '../models/factura-cliente';
 import { Prodfacturacliente } from '../models/prodfacturacliente';
-import { Cliente } from '../models/cliente';
 @Component({
   selector: 'app-main',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule], // Añade RouterModule aquí
+  imports: [CommonModule, RouterModule, FormsModule],
   templateUrl: './main.component.html',
   styleUrls: ['./main.component.css']
 })
 export class MainComponent {
   constructor(private router: Router, private datosService: DatosService) {
-
+    this.verificarDispositivo();
   }
   ngAfterViewInit() {
     this.pedirNombre();
@@ -31,8 +30,8 @@ export class MainComponent {
   navegarAPagina(ruta: string) {
     if (this.usuarioEnUso.rol !== 'ADMIN' && ruta === 'manage') {
       return;
-    }else if(ruta === 'info'){
-      if(!confirm('Si prosigues a este apartado se borrara el progreso no guardado')){
+    } else if (ruta === 'info') {
+      if (!confirm('Si prosigues a este apartado se borrara el progreso no guardado')) {
         return;
       }
     }
@@ -98,6 +97,9 @@ export class MainComponent {
 
   filaSeleccionada: number = -1;
   usuarioAEliminar: string = '';
+
+  mensajeAlerta: string = '';
+  modalAlerta: boolean = false;
 
   // 🔍 Verificar si hay que hacer backup diario
   verificarBackupDiario(): void {
@@ -190,7 +192,7 @@ export class MainComponent {
       `¿Deseas ver la carpeta de descargas?`
     )) {
       // No podemos abrir la carpeta, pero podemos mostrar un mensaje
-      alert('✅ El archivo está en tu carpeta de descargas.');
+      this.alerta('✅ El archivo está en tu carpeta de descargas.');
     }
   }
 
@@ -238,6 +240,7 @@ export class MainComponent {
     this.inpUsuario = '';
     this.inpClave = '';
     this.inicioSesion = false;
+    this.verificarDispositivo();
     return;
   }
 
@@ -252,7 +255,7 @@ export class MainComponent {
   }
 
   guardarNombre(): void {
-    if (this.inpNombre.length === 0) { alert('Ingresa un nombre valido'); return; }
+    if (this.inpNombre.length === 0) { this.alerta('Ingresa un nombre valido'); return; }
     let nombreTienda: string = '';
     if (this.inpNombre.length > 0) {
       if (confirm(`Guardar ${this.inpNombre} como el nombre de tu negocio`)) {
@@ -339,13 +342,13 @@ export class MainComponent {
   guardarNuevaClaveUsuarioEnUso(): void {
 
     if (this.claveEditable.length === 0) {
-      alert('Completa los campos!');
+      this.alerta('Completa los campos!');
       return;
     } else if (this.claveEditable !== this.confirmarClaveEditable) {
-      alert(`Las claves no coinciden`);
+      this.alerta(`Las claves no coinciden`);
       return;
     } else if (this.confirmarClaveEditable.length < 4) {
-      alert(`La clave debe ser de al menos 4 digitos`);
+      this.alerta(`La clave debe ser de al menos 4 digitos`);
       return;
     }
 
@@ -355,7 +358,7 @@ export class MainComponent {
         u.clave = this.claveEditable
       }
     });
-    alert('Clave actualizada exitosamente');
+    this.alerta('Clave actualizada exitosamente');
     this.datosService.setArray('usuarios', usuarios);
     this.modalEditarUsuarios = false;
     this.claveEditable = '';
@@ -365,10 +368,10 @@ export class MainComponent {
 
   primerUsuario(): boolean {
     if (this.inpClave.length < 4 || this.inpUsuario.length < 4) {
-      alert('La clave y el usuario debe ser de al menos 4 digitos');
+      this.alerta('La clave y el usuario debe ser de al menos 4 digitos');
       return false;
     } else if (this.inpUsuario.length > 18) {
-      alert('El usuario debe ser de menos de 18 digitos');
+      this.alerta('El usuario debe ser de menos de 18 digitos');
       return false;
     }
     const nuevoUsuario: Usuario = {
@@ -410,12 +413,12 @@ export class MainComponent {
 
   guardarUsuarioNuevo(): void {
     if (this.usuarioEnUso.rol !== 'ADMIN') {
-      alert(`No cuentas con los permisos de crear usuario`);
+      this.alerta(`No cuentas con los permisos de crear usuario`);
       return;
     }
 
     if (this.usuarioNuevo.length === 0 || this.nombreNuevo.length === 0 || this.contrasenaNuevo.length === 0 || this.rolSeleccionado.length === 0) {
-      alert('Complete todos los datos');
+      this.alerta('Complete todos los datos');
       return;
     }
 
@@ -423,17 +426,17 @@ export class MainComponent {
     let usuarioEncontrado: boolean = usuarios.some(u => u.usuario === this.usuarioNuevo || u.nombre === this.nombreNuevo);
 
     if (usuarioEncontrado) {
-      alert('Ya existe un registro con este nombre o usuario');
+      this.alerta('Ya existe un registro con este nombre o usuario');
       return;
     }
 
     if (this.contrasenaNuevo.length < 4) {
-      alert('La clave debe ser de al menos 4 digitos');
+      this.alerta('La clave debe ser de al menos 4 digitos');
       return;
     }
 
     if (this.usuarioNuevo.length > 18 || this.nombreNuevo.length > 18) {
-      alert('El usuario y el nombre debe ser menor a 18 digitos')
+      this.alerta('El usuario y el nombre debe ser menor a 18 digitos')
       return;
     }
 
@@ -460,12 +463,14 @@ export class MainComponent {
 
   ingresarDinero(): void {
     if (this.dineroIngresando.length === 0) {
-      alert('Ingresa un valor');
+      this.alerta('Ingresa un valor');
       return;
     } else if (isNaN(Number(this.dineroIngresando))) {
-      alert('El valor ingresado no es un numero')
+      this.alerta('El valor ingresado no es un numero')
+      return;
     } else if (Number(this.dineroIngresando) < 0) {
-      alert('Ingresa un numero positivo')
+      this.alerta('Ingresa un numero positivo')
+      return;
     }
 
     if (this.ingresandoA === 'EFECTIVO') {
@@ -479,32 +484,39 @@ export class MainComponent {
 
     }
     let historial: string = this.datosService.getItem('historial');
+    let contadorHistorial: number = Number(this.datosService.getItem('contadorHistorial')) || 1;
+
     const fecha = new Date().toLocaleString();
-    historial = `El usuario: ${this.usuarioEnUso.usuario} ha ingresado ${this.dineroIngresando} en ${this.ingresandoA} el ${fecha}\n${historial}.`;
+    historial = `${contadorHistorial}) 🔼 El usuario: ${this.usuarioEnUso.usuario} ha ingresado ${this.dineroIngresando} en ${this.ingresandoA} el ${fecha}\n${historial}.`;
     this.datosService.setItem('historial', historial);
+    contadorHistorial++;
+    this.datosService.setItem('contadorHistorial', contadorHistorial);
+    this.abrirModalCaja();
     this.cerrarModalIngresar();
     return;
   }
 
   retirarDinero(): void {
     if (this.usuarioEnUso.rol !== 'ADMIN') {
-      alert('No posees los permisos para realizar esta operacion');
+      this.alerta('No posees los permisos para realizar esta operacion');
       return;
     }
     if (this.dineroRetirando.length === 0) {
-      alert('Ingresa un valor');
+      this.alerta('Ingresa un valor');
       return;
     } else if (isNaN(Number(this.dineroRetirando))) {
-      alert('El valor ingresado no es un numero')
+      this.alerta('El valor ingresado no es un numero')
+      return;
     } else if (Number(this.dineroRetirando) < 0) {
-      alert('Ingresa un numero positivo')
+      this.alerta('Ingresa un numero positivo')
+      return;
     }
 
     if (this.retirandoDesde === 'EFECTIVO') {
       let efectivoEnCaja: number = Number(this.datosService.getItem('efectivoEnCaja')) || 0;
 
       if (efectivoEnCaja < Number(this.dineroRetirando)) {
-        alert('No hay suficiente dinero en efectivo');
+        this.alerta('No hay suficiente dinero en efectivo');
         return;
       }
 
@@ -515,18 +527,21 @@ export class MainComponent {
       let transferenciaEnCaja: number = Number(this.datosService.getItem('transferenciaEnCaja')) || 0;
 
       if (transferenciaEnCaja < Number(this.dineroRetirando)) {
-        alert('No hay suficiente dinero en transferencia');
+        this.alerta('No hay suficiente dinero en transferencia');
         return;
       }
 
       transferenciaEnCaja -= Number(this.dineroRetirando);
       this.datosService.setItem('transferenciaEnCaja', transferenciaEnCaja);
-      this.transferenciaEnCaja = this.datosService.getItem('transferenciaEnCaja');
     }
     let historial: string = this.datosService.getItem('historial');
+    let contadorHistorial: number = Number(this.datosService.getItem('contadorHistorial')) || 1;
     const fecha = new Date().toLocaleString();
-    historial = `El usuario: ${this.usuarioEnUso.usuario} ha ingresado ${this.dineroRetirando} en ${this.retirandoDesde} el ${fecha}\n${historial}`;
+    historial = `${contadorHistorial}) 🔻 El usuario: ${this.usuarioEnUso.usuario} ha retirado ${this.dineroRetirando} en ${this.retirandoDesde} el ${fecha}\n${historial}`;
     this.datosService.setItem('historial', historial);
+    contadorHistorial++;
+    this.datosService.setItem('contadorHistorial', contadorHistorial)
+    this.abrirModalCaja();
     this.cerrarModalRetirar();
     return;
   }
@@ -570,7 +585,7 @@ export class MainComponent {
 
   abrirModalEliminarUsuario(): void {
     if (this.usuarioEnUso.rol !== 'ADMIN') {
-      alert(`No cuentas con los permisos necesarios`);
+      this.alerta(`No cuentas con los permisos necesarios`);
       return;
     }
     this.modalEliminarUsuario = true
@@ -599,16 +614,100 @@ export class MainComponent {
 
   eliminarUsuario(): void {
     if (this.usuarios[this.filaSeleccionada].usuario === this.usuarioEnUso.usuario) {
-      alert(`No puedes borrarte a ti mismo`);
+      this.alerta(`No puedes borrarte a ti mismo`);
       return;
     }
     let historial: string = this.datosService.getItem('historial');
+    let contadorHistorial: number = Number(this.datosService.getItem('contadorHistorial')) || 1;
+
     const fecha = new Date().toLocaleString();
-    historial = `El usuario: ${this.usuarioEnUso.usuario} ha eliminado a ${this.usuarios[this.filaSeleccionada].nombre} el ${fecha}\n${historial}.`;
+    historial = `${contadorHistorial}) El usuario: ${this.usuarioEnUso.usuario} ha eliminado a ${this.usuarios[this.filaSeleccionada].nombre} el ${fecha}\n${historial}.`;
     this.datosService.setItem('historial', historial);
+    contadorHistorial++;
+    this.datosService.setItem('contadorHistorial', contadorHistorial)
     this.usuarios.splice(this.filaSeleccionada, 1);
     this.datosService.setArray('usuarios', this.usuarios);
     this.cerrarModalEliminarUsuario();
     return;
+  }
+
+  private generarDeviceId(): string {
+    if (window.electronAPI && window.electronAPI.isElectron) {
+      // ID real basado en MAC address + CPU + hostname (estable entre reinicios)
+      return window.electronAPI.getDeviceId();
+    }
+
+    // Fallback solo para modo navegador/desarrollo (no debería usarse en producción)
+    const uniqueString = `${navigator.userAgent}|${navigator.language}|${navigator.platform}`;
+    return this.hashString(uniqueString);
+  }
+
+  /**
+   * Genera un hash simple
+   */
+  private hashString(str: string): string {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      const char = str.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash;
+    }
+    return 'DEV-' + Math.abs(hash).toString(16).padStart(8, '0');
+  }
+
+  /**
+   * Función principal: verifica si es el dispositivo autorizado
+   */
+  esDispositivoAutorizado(): boolean {
+    const FIRST_TIME_KEY = 'first_time_use';
+    const DEVICE_ID_KEY = 'device_id';
+
+    const isFirstTime = this.datosService.getItem(FIRST_TIME_KEY);
+
+    if (isFirstTime === null || isFirstTime === undefined) {
+      // Primera vez - guardar dispositivo
+      const deviceId = this.generarDeviceId();
+      this.datosService.setItem(DEVICE_ID_KEY, deviceId);
+      this.datosService.setItem(FIRST_TIME_KEY, false);
+      return true;
+    }
+
+    const deviceIdGuardado = this.datosService.getItem(DEVICE_ID_KEY);
+    const deviceIdActual = this.generarDeviceId();
+
+    if (deviceIdGuardado !== deviceIdActual) {
+      console.warn('⚠️ Dispositivo no autorizado');
+      return false;
+    }
+
+    return true;
+  }
+
+  verificarDispositivo(): void {
+    if (!this.esDispositivoAutorizado()) {
+      this.alerta('⚠️ Este software solo puede ser utilizado en el equipo autorizado.');
+      this.inicioSesion = true;
+      this.bloquearAcceso();
+    }
+  }
+
+  /**
+   * bloquear el acceso al sistema
+   */
+  bloquearAcceso(): void {
+    sessionStorage.clear();
+    window.location.href = '/acceso-denegado';
+  }
+
+  cerrarModalAlerta(): void {
+    this.modalAlerta = false;
+    this.mensajeAlerta = '';
+    return
+  }
+
+  alerta(alerta: string): void {
+    this.mensajeAlerta = alerta;
+    this.modalAlerta = true;
+    return
   }
 }

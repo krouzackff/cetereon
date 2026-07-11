@@ -54,6 +54,12 @@ export class ClientesComponent {
   valorFormateado: string = '';
   valorNumerico: number = 0;
 
+  mensajeAlerta: string = '';
+  modalAlerta: boolean = false;
+  decision: boolean = false;
+  modalConfirm: boolean = false;
+  ruta: string = '';
+
   formatearMiles(event: any) {
     let valor = event.target.value;
     // Eliminar cualquier caracter que no sea número o punto
@@ -169,35 +175,41 @@ export class ClientesComponent {
 
   abonarFactura(metodoPago: string): void {
     if (isNaN(Number(this.valorAPagar))) {
-      alert(`El valor no es un numero`);
+      this.alerta(`El valor no es un numero`);
       return;
     }
     if (Number(this.valorAPagar) > this.facturasCliente[this.filaSeleccionadaFactura].saldo || this.clientes[this.filaSeleccionada].valorDeuda === 0) {
-      alert(`El valor a pagar es mayor que el de la factura`);
+      this.alerta(`El valor a pagar es mayor que el de la factura`);
       return;
     }
     if (this.facturasCliente[this.filaSeleccionadaFactura].saldo <= 0) {
-      alert(`La factura con id: ${this.facturasCliente[this.filaSeleccionadaFactura].id} ya esta en paz y salvo`);
+      this.alerta(`La factura con id: ${this.facturasCliente[this.filaSeleccionadaFactura].id} ya esta en paz y salvo`);
       return
     }
     let facturas: FacturaCliente[] = this.datosService.getArray('facturasC') || [];
     let indice: number = -1;
     indice = facturas.findIndex(f => this.facturasCliente[this.filaSeleccionadaFactura].id === f.id)
     if (!indice) {
-      alert(`No se encontro la factura a pagar`);
+      this.alerta(`No se encontro la factura a pagar`);
       return;
     }
 
     if (metodoPago === 'EFECTIVO') {
       let transferenciaSesion: number = Number(this.datosService.getItemTemp('transferenciaSesion'));
+      let efectivoEnCaja: number = Number(this.datosService.getItem('efectivoEnCaja'));
       transferenciaSesion += Number(this.valorAPagar);
+      efectivoEnCaja += Number(this.valorAPagar);
       this.datosService.setItemTemp('transferenciaSesion', transferenciaSesion);
+      this.datosService.setItem('efectivoEnCaja', efectivoEnCaja);
     }
 
     if (metodoPago === 'TRANSFERENCIA') {
       let transferenciaSesion: number = Number(this.datosService.getItemTemp('transferenciaSesion'));
+      let transferenciaEnCaja: number = Number(this.datosService.getItem('transferenciaEnCaja'));
+      transferenciaEnCaja += Number(this.valorAPagar);
       transferenciaSesion += Number(this.valorAPagar);
       this.datosService.setItemTemp('transferenciaSesion', transferenciaSesion);
+      this.datosService.setItem('transferenciaEnCaja', transferenciaEnCaja);
     }
 
     this.modalMetodoPagoFact = false;
@@ -214,12 +226,12 @@ export class ClientesComponent {
 
   abonarSaldo(metodoPago: string): void {
     if (isNaN(Number(this.valorAPagar))) {
-      alert(`El valor no es un numero`);
+      this.alerta(`El valor no es un numero`);
       return;
     }
 
     if (Number(this.valorAPagar) > this.clientes[this.filaSeleccionada].valorDeuda || this.clientes[this.filaSeleccionada].valorDeuda === 0) {
-      alert('El valor a pagar es mayor al que debe');
+      this.alerta('El valor a pagar es mayor al que debe');
       return;
     }
     let abono: number = Number(this.valorAPagar);
@@ -229,14 +241,20 @@ export class ClientesComponent {
 
     if (metodoPago === 'EFECTIVO') {
       let efectivoSesion: number = Number(this.datosService.getItemTemp('efectivoSesion'));
+      let efectivoEnCaja: number = Number(this.datosService.getItem('efectivoEnCaja'));
+      efectivoEnCaja += abono;
       efectivoSesion += abono;
       this.datosService.setItemTemp('efectivoSesion', efectivoSesion);
+      this.datosService.setItem('efectivoEnCaja', efectivoEnCaja);
     }
 
     if (metodoPago === 'TRANSFERENCIA') {
       let transferenciaSesion: number = Number(this.datosService.getItemTemp('transferenciaSesion'));
+      let transferenciaEnCaja: number = Number(this.datosService.getItem('transferenciaEnCaja'));
+      transferenciaEnCaja += abono;
       transferenciaSesion += abono;
       this.datosService.setItemTemp('transferenciaSesion', transferenciaSesion);
+      this.datosService.setItem('transferenciaEnCaja', transferenciaEnCaja);
     }
 
     let facturas: FacturaCliente[] = this.datosService.getArray('facturasC');
@@ -267,29 +285,29 @@ export class ClientesComponent {
 
   crearCliente(): void {
     if (this.inpIdClienteNuevo.length < 5) {
-      alert('La identificacion del cliente es menor que 4');
+      this.alerta('La identificacion del cliente es menor que 4');
       return;
     } else if (this.inpNombreClienteNuevo.length > 18 || this.inpNombreClienteNuevo.length < 4) {
-      alert('El nombre del cliente no esta entre 4 y 18 caracteres');
+      this.alerta('El nombre del cliente no esta entre 4 y 18 caracteres');
       return;
     } else if (this.inpIdClienteNuevo.length < 4) {
-      alert('La cedula del nuevo cliente es muy corta');
+      this.alerta('La cedula del nuevo cliente es muy corta');
       return;
     }
 
     let clienteEncontrado: boolean = this.clientes.some(c => String(c.identificacion) === this.inpIdClienteNuevo);
     if (clienteEncontrado) {
-      alert('Ya hay alguien con esta cedula');
+      this.alerta('Ya hay alguien con esta cedula');
       return;
     }
-    let descuento: number = this.inpDescuentoClienteNuevo.length === 0? 0: parseInt(this.inpDescuentoClienteNuevo);
+    let descuento: number = this.inpDescuentoClienteNuevo.length === 0 ? 0 : parseInt(this.inpDescuentoClienteNuevo);
     if (descuento < 0) {
-      alert(`El descuento no puede ser negativo`);
+      this.alerta(`El descuento no puede ser negativo`);
       return
     }
-    
-    if(this.inpDireccionClienteNuevo.length > 25){
-      alert(`La direccion no puede superar los 25 caracteres`);
+
+    if (this.inpDireccionClienteNuevo.length > 30) {
+      this.alerta(`La direccion no puede superar los 30 caracteres`);
       return;
     }
 
@@ -314,32 +332,81 @@ export class ClientesComponent {
 
   cerrarModalCrearCliente(): void {
     this.modalCrearCliente = false;
+    this.inpDireccionClienteNuevo = '';
+    this.inpDescuentoClienteNuevo = '0';
     this.inpIdClienteNuevo = '';
     this.inpNombreClienteNuevo = '';
     return;
   }
 
-  eliminarCliente(): void {
+  verificarEliminarCliente() {
     const usuario: Usuario = this.datosService.getItemTemp('usuarioActual')
-    if(usuario.rol !== 'ADMIN'){
-      alert('No cuentas con los permisos para eliminar un cliente');
+    if (usuario.rol !== 'ADMIN') {
+      this.alerta('No cuentas con los permisos para eliminar un cliente');
       return
     }
 
     if (this.clientes[this.filaSeleccionada].valorDeuda > 0) {
-      alert(`El cliente ${this.clientes[this.filaSeleccionada].nombre} tiene una deuda pendiente`)
+      this.alerta(`El cliente ${this.clientes[this.filaSeleccionada].nombre} tiene una deuda pendiente`)
       return;
     }
 
-    if (confirm(`Estas seguro que quieres eliminar a ${this.clientes[this.filaSeleccionada].nombre} de la lista de clientes`)) {
+    this.confirma(`Estas seguro que quieres eliminar a ${this.clientes[this.filaSeleccionada].nombre} de la lista de clientes`, 'eliminar cliente')
+
+    return;
+  }
+
+  confirma(mensaje: string, ruta: string): void {
+    this.modalConfirm = true;
+    this.mensajeAlerta = mensaje;
+    this.ruta = ruta;
+    return
+  }
+
+  aceptar(): void {
+    this.decision = true
+    if (this.ruta === 'eliminar cliente') {
+      this.eliminarCliente();
+    }
+    this.cerrarModalConfirma();
+    return;
+  }
+
+  cerrarModalConfirma(): void {
+    this.modalConfirm = false;
+    this.decision = false;
+    this.ruta = '';
+    this.mensajeAlerta = '';
+    return;
+  }
+
+  eliminarCliente(): void {
+    if (this.decision) {
       const fecha = new Date().toLocaleString();
+
       let historial: string = this.datosService.getItem('historial') || '';
+      let contadorHistorial: number = Number(this.datosService.getItem('contadorHistorial')) || 1;
       const usuarioActual: Usuario = this.datosService.getItemTemp('usuarioActual');
-      historial = `El usuario: ${usuarioActual.usuario} ha eliminado a ${this.clientes[this.filaSeleccionada].nombre}  ${fecha}\n${historial}.`;
+      historial = `${contadorHistorial}) El usuario: ${usuarioActual.usuario} ha eliminado a ${this.clientes[this.filaSeleccionada].nombre}  ${fecha}\n${historial}.`;
       this.datosService.setItem('historial', historial);
+      contadorHistorial++;
+      this.datosService.setItem('contadorHistorial', contadorHistorial)
       this.clientes.splice(this.filaSeleccionada, 1);
       this.datosService.setArray('clientes', this.clientes);
     }
     return;
   }
+
+  cerrarModalAlerta(): void {
+    this.modalAlerta = false;
+    this.mensajeAlerta = '';
+    return
+  }
+
+  alerta(alerta: string): void {
+    this.mensajeAlerta = alerta;
+    this.modalAlerta = true;
+    return
+  }
+
 }

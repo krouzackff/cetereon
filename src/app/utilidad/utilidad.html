@@ -28,7 +28,8 @@
                 <td>{{ utilidad.cantidad }}</td>
                 <td>{{ utilidad.precioEncargo * utilidad.cantidad | currency: 'USD': 'symbol' }}</td>
                 <td>{{ utilidad.precioVenta * utilidad.cantidad | currency: 'USD': 'symbol' }}</td>
-                <td>{{ utilidad.cantidad * utilidad.precioVenta - utilidad.cantidad * utilidad.precioEncargo | currency: 'USD': 'symbol' }}</td>
+                <td>{{ utilidad.cantidad * utilidad.precioVenta - utilidad.cantidad * utilidad.precioEncargo | currency:
+                    'USD': 'symbol' }}</td>
             </tr>
             <!-- Fila de totales -->
             <tr style="font-weight: bold; background-color: #f0f0f0; border-top: 2px solid #333;">
@@ -42,4 +43,12 @@
             </tr>
         </tbody>
     </table>
+</div>
+<div class="modal-backdrop" *ngIf="modalAlerta">
+    <div class="modal-content">
+        <img src="x-solid-full.svg" class="icono-metrica" (click)="cerrarModalAlerta()" alt="">
+        <div class="texto-alerta">
+            {{ mensajeAlerta }}
+        </div>
+    </div>
 </div>

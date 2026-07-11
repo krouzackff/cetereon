@@ -6,7 +6,7 @@
             </option>
         </select>
     </div>
-    
+
     <!-- Filtro de usuario para Ventas -->
     <div class="dropdown-container" *ngIf="mostrarFacturasVentas && opcionesUsuario.length > 0">
         <select [(ngModel)]="usuarioSeleccionado" (change)="generar()" class="dropdown">
@@ -24,26 +24,18 @@
             </option>
         </select>
     </div>
-    
+
     <input type="date" [(ngModel)]="desde" (change)="generar()">
     <input type="date" [(ngModel)]="hasta" (change)="generar()">
-    
+
     <!-- Búsqueda por ID para Ventas -->
-    <input *ngIf="mostrarFacturasVentas" 
-           type="number" 
-           class="inputs busqueda" 
-           placeholder="Buscar por id" 
-           [(ngModel)]="inpId" 
-           (input)="buscarPorIdVenta()">
-    
+    <input *ngIf="mostrarFacturasVentas" type="number" class="inputs busqueda" placeholder="Buscar por id"
+        [(ngModel)]="inpId" (input)="buscarPorIdVenta()">
+
     <!-- Búsqueda por ID para Encargos -->
-    <input *ngIf="mostrarFacturasProveedor" 
-           type="number" 
-           class="inputs busqueda" 
-           placeholder="Buscar por id" 
-           [(ngModel)]="inpIdEncargo" 
-           (input)="buscarPorIdEncargo()">
-    
+    <input *ngIf="mostrarFacturasProveedor" type="number" class="inputs busqueda" placeholder="Buscar por id"
+        [(ngModel)]="inpIdEncargo" (input)="buscarPorIdEncargo()">
+
     <button class="botones generar" (click)="generar()">Generar</button>
     <button class="botones descargar" *ngIf="facturasClienteFiltradas.length > 0" (click)="descargarExcel()">
         Descargar .xlsx
@@ -67,7 +59,7 @@
             </tr>
         </thead>
         <tbody>
-            <tr *ngFor="let factura of facturasClienteFiltradas; let i = index" 
+            <tr *ngFor="let factura of facturasClienteFiltradas; let i = index"
                 (dblclick)="abrirModalProductosVentas(i)">
                 <td>{{ factura.id }}</td>
                 <td>{{ factura.fecha | date:'dd/MM/yyyy HH:mm' }}</td>
@@ -78,7 +70,7 @@
                 <td>{{factura.metodoPago}}</td>
                 <td>{{ factura.total | currency: 'USD': 'symbol' }}</td>
                 <td>
-                    <button class="botones devolucion" (click)="devolucion(i)" [disabled]="factura.estaDevuelta">
+                    <button class="botones devolucion" (click)="verificarDevolucion(i)" [disabled]="factura.estaDevuelta">
                         {{ factura.estaDevuelta ? 'Devuelta' : 'Devolución' }}
                     </button>
                 </td>
@@ -101,7 +93,7 @@
             </tr>
         </thead>
         <tbody>
-            <tr *ngFor="let factura of facturasProveedorFiltradas; let i = index" 
+            <tr *ngFor="let factura of facturasProveedorFiltradas; let i = index"
                 (dblclick)="abrirModalProductosEncargo(i)">
                 <td>{{ factura.id }}</td>
                 <td>{{ factura.fecha | date:'dd/MM/yyyy HH:mm' }}</td>
@@ -170,6 +162,37 @@
                     </tr>
                 </tbody>
             </table>
+        </div>
+    </div>
+</div>
+<div class="modal-backdrop" *ngIf="modalAlerta">
+    <div class="modal-content">
+        <img src="x-solid-full.svg" class="icono-metrica" (click)="cerrarModalAlerta()" alt="">
+        <div class="texto-alerta">
+            {{ mensajeAlerta }}
+        </div>
+        
+    </div>
+</div> 
+<div class="modal-backdrop" *ngIf="modalPrompt">
+    <div class="modal-content">
+        <img src="x-solid-full.svg" class="icono-metrica" (click)="cerrarPrompto()" alt="">
+        <input type="text" placeholder="Ingrese motivo de la devolucion" [(ngModel)]="inputPrompt" class="inputs">
+        <div class="decision-modal">
+            <button class="botones confirmar-neg" (click)="devolucion()">Confirmar</button>
+            <button class="botones cancelar-neg" (click)="cerrarPrompto()">Cancelar</button>
+        </div>
+    </div>
+</div>
+<div class="modal-backdrop" *ngIf="modalConfirm">
+    <div class="modal-content">
+        <img src="x-solid-full.svg" class="icono-metrica" (click)="cerrarModalConfirma()" alt="">
+        <div class="texto-alerta">
+            {{ mensajeAlerta }}
+        </div>
+        <div class="decision-modal">
+            <button class="botones confirmar-neg" (click)="aceptar()">Confirmar</button>
+            <button class="botones cancelar-neg" (click)="cerrarModalConfirma()">Cancelar</button>
         </div>
     </div>
 </div>

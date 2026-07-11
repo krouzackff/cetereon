@@ -38,6 +38,32 @@ body {
     cursor: pointer;
 }
 
+.decision-modal{
+    display: flex;
+    justify-self: center;
+    align-self: center;
+    align-content: center;
+    justify-content: center;
+    gap: 10px;
+    flex-direction: row;
+}
+
+.confirmar-neg, .cancelar-neg{
+    width: 100px;
+    height: 40px;
+    border-radius: 10px;
+}
+
+.confirmar-neg{
+    background-color: red;
+    color: white;
+}
+
+.cancelar-neg{
+    border: 1px red solid;
+    color: red;
+}
+
 .modal-content {
     animation: popIn 0.3s ease-out;
 }
@@ -278,4 +304,10 @@ table tr.seleccionada {
     background-color: #be3636 !important;
     /* Color cuando está seleccionado */
     color: white !important;
+}
+
+.texto-alerta{
+    display: flex;
+    width: 300px;
+    height: fit-content;
 }
