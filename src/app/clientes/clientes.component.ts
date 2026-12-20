@@ -41,6 +41,8 @@ export class ClientesComponent {
 
   modalVerFacturas: boolean = false;
   modalCrearCliente: boolean = false;
+  modalAlerta: boolean = false;
+  Mensaje: string = '';
 
   valorAPagar: string = '';
   inpNombreClienteNuevo: string = '';
@@ -169,22 +171,22 @@ export class ClientesComponent {
 
   abonarFactura(metodoPago: string): void {
     if (isNaN(Number(this.valorAPagar))) {
-      alert(`El valor no es un numero`);
+      this.alerta(`El valor no es un numero`);
       return;
     }
     if (Number(this.valorAPagar) > this.facturasCliente[this.filaSeleccionadaFactura].saldo || this.clientes[this.filaSeleccionada].valorDeuda === 0) {
-      alert(`El valor a pagar es mayor que el de la factura`);
+      this.alerta(`El valor a pagar es mayor que el de la factura`);
       return;
     }
     if (this.facturasCliente[this.filaSeleccionadaFactura].saldo <= 0) {
-      alert(`La factura con id: ${this.facturasCliente[this.filaSeleccionadaFactura].id} ya esta en paz y salvo`);
+      this.alerta(`La factura con id: ${this.facturasCliente[this.filaSeleccionadaFactura].id} ya esta en paz y salvo`);
       return
     }
     let facturas: FacturaCliente[] = this.datosService.getArray('facturasC') || [];
     let indice: number = -1;
     indice = facturas.findIndex(f => this.facturasCliente[this.filaSeleccionadaFactura].id === f.id)
     if (!indice) {
-      alert(`No se encontro la factura a pagar`);
+      this.alerta(`No se encontro la factura a pagar`);
       return;
     }
 
@@ -214,12 +216,12 @@ export class ClientesComponent {
 
   abonarSaldo(metodoPago: string): void {
     if (isNaN(Number(this.valorAPagar))) {
-      alert(`El valor no es un numero`);
+      this.alerta(`El valor no es un numero`);
       return;
     }
 
     if (Number(this.valorAPagar) > this.clientes[this.filaSeleccionada].valorDeuda || this.clientes[this.filaSeleccionada].valorDeuda === 0) {
-      alert('El valor a pagar es mayor al que debe');
+      this.alerta('El valor a pagar es mayor al que debe');
       return;
     }
     let abono: number = Number(this.valorAPagar);
@@ -267,29 +269,29 @@ export class ClientesComponent {
 
   crearCliente(): void {
     if (this.inpIdClienteNuevo.length < 5) {
-      alert('La identificacion del cliente es menor que 4');
+      this.alerta('La identificacion del cliente es menor que 4');
       return;
     } else if (this.inpNombreClienteNuevo.length > 18 || this.inpNombreClienteNuevo.length < 4) {
-      alert('El nombre del cliente no esta entre 4 y 18 caracteres');
+      this.alerta('El nombre del cliente no esta entre 4 y 18 caracteres');
       return;
     } else if (this.inpIdClienteNuevo.length < 4) {
-      alert('La cedula del nuevo cliente es muy corta');
+      this.alerta('La cedula del nuevo cliente es muy corta');
       return;
     }
 
     let clienteEncontrado: boolean = this.clientes.some(c => String(c.identificacion) === this.inpIdClienteNuevo);
     if (clienteEncontrado) {
-      alert('Ya hay alguien con esta cedula');
+      this.alerta('Ya hay alguien con esta cedula');
       return;
     }
     let descuento: number = this.inpDescuentoClienteNuevo.length === 0? 0: parseInt(this.inpDescuentoClienteNuevo);
     if (descuento < 0) {
-      alert(`El descuento no puede ser negativo`);
+      this.alerta(`El descuento no puede ser negativo`);
       return
     }
     
     if(this.inpDireccionClienteNuevo.length > 25){
-      alert(`La direccion no puede superar los 25 caracteres`);
+      this.alerta(`La direccion no puede superar los 25 caracteres`);
       return;
     }
 
@@ -322,12 +324,12 @@ export class ClientesComponent {
   eliminarCliente(): void {
     const usuario: Usuario = this.datosService.getItemTemp('usuarioActual')
     if(usuario.rol !== 'ADMIN'){
-      alert('No cuentas con los permisos para eliminar un cliente');
+      this.alerta('No cuentas con los permisos para eliminar un cliente');
       return
     }
 
     if (this.clientes[this.filaSeleccionada].valorDeuda > 0) {
-      alert(`El cliente ${this.clientes[this.filaSeleccionada].nombre} tiene una deuda pendiente`)
+      this.alerta(`El cliente ${this.clientes[this.filaSeleccionada].nombre} tiene una deuda pendiente`)
       return;
     }
 
@@ -341,5 +343,10 @@ export class ClientesComponent {
       this.datosService.setArray('clientes', this.clientes);
     }
     return;
+  }
+
+  alerta(mensaje: string): void{
+    this.Mensaje = mensaje;
+    this.modalAlerta = true;
   }
 }

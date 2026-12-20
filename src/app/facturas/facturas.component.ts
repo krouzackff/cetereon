@@ -45,6 +45,10 @@ export class FacturasComponent implements OnInit {
   modalProductosVentas: boolean = false;
   modalProductosEncargo: boolean = false;
 
+  modalAlerta: boolean = false;
+  Mensaje: string = '';
+
+
   prodFacturasPro: Prodfacturaproveedor[] = [];
   prodFacturasVentas: Prodfacturacliente[] = [];
 
@@ -188,7 +192,7 @@ export class FacturasComponent implements OnInit {
   // 📥 Descargar Excel (usando los datos filtrados)
   descargarExcel(): void {
     if (this.facturasClienteFiltradas.length === 0) {
-      alert('No hay datos para exportar. Aplica los filtros primero.');
+      this.alerta('No hay datos para exportar. Aplica los filtros primero.');
       return;
     }
 
@@ -241,7 +245,7 @@ export class FacturasComponent implements OnInit {
 
     } catch (error) {
       console.error('Error al exportar Excel:', error);
-      alert('❌ Error al generar el archivo Excel');
+      this.alerta('❌ Error al generar el archivo Excel');
     }
   }
 
@@ -272,7 +276,7 @@ export class FacturasComponent implements OnInit {
     const indexFactura = this.facturasCliente.findIndex(f => f.id === this.facturasClienteFiltradas[i].id)
 
     if (this.facturasCliente[indexFactura].estaDevuelta === true) {
-      alert('⚠️ Esta factura ya fue devuelta');
+      this.alerta('⚠️ Esta factura ya fue devuelta');
       return;
     }
 
@@ -288,7 +292,7 @@ export class FacturasComponent implements OnInit {
 
 
     if (diferenciaMinutos > 30 && usuario.rol !== "ADMIN") {
-      alert(`⚠️ No se puede devolver la factura. Han pasado ${diferenciaMinutos} minutos desde la venta. Necesitas ser administrador`);
+      this.alerta(`⚠️ No se puede devolver la factura. Han pasado ${diferenciaMinutos} minutos desde la venta. Necesitas ser administrador`);
       return;
     }
 
@@ -307,7 +311,7 @@ export class FacturasComponent implements OnInit {
         if (confirm(`El cliente ${clientes[index].nombre} tiene una deuda menor al saldo de la factura. ¿Desea continuar y dejar la deuda en 0?`)) {
           clientes[index].valorDeuda = 0;
         } else {
-          alert('Devolucion cancelada por el usuario');
+          this.alerta('Devolucion cancelada por el usuario');
           return;
         }
       } else {
@@ -354,6 +358,11 @@ export class FacturasComponent implements OnInit {
     // refrescar lista
     this.cargarFacturasCliente();
 
-    alert(`✅ Factura N. ${this.facturasCliente[indexFactura].id} devuelta correctamente`);
+    this.alerta(`✅ Factura N. ${this.facturasCliente[indexFactura].id} devuelta correctamente`);
+  }
+
+  alerta(mensaje: string): void{
+    this.Mensaje = mensaje;
+    this.modalAlerta = true;
   }
 }

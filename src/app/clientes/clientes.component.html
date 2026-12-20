@@ -182,3 +182,9 @@
         <button class="botones tarjeta" (click)="abonarFactura('TRANSFERENCIA')">Tarjeta</button>
     </div>
 </div>
+<div *ngIf="modalAlerta" class="modal-backdrop">
+    <div class="modal-content">
+        <img src="x-solid-full.svg" alt="" (click)="modalAlerta = false" class="icono-metrica">
+        {{this.Mensaje}}
+    </div>
+</div>

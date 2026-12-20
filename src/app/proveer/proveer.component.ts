@@ -83,6 +83,8 @@ export class ProveerComponent implements AfterViewChecked {
   hacerScrollProveedor = false;
   modalEliminarProveedor: boolean = false;
   modalEditarProveedor: boolean = false;
+  modalAlerta: boolean = false;
+  Mensaje: string = '';
 
   filaSeleccionada: number = -1;
   
@@ -560,6 +562,11 @@ export class ProveerComponent implements AfterViewChecked {
   eliminarProductoDeLaFactura(i: number): void{
     this.productosFacturaProveedor.splice(i, 1);
     return;
+  }
+
+  alerta(mensaje: string): void{
+    this.Mensaje = mensaje;
+    this.modalAlerta = true;
   }
 }
 
